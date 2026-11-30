@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Virtual Lab: Pesticide Degradation Kinetics (SS-311)</title>
+    <!-- Tailwind CSS for responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D Laboratory & Molecular Visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #090d16;
+            color: #f8fafc;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.8);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col lg:flex-row select-none" style="padding-top:44px;box-sizing:border-box"><nav aria-label="Course navigation" style="position:fixed;inset:0 0 auto;height:44px;z-index:10000;background:#080e15;border-bottom:1px solid #355347;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;font:14px/1.3 Arial,sans-serif;color:#c3d6cd"><a href="../index.html?lesson=pesticide-degradation" style="color:#9ae0bd;text-decoration:underline;white-space:nowrap">Return to practical</a><span style="font-size:12px;text-align:right">SS-311 · Teaching simulation · Example data</span></nav>
+
+    <!-- 3D Viewport Container (Main Stage) -->
+    <div id="canvas-container" class="relative w-full h-[52vh] lg:h-full lg:w-[62%] bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950">
+        <!-- Top Floating Header Overlay -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+            <div class="glass-panel px-3.5 py-2 rounded-xl shadow-lg pointer-events-auto">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">SS-311 Agricultural Chemistry Virtual Lab</span>
+                </div>
+                <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Degradation of Pesticides in Soil & Water Systems</h1>
+            </div>
+
+            <!-- Experiment Mode & Camera View Switcher -->
+            <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                <div class="glass-panel p-1 rounded-xl flex items-center gap-1 shadow-lg">
+                    <button onclick="switchExperimentSystem('soil')" id="btn-sys-soil" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition">Part A: Soil</button>
+                    <button onclick="switchExperimentSystem('water')" id="btn-sys-water" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-700/70 transition">Part B: Water</button>
+                </div>
+
+                <div class="glass-panel p-1 rounded-xl flex items-center gap-1 shadow-lg">
+                    <button onclick="setCameraPreset('bench')" id="btn-cam-bench" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition">Bench</button>
+                    <button onclick="setCameraPreset('micro')" id="btn-cam-micro" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition">Molecular Zoom</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Floating Callout Badges (Dynamically Positioned) -->
+        <div id="badge-1" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-300 border-emerald-500/40 shadow-md">
+            Jar 1: Non-Sterile Soil (Active Microbes)
+        </div>
+        <div id="badge-2" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-300 border-amber-500/40 shadow-md">
+            Jar 2: Sterile Soil (Autoclaved 121°C)
+        </div>
+        <div id="badge-3" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-cyan-300 border-cyan-500/40 shadow-md opacity-0">
+            Bottle 3: Water pH 9 (Alkaline)
+        </div>
+        <div id="badge-4" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-purple-300 border-purple-500/40 shadow-md opacity-0">
+            Bottle 4: UV Light (Photolysis)
+        </div>
+
+        <!-- Bottom Simulation Time & Controls Bar -->
+        <div class="absolute bottom-3 left-3 right-3 glass-panel p-3 rounded-2xl shadow-2xl z-10 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="btn-play-pause" onclick="toggleSimulation()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow">
+                        <span id="play-icon">▶</span> <span id="play-text">Start Incubation</span>
+                    </button>
+                    <button onclick="triggerExtractionDemo()" id="btn-extract" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-semibold text-xs transition">
+                        🧪 Acetonitrile Extract & HPLC
+                    </button>
+                    <button onclick="resetExperiment()" class="px-2.5 py-1.5 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-200 text-xs transition" title="Reset Simulation">
+                        ↺ Reset
+                    </button>
+                </div>
+
+                <!-- Elapsed Time & Speed -->
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div id="clock-label" class="text-[10px] uppercase tracking-wider text-slate-400">Incubation Time (Soil)</div>
+                        <div id="sim-clock" class="font-mono-code text-sm font-bold text-white">Day 0.0</div>
+                    </div>
+                    <select id="sim-speed" onchange="updateSimSpeed()" class="bg-slate-800 border border-slate-600 text-xs rounded-lg px-2 py-1 text-slate-200 focus:outline-none">
+                        <option value="1">1x Speed</option>
+                        <option value="3" selected>3x Speed</option>
+                        <option value="7">7x Fast-Track</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Interactive Time Scrubber -->
+            <div class="flex items-center gap-3">
+                <span id="scrub-start" class="text-[11px] font-mono-code text-slate-400">Day 0</span>
+                <input id="time-scrubber" type="range" min="0" max="100" step="0.5" value="0" oninput="scrubTime(this.value)" class="w-full accent-emerald-400 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                <span id="scrub-end" class="text-[11px] font-mono-code text-slate-400">Day 28</span>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 px-1">
+                <span>Drag 3D scene to rotate • Scroll/Pinch to zoom</span>
+                <span id="status-banner" class="text-emerald-400 font-medium">Ready: Spiked with 10 mg/kg Chlorpyrifos at 25°C</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Self-Guided Learning & Interactive Lab Notebook Panel (Right / Bottom) -->
+    <div class="w-full h-[48vh] lg:h-full lg:w-[38%] bg-slate-950 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-hidden">
+        
+        <!-- Navigation Tabs -->
+        <div class="flex border-b border-slate-800 bg-slate-900/90 px-2 pt-2 gap-1 shrink-0 overflow-x-auto">
+            <button onclick="switchTab('guide')" id="tab-guide" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold bg-slate-800 text-emerald-400 border-t border-x border-slate-700 whitespace-nowrap">
+                1. Guided Lecture
+            </button>
+            <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                2. Results & Math
+            </button>
+            <button onclick="switchTab('kinetics')" id="tab-kinetics" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                3. Half-Life & Curves
+            </button>
+            <button onclick="switchTab('viva')" id="tab-viva" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                4. Viva & Quiz
+            </button>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+            <!-- TAB 1: SELF-GUIDED LECTURE & STEP-BY-STEP WALKTHROUGH -->
+            <div id="panel-guide" class="space-y-4">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="lesson-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            Step 1 of 6
+                        </span>
+                        <div class="flex gap-1.5">
+                            <button onclick="changeLessonStep(-1)" id="btn-prev-step" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium disabled:opacity-40">← Prev</button>
+                            <button onclick="changeLessonStep(1)" id="btn-next-step" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Next →</button>
+                        </div>
+                    </div>
+
+                    <h2 id="lesson-title" class="text-base font-bold text-white mb-2">1. Objective & Three Degradation Pathways</h2>
+                    <div id="lesson-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <div id="lesson-callout" class="mt-3 p-3 rounded-xl bg-slate-950/90 border-l-4 border-amber-400 text-xs text-slate-300">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Three Pathways Quick Reference Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div class="bg-slate-900/70 border border-emerald-500/30 rounded-xl p-2.5">
+                        <div class="text-xs font-bold text-emerald-400 mb-0.5">🦠 Biodegradation</div>
+                        <p class="text-[11px] text-slate-300 leading-snug">Soil bacteria & fungi use enzymes to split molecules. Dominant in moist, non-sterile soil.</p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-cyan-500/30 rounded-xl p-2.5">
+                        <div class="text-xs font-bold text-cyan-400 mb-0.5">💧 Hydrolysis</div>
+                        <p class="text-[11px] text-slate-300 leading-snug">Water/OH⁻ ions chemically cleave bonds—rapid in alkaline soils & waters (pH 9) of South Punjab.</p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-purple-500/30 rounded-xl p-2.5">
+                        <div class="text-xs font-bold text-purple-400 mb-0.5">☀️ Photolysis</div>
+                        <p class="text-[11px] text-slate-300 leading-snug">UV sunlight breaks chemical bonds on water, leaf, and soil surfaces.</p>
+                    </div>
+                </div>
+
+                <!-- Safety & Chemical Hygiene Box -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                    <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">⚠ Safety & Waste Disposal Rules</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1 list-disc pl-4">
+                        <li><strong>Fume Hood & PPE:</strong> Wear lab coat, nitrile gloves, safety glasses, and mask when spiking 100 mg/L stock in acetonitrile/methanol (toxic & flammable).</li>
+                        <li><strong>Sodium Azide (0.5%):</strong> Highly toxic microbial inhibitor; use only with instructor permission if autoclaving (121°C, 20 min) isn't available.</li>
+                        <li><strong>Zero Sink Disposal:</strong> Collect all pesticide solutions & treated soil in labelled hazardous waste containers.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TAB 2: RESULTS TABLES & HALF-LIFE CALCULATOR -->
+            <div id="panel-data" class="hidden space-y-4">
+                <!-- Toggle Soil vs Water Table -->
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-300">Live Experimental Data Log:</span>
+                    <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        <button onclick="switchExperimentSystem('soil')" id="btn-tbl-soil" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Table 1: Soil (Days)</button>
+                        <button onclick="switchExperimentSystem('water')" id="btn-tbl-water" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400">Table 2: Water (Hours)</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Data Table -->
+                <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl">
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead id="data-table-head" class="border-b border-slate-800 text-slate-400 bg-slate-950/60">
+                            <!-- Populated dynamically -->
+                        </thead>
+                        <tbody id="data-table-body" class="font-mono-code divide-y divide-slate-800/70">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Interactive First-Order & Half-Life Calculator -->
+                <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-xs font-bold text-emerald-300">🧮 Half-Life (t½ / DT₅₀) & Rate Constant Calculator</h4>
+                        <span class="text-[10px] font-mono-code text-slate-400">t½ = 0.693 / k</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">Test the manual's worked example (C₀ = 10 mg/kg, Day 7 C = 6.5 mg/kg) or enter your own values:</p>
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <div>
+                            <label class="text-[10px] text-slate-400 block">Initial C₀</label>
+                            <input id="calc-c0" type="number" step="0.1" value="10.0" oninput="runHalfLifeCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-code text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block">Conc. C at time t</label>
+                            <input id="calc-ct" type="number" step="0.1" value="6.5" oninput="runHalfLifeCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-code text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block">Time t (days)</label>
+                            <input id="calc-t" type="number" step="1" value="7" oninput="runHalfLifeCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-code text-white">
+                        </div>
+                    </div>
+                    <div id="calc-output" class="p-2.5 rounded-lg bg-slate-950 font-mono-code text-xs text-emerald-400 leading-relaxed">
+                        k = 0.0615 day⁻¹ | t½ = 11.3 days → Non-persistent (&lt; 30 days)
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: KINETIC CURVES & SUMMARY TABLE 3 -->
+            <div id="panel-kinetics" class="hidden space-y-4">
+                <!-- Live Decay Curve Canvas -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 id="chart-title" class="text-xs font-bold text-white">First-Order Degradation Curve: % Remaining vs. Time</h3>
+                        <div class="flex gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-[10px]">
+                            <button onclick="setChartMode('pct')" id="btn-chart-pct" class="px-2 py-0.5 rounded bg-sky-500 text-white font-semibold">% Rem.</button>
+                            <button onclick="setChartMode('ln')" id="btn-chart-ln" class="px-2 py-0.5 rounded text-slate-400">ln C (Linear)</button>
+                        </div>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 p-2 relative">
+                        <canvas id="kinetic-chart" class="w-full h-full"></canvas>
+                    </div>
+                    <div id="chart-legend" class="flex flex-wrap gap-3 mt-2 text-[10px] text-slate-300">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Table 3: Summary of Kinetic Parameters -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                    <h4 class="text-xs font-bold text-white mb-2">Table 3: Kinetic Parameters & Persistence Classification</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-[11px] font-mono-code">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 font-sans">
+                                    <th class="pb-1.5">Treatment</th>
+                                    <th class="pb-1.5">Rate (k)</th>
+                                    <th class="pb-1.5">Half-Life (t½)</th>
+                                    <th class="pb-1.5">Dominant Mechanism</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/70 text-slate-200">
+                                <tr>
+                                    <td class="py-1.5 font-sans text-emerald-400 font-semibold">Non-sterile Soil</td>
+                                    <td>0.0615 d⁻¹</td>
+                                    <td>11.3 days</td>
+                                    <td class="font-sans text-slate-300">Microbial + Chemical</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-sans text-amber-400 font-semibold">Sterile Soil</td>
+                                    <td>0.0110 d⁻¹</td>
+                                    <td>63.0 days</td>
+                                    <td class="font-sans text-slate-300">Abiotic / Hydrolysis only</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-sans text-blue-400 font-semibold">Water pH 4 (Dark)</td>
+                                    <td>0.0045 h⁻¹</td>
+                                    <td>154.0 hrs</td>
+                                    <td class="font-sans text-slate-300">Slow acid hydrolysis</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-sans text-teal-400 font-semibold">Water pH 7 (Dark)</td>
+                                    <td>0.0102 h⁻¹</td>
+                                    <td>67.9 hrs</td>
+                                    <td class="font-sans text-slate-300">Neutral hydrolysis</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-sans text-cyan-400 font-semibold">Water pH 9 (Dark)</td>
+                                    <td>0.0365 h⁻¹</td>
+                                    <td>19.0 hrs</td>
+                                    <td class="font-sans text-slate-300">Rapid alkaline hydrolysis</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-1.5 font-sans text-purple-400 font-semibold">Water pH 7 + UV</td>
+                                    <td>0.0480 h⁻¹</td>
+                                    <td>14.4 hrs</td>
+                                    <td class="font-sans text-slate-300">Photolysis + Hydrolysis</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2.5 p-2 rounded-lg bg-slate-950 text-[11px] text-slate-300 border border-slate-800">
+                        <strong>Persistence Rule of Thumb (Soil DT₅₀):</strong>
+                        <span class="text-emerald-400">&lt;30 d = Non-persistent</span> •
+                        <span class="text-amber-400">30–100 d = Moderately persistent</span> •
+                        <span class="text-rose-400">&gt;100 d = Persistent</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: VIVA FLASHCARDS & SELF-CHECK QUIZ -->
+            <div id="panel-viva" class="hidden space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <h3 class="text-sm font-bold text-white mb-1">Self-Check Mastery Quiz</h3>
+                    <p class="text-xs text-slate-400 mb-3">Verify your understanding before lab assessment.</p>
+                    <div id="quiz-container" class="space-y-3"></div>
+                </div>
+
+                <!-- Viva Voce Study Cards -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-amber-300">🎓 Exam & Viva Voce Quick Q&A</h3>
+                    <div id="viva-container" class="space-y-2"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. CURRICULUM DATA, EXPERIMENTAL DATASETS & VIVA BANK
+         * ============================================================================
+         */
+        const lectureSteps = [
+            {
+                title: "1. Objective & Three Degradation Pathways",
+                sys: "soil",
+                cam: "bench",
+                time: 0,
+                body: `<p>In agricultural chemistry, knowing how long a pesticide persists prevents crop residue violations and groundwater leaching.</p>
+                       <p>A pesticide molecule breaks down via three primary pathways: <strong>Biodegradation</strong> (soil microbes), <strong>Hydrolysis</strong> (water/OH⁻ splitting), and <strong>Photolysis</strong> (UV sunlight).</p>`,
+                callout: "<strong>Look at the 3D Bench:</strong> We have two soil jars spiked with <strong>10 mg/kg Chlorpyrifos</strong> at 25°C and 60% water holding capacity."
+            },
+            {
+                title: "2. Part A: Non-Sterile vs. Sterile Soil Control",
+                sys: "soil",
+                cam: "bench",
+                time: 45,
+                body: `<p>How do we prove soil bacteria and fungi are responsible for breaking down the pesticide?</p>
+                       <ul class="list-disc pl-4 space-y-1 mt-1">
+                         <li><strong>Jar 1 (Non-Sterile):</strong> Natural calcareous soil with active microbes (glowing green microbes in 3D).</li>
+                         <li><strong>Jar 2 (Sterile Control):</strong> Autoclaved twice at <strong>121°C for 20 min</strong> (with a 24 h gap) to eliminate microbes.</li>
+                       </ul>`,
+                callout: "<strong>Observation:</strong> Drag the timeline to Day 14–28. Notice how golden pesticide molecules vanish rapidly in Jar 1 (t½ = 11.3 d) compared to Jar 2 (t½ = 63.0 d)!"
+            },
+            {
+                title: "3. Molecular Zoom: Enzymatic & Chemical Cleavage",
+                sys: "soil",
+                cam: "micro",
+                time: 55,
+                body: `<p>At the molecular level, intact pesticide molecules (amber spheres) are attacked by microbial enzymes and hydroxide ions (OH⁻), splitting them into smaller, non-toxic metabolites (blue fragments).</p>
+                       <p>Note: High clay or organic matter causes <strong>sorption</strong>, binding the pesticide so microbes cannot reach it easily.</p>`,
+                callout: "<strong>Click 'Bench'</strong> in the top-right camera switcher anytime to return to the full laboratory apparatus."
+            },
+            {
+                title: "4. Extraction & HPLC / GC Quantification",
+                sys: "soil",
+                cam: "bench",
+                time: 65,
+                body: `<p>On Days 0, 1, 3, 7, 14, 21, and 28, we extract 10 g of soil using the QuEChERS-style solvent procedure:</p>
+                       <ol class="list-decimal pl-4 space-y-1 mt-1">
+                         <li>Add <strong>10 mL Acetonitrile</strong> and shake for 30 minutes.</li>
+                         <li>Add <strong>4 g MgSO₄</strong> (absorbs water) and <strong>1 g NaCl</strong> (salting-out effect), shake 1 min.</li>
+                         <li>Centrifuge at <strong>4000 rpm for 5 min</strong>, syringe-filter (0.22 µm), and inject into HPLC/GC.</li>
+                       </ol>`,
+                callout: "<strong>Interactive Demo:</strong> Click <em>'🧪 Acetonitrile Extract & HPLC'</em> at the bottom to watch automated solvent extraction!"
+            },
+            {
+                title: "5. Part B: Water Hydrolysis (pH 4, 7, 9) & Photolysis",
+                sys: "water",
+                cam: "bench",
+                time: 50,
+                body: `<p>Now we switch to <strong>Part B (Water Systems)</strong> using <strong>amber glass bottles</strong> (which block stray light) plus one clear bottle exposed to UV light:</p>
+                       <ul class="list-disc pl-4 space-y-1 mt-1">
+                         <li><strong>pH 4 vs. pH 7 vs. pH 9:</strong> Organophosphates like chlorpyrifos hydrolyse dramatically faster at <strong>pH 9</strong>—crucial for alkaline soils and canal waters of South Punjab!</li>
+                         <li><strong>UV Light vs. Dark Foil Control:</strong> UV photons break chemical bonds rapidly at the water surface.</li>
+                       </ul>`,
+                callout: "<strong>Explore Part B:</strong> Scrub the timeline from 0 to 72 hours and compare the cyan pH 9 bottle and purple UV bottle against the dark controls."
+            },
+            {
+                title: "6. First-Order Kinetics & Half-Life (t½)",
+                sys: "soil",
+                cam: "bench",
+                time: 85,
+                body: `<p>Because degradation rate is proportional to remaining concentration, plotting <strong>ln C vs. time</strong> gives a straight line with slope <strong>−k</strong>:</p>
+                       <p class="font-mono-code text-xs bg-slate-950 p-2 rounded-lg text-emerald-300 my-1">ln C = ln C₀ − k·t   |   t½ = 0.693 / k</p>
+                       <p>Check <strong>Tab 2</strong> to calculate half-lives, <strong>Tab 3</strong> to inspect linear <code>ln C</code> plots, and <strong>Tab 4</strong> for Viva questions!</p>`,
+                callout: "<strong>Self-Check Ready:</strong> Open <em>'4. Viva & Quiz'</em> to test your mastery of Practical 3."
+            }
+        ];
+
+        // Part A: Soil Dataset (Days 0 to 28, C0 = 10.0 mg/kg)
+        const soilSchedule = [
+            { day: 0,  cNon: 10.00, cSte: 10.00 },
+            { day: 1,  cNon: 9.40,  cSte: 9.89 },
+            { day: 3,  cNon: 8.31,  cSte: 9.68 },
+            { day: 7,  cNon: 6.50,  cSte: 9.26 },
+            { day: 14, cNon: 4.23,  cSte: 8.57 },
+            { day: 21, cNon: 2.75,  cSte: 7.94 },
+            { day: 28, cNon: 1.79,  cSte: 7.35 }
+        ];
+
+        // Part B: Water Dataset (Hours 0 to 72, C0 = 1.00 mg/L)
+        const waterSchedule = [
+            { hr: 0,  pH4: 1.00, pH7: 1.00, pH9: 1.00, uv: 1.00, dark: 1.00 },
+            { hr: 2,  pH4: 0.99, pH7: 0.98, pH9: 0.93, uv: 0.91, dark: 0.98 },
+            { hr: 4,  pH4: 0.98, pH7: 0.96, pH9: 0.86, uv: 0.83, dark: 0.96 },
+            { hr: 8,  pH4: 0.96, pH7: 0.92, pH9: 0.75, uv: 0.68, dark: 0.92 },
+            { hr: 24, pH4: 0.90, pH7: 0.78, pH9: 0.42, uv: 0.32, dark: 0.78 },
+            { hr: 48, pH4: 0.81, pH7: 0.61, pH9: 0.17, uv: 0.10, dark: 0.61 },
+            { hr: 72, pH4: 0.72, pH7: 0.48, pH9: 0.07, uv: 0.03, dark: 0.48 }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "1. Why do we include an autoclaved (sterile) soil set alongside non-sterile soil?",
+                options: [
+                    "To increase soil moisture holding capacity",
+                    "To separate microbial biodegradation from purely chemical breakdown",
+                    "To evaporate acetonitrile faster"
+                ],
+                answer: 1,
+                explanation: "Autoclaving kills soil microbes; any remaining loss in sterile soil is due strictly to abiotic chemical processes like hydrolysis."
+            },
+            {
+                q: "2. Why are amber (brown) glass bottles used for the hydrolysis experiments?",
+                options: [
+                    "To keep water temperature at 25°C",
+                    "To prevent light from causing photolysis so only hydrolysis is measured",
+                    "To stop pesticide sorption to glass"
+                ],
+                answer: 1,
+                explanation: "Amber glass blocks UV/visible radiation, isolating chemical hydrolysis from light-driven photolysis."
+            },
+            {
+                q: "3. A pesticide has a rate constant k = 0.0615 day⁻¹ in soil. What is its half-life (t½) and persistence class?",
+                options: [
+                    "11.3 days — Non-persistent (< 30 days)",
+                    "42.5 days — Moderately persistent (30–100 days)",
+                    "112.7 days — Persistent (> 100 days)"
+                ],
+                answer: 0,
+                explanation: "t½ = 0.693 / 0.0615 = 11.3 days. Because DT₅₀ < 30 days, it is classified as non-persistent."
+            }
+        ];
+
+        const vivaItems = [
+            { q: "Why does high pH (pH 9) accelerate chlorpyrifos degradation?", a: "Hydroxide ions (OH⁻) in alkaline water nucleophilically attack and cleave organophosphate ester bonds (alkaline hydrolysis)—a key factor in calcareous South Punjab soils." },
+            { q: "Why can high clay or organic matter slow down pesticide breakdown?", a: "Pesticide molecules sorb (adsorb) strongly onto clay/humus surfaces, making them unavailable to microbial enzymes in soil solution." },
+            { q: "Does a short half-life always guarantee environmental safety?", a: "No—sometimes the breakdown products (metabolites) are as toxic or more mobile in groundwater than the parent pesticide." },
+            { q: "What roles do MgSO₄ and NaCl play during acetonitrile extraction?", a: "Anhydrous MgSO₄ binds residual water, while NaCl induces 'salting-out' to force the pesticide cleanly into the upper acetonitrile organic layer." }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. APPLICATION STATE
+         * ============================================================================
+         */
+        let activeSystem = 'soil'; // 'soil' or 'water'
+        let chartMode = 'pct';     // 'pct' or 'ln'
+        let simProgress = 0;       // 0..100
+        let isPlaying = false;
+        let simSpeed = 3;
+        let currentLessonIdx = 0;
+        let isExtracting = false;
+        let extractAnimProgress = 0;
+
+        // Three.js Scene Objects
+        let scene, camera, renderer;
+        let soilGroup, waterGroup, microGroup, extractTubeGroup;
+        let soilPesticideA = [], soilMicrobesA = [], soilPesticideB = [];
+        let waterParticles = [[], [], [], []]; // pH4, pH7, pH9, UV
+        let uvBeamMesh, microParentSpheres = [], microMetaboliteSpheres = [];
+
+        // Camera Spherical Orbit State
+        let camTheta = 0.0;
+        let camPhi = 1.18;
+        let camRadius = 11.5;
+        let camTarget = new THREE.Vector3(0, 1.6, 0);
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+
+        /**
+         * ============================================================================
+         * 3. THREE.JS 3D SCENE CONSTRUCTION
+         * ============================================================================
+         */
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x090d16, 0.025);
+
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            updateCameraSpherical();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambient = new THREE.AmbientLight(0xdbeafe, 0.7);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(6, 12, 8);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x34d399, 0.45);
+            rimLight.position.set(-7, 6, -6);
+            scene.add(rimLight);
+
+            buildLabBench();
+            buildSoilSystem3D();
+            buildWaterSystem3D();
+            buildMicroView3D();
+            buildExtractionTube3D();
+            setupPointerControls(renderer.domElement);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function buildLabBench() {
+            const bench = new THREE.Mesh(
+                new THREE.BoxGeometry(19, 0.6, 9),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 })
+            );
+            bench.position.set(0, -0.3, 0);
+            bench.receiveShadow = true;
+            scene.add(bench);
+
+            const grid = new THREE.GridHelper(18, 18, 0x334155, 0x1e293b);
+            grid.position.y = 0.01;
+            scene.add(grid);
+        }
+
+        function buildSoilSystem3D() {
+            soilGroup = new THREE.Group();
+            scene.add(soilGroup);
+
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.24,
+                roughness: 0.08,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+
+            // Two 250 mL Glass Jars: Left = Non-Sterile (-2.5), Right = Sterile (+2.5)
+            [-2.5, 2.5].forEach((xPos, idx) => {
+                const jar = new THREE.Group();
+                jar.position.set(xPos, 0, 0);
+
+                // Glass Cylinder
+                const wall = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 3.0, 36, 1, true), glassMat);
+                wall.position.y = 1.5;
+                jar.add(wall);
+
+                // Loose Breathable Cotton Plug / Cap
+                const cotton = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.08, 1.02, 0.42, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 })
+                );
+                cotton.position.y = 3.05;
+                jar.add(cotton);
+
+                // 50 g Calcareous Soil Layer (60% WHC moist brown)
+                const soilBed = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.11, 1.11, 1.65, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x78553a, roughness: 0.88 })
+                );
+                soilBed.position.y = 0.85;
+                jar.add(soilBed);
+
+                // Base Pedestal Ring
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.16, 0.03, 10, 36),
+                    new THREE.MeshBasicMaterial({ color: idx === 0 ? 0x10b981 : 0xf59e0b })
+                );
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.04;
+                jar.add(ring);
+
+                soilGroup.add(jar);
+
+                // Populate Pesticide Molecules (Amber Glowing Spheres) inside Soil Matrix
+                const pestGeo = new THREE.SphereGeometry(0.065, 12, 12);
+                const pestMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+                for (let i = 0; i < 65; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = 0.15 + Math.random() * 0.92;
+                    const py = 0.15 + Math.random() * 1.48;
+                    const m = new THREE.Mesh(pestGeo, pestMat);
+                    m.position.set(xPos + Math.cos(ang) * rad, py, Math.sin(ang) * rad);
+                    soilGroup.add(m);
+                    if (idx === 0) soilPesticideA.push(m);
+                    else soilPesticideB.push(m);
+                }
+
+                // Populate Active Soil Microbes (Green Rods) ONLY in Jar 1 (Non-Sterile)
+                if (idx === 0) {
+                    const micGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.14, 8);
+                    const micMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+                    for (let i = 0; i < 42; i++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const rad = 0.15 + Math.random() * 0.90;
+                        const py = 0.18 + Math.random() * 1.45;
+                        const mic = new THREE.Mesh(micGeo, micMat);
+                        mic.position.set(xPos + Math.cos(ang) * rad, py, Math.sin(ang) * rad);
+                        mic.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                        mic.userData = { baseX: mic.position.x, baseY: py, baseZ: mic.position.z, phase: Math.random() * 6.28 };
+                        soilGroup.add(mic);
+                        soilMicrobesA.push(mic);
+                    }
+                }
+            });
+        }
+
+        function buildWaterSystem3D() {
+            waterGroup = new THREE.Group();
+            waterGroup.visible = false;
+            scene.add(waterGroup);
+
+            // 4 Bottles: [0] pH 4 Amber, [1] pH 7 Amber, [2] pH 9 Amber, [3] pH 7 Clear + UV Lamp
+            const configs = [
+                { x: -3.6, isAmber: true,  liqColor: 0x3b82f6, accent: 0x60a5fa },
+                { x: -1.2, isAmber: true,  liqColor: 0x14b8a6, accent: 0x2dd4bf },
+                { x:  1.2, isAmber: true,  liqColor: 0x06b6d4, accent: 0x22d3ee },
+                { x:  3.6, isAmber: false, liqColor: 0xa855f7, accent: 0xc084fc }
+            ];
+
+            configs.forEach((cfg, idx) => {
+                const bottle = new THREE.Group();
+                bottle.position.set(cfg.x, 0, 0);
+
+                const wallMat = new THREE.MeshPhysicalMaterial({
+                    color: cfg.isAmber ? 0x92400e : 0xffffff,
+                    transparent: true,
+                    opacity: cfg.isAmber ? 0.45 : 0.24,
+                    roughness: 0.1,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.3, 32, 1, true), wallMat);
+                body.position.y = 1.15;
+                bottle.add(body);
+
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.75, 0.55, 32, 1, true), wallMat);
+                neck.position.y = 2.57;
+                bottle.add(neck);
+
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.35, 0.35, 0.25, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x334155 })
+                );
+                cap.position.y = 2.95;
+                bottle.add(cap);
+
+                // 100 mL Buffer Solution
+                const liq = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.72, 0.72, 1.85, 28),
+                    new THREE.MeshPhysicalMaterial({
+                        color: cfg.liqColor,
+                        transparent: true,
+                        opacity: 0.35,
+                        depthWrite: false
+                    })
+                );
+                liq.position.y = 0.95;
+                bottle.add(liq);
+
+                // Base Ring
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.76, 0.025, 8, 32),
+                    new THREE.MeshBasicMaterial({ color: cfg.accent })
+                );
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = 0.03;
+                bottle.add(ring);
+
+                waterGroup.add(bottle);
+
+                // Dissolved Pesticide Molecules inside each bottle
+                const pGeo = new THREE.SphereGeometry(0.052, 10, 10);
+                const pMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+                for (let i = 0; i < 45; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = 0.1 + Math.random() * 0.56;
+                    const py = 0.15 + Math.random() * 1.65;
+                    const p = new THREE.Mesh(pGeo, pMat);
+                    p.position.set(cfg.x + Math.cos(ang) * rad, py, Math.sin(ang) * rad);
+                    p.userData = { centerX: cfg.x, ang, rad, py, speed: 0.7 + Math.random() };
+                    waterGroup.add(p);
+                    waterParticles[idx].push(p);
+                }
+            });
+
+            // Overhead UV Lamp & Photolysis Beam above Bottle 4 (x = 3.6)
+            const lampHousing = new THREE.Mesh(
+                new THREE.BoxGeometry(1.5, 0.22, 0.7),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
+            );
+            lampHousing.position.set(3.6, 4.3, 0);
+            waterGroup.add(lampHousing);
+
+            const uvBulb = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.06, 1.3, 16),
+                new THREE.MeshBasicMaterial({ color: 0xd8b4fe })
+            );
+            uvBulb.rotation.z = Math.PI / 2;
+            uvBulb.position.set(3.6, 4.18, 0);
+            waterGroup.add(uvBulb);
+
+            uvBeamMesh = new THREE.Mesh(
+                new THREE.ConeGeometry(0.85, 3.2, 24, 1, true),
+                new THREE.MeshBasicMaterial({
+                    color: 0xa855f7,
+                    transparent: true,
+                    opacity: 0.16,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            uvBeamMesh.position.set(3.6, 2.6, 0);
+            waterGroup.add(uvBeamMesh);
+        }
+
+        function buildMicroView3D() {
+            // Molecular Degradation Cutaway Stage (Shown in Molecular Zoom mode)
+            microGroup = new THREE.Group();
+            microGroup.position.set(0, 4.3, -1.2);
+            microGroup.visible = false;
+
+            const parentGeo = new THREE.SphereGeometry(0.28, 20, 20);
+            const parentMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0x78350f, roughness: 0.25 });
+
+            const metabGeo = new THREE.SphereGeometry(0.14, 16, 16);
+            const metabMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0c4a6e, roughness: 0.3 });
+
+            for (let i = 0; i < 12; i++) {
+                const ang = (i / 12) * Math.PI * 2;
+                const rad = 1.2 + (i % 2) * 0.5;
+                const px = Math.cos(ang) * rad;
+                const pz = Math.sin(ang) * rad;
+                const py = ((i % 3) - 1) * 0.45;
+
+                const parent = new THREE.Mesh(parentGeo, parentMat);
+                parent.position.set(px, py, pz);
+                microGroup.add(parent);
+                microParentSpheres.push(parent);
+
+                // Pair of smaller degraded metabolite fragments
+                const m1 = new THREE.Mesh(metabGeo, metabMat);
+                m1.position.set(px - 0.18, py + 0.12, pz);
+                m1.visible = false;
+                microGroup.add(m1);
+
+                const m2 = new THREE.Mesh(metabGeo, metabMat);
+                m2.position.set(px + 0.18, py - 0.12, pz);
+                m2.visible = false;
+                microGroup.add(m2);
+
+                microMetaboliteSpheres.push([m1, m2]);
+            }
+
+            scene.add(microGroup);
+        }
+
+        function buildExtractionTube3D() {
+            // 50 mL Centrifuge Tube showing Acetonitrile + MgSO4/NaCl phase separation
+            extractTubeGroup = new THREE.Group();
+            extractTubeGroup.position.set(0, 2.2, 1.8);
+            extractTubeGroup.visible = false;
+
+            const tube = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.28, 2.2, 24, 1, true),
+                new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+            );
+            extractTubeGroup.add(tube);
+
+            // Top Acetonitrile Clear Organic Layer (Contains extracted pesticide)
+            const topLayer = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.30, 0.30, 0.85, 24),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+            );
+            topLayer.position.y = 0.42;
+            extractTubeGroup.add(topLayer);
+
+            // Bottom Salt/Soil Pellet (MgSO4 + NaCl)
+            const bottomPellet = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.29, 0.26, 0.85, 24),
+                new THREE.MeshStandardMaterial({ color: 0x78553a })
+            );
+            bottomPellet.position.y = -0.45;
+            extractTubeGroup.add(bottomPellet);
+
+            scene.add(extractTubeGroup);
+        }
+
+        /**
+         * ============================================================================
+         * 4. CAMERA ORBIT & SYSTEM SWITCHING
+         * ============================================================================
+         */
+        function updateCameraSpherical() {
+            const x = camTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+            const y = camTarget.y + camRadius * Math.cos(camPhi);
+            const z = camTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+            camera.position.set(x, y, z);
+            camera.lookAt(camTarget);
+        }
+
+        function setCameraPreset(mode) {
+            ['bench', 'micro'].forEach(id => {
+                const btn = document.getElementById(`btn-cam-${id}`);
+                btn.className = id === mode
+                    ? "px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition"
+                    : "px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition";
+            });
+
+            if (mode === 'bench') {
+                camTheta = 0.0;
+                camPhi = 1.18;
+                camRadius = 11.5;
+                camTarget.set(0, 1.6, 0);
+                microGroup.visible = false;
+            } else {
+                camTheta = 0.25;
+                camPhi = 1.25;
+                camRadius = 6.5;
+                camTarget.set(0, 3.8, -1.0);
+                microGroup.visible = true;
+            }
+            updateCameraSpherical();
+        }
+
+        function switchExperimentSystem(sys) {
+            activeSystem = sys;
+            const isSoil = sys === 'soil';
+
+            soilGroup.visible = isSoil;
+            waterGroup.visible = !isSoil;
+
+            // Update Top System Buttons
+            document.getElementById('btn-sys-soil').className = isSoil
+                ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 transition"
+                : "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-700/70 transition";
+            document.getElementById('btn-sys-water').className = !isSoil
+                ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950 transition"
+                : "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-700/70 transition";
+
+            // Update Data Tab Buttons
+            const tblSoil = document.getElementById('btn-tbl-soil');
+            const tblWater = document.getElementById('btn-tbl-water');
+            if (tblSoil && tblWater) {
+                tblSoil.className = isSoil
+                    ? "px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950"
+                    : "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400";
+                tblWater.className = !isSoil
+                    ? "px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950"
+                    : "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400";
+            }
+
+            // Update Clock & Scrubber Labels
+            document.getElementById('clock-label').textContent = isSoil ? "Incubation Time (Soil)" : "Reaction Time (Water)";
+            document.getElementById('scrub-start').textContent = isSoil ? "Day 0" : "0 hrs";
+            document.getElementById('scrub-end').textContent = isSoil ? "Day 28" : "72 hrs";
+
+            // Update Floating Badges
+            document.getElementById('badge-1').textContent = isSoil ? "Jar 1: Non-Sterile Soil (Active Microbes)" : "Bottle 1: pH 4 Buffer (Amber)";
+            document.getElementById('badge-2').textContent = isSoil ? "Jar 2: Sterile Soil (Autoclaved 121°C)" : "Bottle 2: pH 7 Buffer (Dark Control)";
+            document.getElementById('badge-3').style.opacity = isSoil ? '0' : '1';
+            document.getElementById('badge-4').style.opacity = isSoil ? '0' : '1';
+
+            updateSimulationVisuals();
+        }
+
+        function setupPointerControls(domEl) {
+            domEl.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                camTheta -= (e.clientX - prevPointer.x) * 0.007;
+                camPhi = Math.max(0.25, Math.min(1.48, camPhi - (e.clientY - prevPointer.y) * 0.007));
+                prevPointer = { x: e.clientX, y: e.clientY };
+                updateCameraSpherical();
+            });
+
+            domEl.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(4.5, Math.min(18.0, camRadius + e.deltaY * 0.008));
+                updateCameraSpherical();
+            }, { passive: false });
+
+            domEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            domEl.addEventListener('touchend', () => isDragging = false);
+            domEl.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                camTheta -= (e.touches[0].clientX - prevPointer.x) * 0.008;
+                camPhi = Math.max(0.25, Math.min(1.48, camPhi - (e.touches[0].clientY - prevPointer.y) * 0.008));
+                prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                updateCameraSpherical();
+            }, { passive: true });
+        }
+
+        /**
+         * ============================================================================
+         * 5. INTERPOLATION & SIMULATION STATE UPDATES
+         * ============================================================================
+         */
+        function getInterpolatedSoil(progress) {
+            const maxIdx = soilSchedule.length - 1;
+            const scaled = (progress / 100) * maxIdx;
+            const i0 = Math.floor(scaled);
+            const i1 = Math.min(maxIdx, i0 + 1);
+            const f = scaled - i0;
+            const d0 = soilSchedule[i0], d1 = soilSchedule[i1];
+            return {
+                day: d0.day + (d1.day - d0.day) * f,
+                cNon: d0.cNon + (d1.cNon - d0.cNon) * f,
+                cSte: d0.cSte + (d1.cSte - d0.cSte) * f,
+                stageIdx: i0
+            };
+        }
+
+        function getInterpolatedWater(progress) {
+            const maxIdx = waterSchedule.length - 1;
+            const scaled = (progress / 100) * maxIdx;
+            const i0 = Math.floor(scaled);
+            const i1 = Math.min(maxIdx, i0 + 1);
+            const f = scaled - i0;
+            const w0 = waterSchedule[i0], w1 = waterSchedule[i1];
+            return {
+                hr: w0.hr + (w1.hr - w0.hr) * f,
+                pH4: w0.pH4 + (w1.pH4 - w0.pH4) * f,
+                pH7: w0.pH7 + (w1.pH7 - w0.pH7) * f,
+                pH9: w0.pH9 + (w1.pH9 - w0.pH9) * f,
+                uv:  w0.uv  + (w1.uv  - w0.uv)  * f,
+                stageIdx: i0
+            };
+        }
+
+        function updateSimulationVisuals() {
+            document.getElementById('time-scrubber').value = simProgress;
+
+            if (activeSystem === 'soil') {
+                const { day, cNon, cSte } = getInterpolatedSoil(simProgress);
+                document.getElementById('sim-clock').textContent = `Day ${day.toFixed(1)}`;
+
+                // Update visible intact pesticide spheres in Jar 1 (Non-Sterile) vs Jar 2 (Sterile)
+                const countNon = Math.round((cNon / 10.0) * soilPesticideA.length);
+                soilPesticideA.forEach((m, idx) => m.visible = idx < countNon);
+
+                const countSte = Math.round((cSte / 10.0) * soilPesticideB.length);
+                soilPesticideB.forEach((m, idx) => m.visible = idx < countSte);
+
+                // Update Molecular Cutaway View proportionally
+                const intactMicro = Math.round((cNon / 10.0) * microParentSpheres.length);
+                microParentSpheres.forEach((p, idx) => {
+                    const isIntact = idx < intactMicro;
+                    p.visible = isIntact;
+                    microMetaboliteSpheres[idx][0].visible = !isIntact;
+                    microMetaboliteSpheres[idx][1].visible = !isIntact;
+                });
+            } else {
+                const { hr, pH4, pH7, pH9, uv } = getInterpolatedWater(simProgress);
+                document.getElementById('sim-clock').textContent = `${hr.toFixed(1)} hrs`;
+
+                const ratios = [pH4, pH7, pH9, uv];
+                ratios.forEach((r, bIdx) => {
+                    const count = Math.round(r * waterParticles[bIdx].length);
+                    waterParticles[bIdx].forEach((p, idx) => p.visible = idx < count);
+                });
+
+                const intactMicro = Math.round(uv * microParentSpheres.length);
+                microParentSpheres.forEach((p, idx) => {
+                    const isIntact = idx < intactMicro;
+                    p.visible = isIntact;
+                    microMetaboliteSpheres[idx][0].visible = !isIntact;
+                    microMetaboliteSpheres[idx][1].visible = !isIntact;
+                });
+            }
+
+            renderDataTable();
+            drawKineticChart();
+        }
+
+        function toggleSimulation() {
+            if (simProgress >= 100) simProgress = 0;
+            isPlaying = !isPlaying;
+            document.getElementById('play-icon').textContent = isPlaying ? "⏸" : "▶";
+            document.getElementById('play-text').textContent = isPlaying ? "Pause" : "Resume";
+            document.getElementById('status-banner').textContent = isPlaying
+                ? "Incubating at 25°C — observing first-order degradation..."
+                : "Paused — inspect concentrations & kinetic plots";
+        }
+
+        function scrubTime(val) {
+            simProgress = parseFloat(val);
+            updateSimulationVisuals();
+        }
+
+        function updateSimSpeed() {
+            simSpeed = parseFloat(document.getElementById('sim-speed').value);
+        }
+
+        function resetExperiment() {
+            isPlaying = false;
+            simProgress = 0;
+            document.getElementById('play-icon').textContent = "▶";
+            document.getElementById('play-text').textContent = "Start Incubation";
+            document.getElementById('status-banner').textContent = "Reset to t = 0 (100% initial pesticide remaining)";
+            updateSimulationVisuals();
+        }
+
+        function triggerExtractionDemo() {
+            if (isExtracting) return;
+            isExtracting = true;
+            extractAnimProgress = 0;
+            extractTubeGroup.visible = true;
+            document.getElementById('status-banner').textContent = "Extracting with 10 mL Acetonitrile + 4g MgSO₄ + 1g NaCl → Centrifuging (4000 rpm)...";
+        }
+
+        /**
+         * ============================================================================
+         * 6. UI TABS, TABLES, CALCULATORS & PLOTS
+         * ============================================================================
+         */
+        function switchTab(tabId) {
+            ['guide', 'data', 'kinetics', 'viva'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                document.getElementById(`tab-${t}`).className = "tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap";
+            });
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).className = "tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold bg-slate-800 text-emerald-400 border-t border-x border-slate-700 whitespace-nowrap";
+
+            if (tabId === 'kinetics') setTimeout(drawKineticChart, 30);
+        }
+
+        function renderLessonStep() {
+            const step = lectureSteps[currentLessonIdx];
+            document.getElementById('lesson-badge').textContent = `Step ${currentLessonIdx + 1} of ${lectureSteps.length}`;
+            document.getElementById('lesson-title').textContent = step.title;
+            document.getElementById('lesson-body').innerHTML = step.body;
+            document.getElementById('lesson-callout').innerHTML = step.callout;
+
+            document.getElementById('btn-prev-step').disabled = currentLessonIdx === 0;
+            document.getElementById('btn-next-step').textContent = currentLessonIdx === lectureSteps.length - 1 ? "Quiz →" : "Next →";
+
+            switchExperimentSystem(step.sys);
+            setCameraPreset(step.cam);
+            if (!isPlaying) {
+                simProgress = step.time;
+                updateSimulationVisuals();
+            }
+        }
+
+        function changeLessonStep(delta) {
+            const next = currentLessonIdx + delta;
+            if (next >= 0 && next < lectureSteps.length) {
+                currentLessonIdx = next;
+                renderLessonStep();
+            } else if (next >= lectureSteps.length) {
+                switchTab('viva');
+            }
+        }
+
+        function renderDataTable() {
+            const thead = document.getElementById('data-table-head');
+            const tbody = document.getElementById('data-table-body');
+            if (!thead || !tbody) return;
+
+            if (activeSystem === 'soil') {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="p-2">Day</th>
+                        <th class="p-2 text-emerald-400">Non-Sterile (mg/kg)</th>
+                        <th class="p-2">ln C</th>
+                        <th class="p-2">% Rem.</th>
+                        <th class="p-2 text-amber-400">Sterile (mg/kg)</th>
+                        <th class="p-2">% Rem.</th>
+                    </tr>`;
+                const { stageIdx } = getInterpolatedSoil(simProgress);
+                let rowsHtml = "";
+                for (let i = 0; i <= stageIdx; i++) {
+                    const r = soilSchedule[i];
+                    rowsHtml += `
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="p-2 font-sans font-semibold text-white">Day ${r.day}</td>
+                            <td class="p-2 text-emerald-300 font-bold">${r.cNon.toFixed(2)}</td>
+                            <td class="p-2 text-slate-300">${Math.log(r.cNon).toFixed(2)}</td>
+                            <td class="p-2 text-emerald-400">${((r.cNon / 10) * 100).toFixed(1)}%</td>
+                            <td class="p-2 text-amber-300 font-bold">${r.cSte.toFixed(2)}</td>
+                            <td class="p-2 text-amber-400">${((r.cSte / 10) * 100).toFixed(1)}%</td>
+                        </tr>`;
+                }
+                tbody.innerHTML = rowsHtml;
+            } else {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="p-2">Time (h)</th>
+                        <th class="p-2 text-blue-400">pH 4</th>
+                        <th class="p-2 text-teal-400">pH 7 (Dark)</th>
+                        <th class="p-2 text-cyan-400">pH 9</th>
+                        <th class="p-2 text-purple-400">UV Light</th>
+                    </tr>`;
+                const { stageIdx } = getInterpolatedWater(simProgress);
+                let rowsHtml = "";
+                for (let i = 0; i <= stageIdx; i++) {
+                    const r = waterSchedule[i];
+                    rowsHtml += `
+                        <tr class="hover:bg-slate-800/50">
+                            <td class="p-2 font-sans font-semibold text-white">${r.hr} h</td>
+                            <td class="p-2 text-blue-300">${r.pH4.toFixed(2)}</td>
+                            <td class="p-2 text-teal-300">${r.pH7.toFixed(2)}</td>
+                            <td class="p-2 text-cyan-300 font-bold">${r.pH9.toFixed(2)}</td>
+                            <td class="p-2 text-purple-300 font-bold">${r.uv.toFixed(2)}</td>
+                        </tr>`;
+                }
+                tbody.innerHTML = rowsHtml;
+            }
+        }
+
+        function runHalfLifeCalc() {
+            const c0 = parseFloat(document.getElementById('calc-c0').value);
+            const ct = parseFloat(document.getElementById('calc-ct').value);
+            const t  = parseFloat(document.getElementById('calc-t').value);
+            const out = document.getElementById('calc-output');
+
+            if (![c0, ct, t].every(Number.isFinite) || c0 <= 0 || ct <= 0 || ct >= c0 || t <= 0) {
+                out.textContent = "Enter valid values where 0 < C < C₀ and t > 0.";
+                return;
+            }
+            const k = Math.log(c0 / ct) / t;
+            const tHalf = 0.693 / k;
+            let cls = "Non-persistent (< 30 days)";
+            if (tHalf >= 30 && tHalf <= 100) cls = "Moderately persistent (30–100 days)";
+            else if (tHalf > 100) cls = "Persistent (> 100 days)";
+
+            out.textContent = `k = ${k.toFixed(4)} day⁻¹  |  t½ = ${tHalf.toFixed(1)} days → ${cls}`;
+        }
+
+        function setChartMode(mode) {
+            chartMode = mode;
+            document.getElementById('btn-chart-pct').className = mode === 'pct'
+                ? "px-2 py-0.5 rounded bg-sky-500 text-white font-semibold"
+                : "px-2 py-0.5 rounded text-slate-400";
+            document.getElementById('btn-chart-ln').className = mode === 'ln'
+                ? "px-2 py-0.5 rounded bg-sky-500 text-white font-semibold"
+                : "px-2 py-0.5 rounded text-slate-400";
+            document.getElementById('chart-title').textContent = mode === 'pct'
+                ? "First-Order Decay Curve: % Remaining vs. Time"
+                : "Linearized First-Order Plot: ln(C/C₀) vs. Time (Slope = −k)";
+            drawKineticChart();
+        }
+
+        function drawKineticChart() {
+            const canvas = document.getElementById('kinetic-chart');
+            if (!canvas || canvas.offsetParent === null) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width, h = rect.height;
+            const padL = 36, padR = 12, padT = 12, padB = 22;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.font = '10px Inter';
+            ctx.fillStyle = '#94a3b8';
+
+            // Horizontal Grid
+            for (let i = 0; i <= 4; i++) {
+                const y = padT + (i / 4) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+                const labelVal = chartMode === 'pct' ? `${100 - i * 25}%` : (-i * 0.9).toFixed(1);
+                ctx.fillText(labelVal, 4, y + 3);
+            }
+
+            const plotSeries = (getValueFn, colorHex) => {
+                ctx.beginPath();
+                ctx.strokeStyle = colorHex;
+                ctx.lineWidth = 2.4;
+                const steps = 50;
+                for (let s = 0; s <= steps; s++) {
+                    const prog = (s / steps) * Math.max(2, simProgress);
+                    const ratio = Math.max(0.02, getValueFn(prog)); // C / C0
+                    const x = padL + (prog / 100) * plotW;
+                    let yNorm = chartMode === 'pct' ? ratio : Math.max(0, 1 + Math.log(ratio) / 3.6);
+                    const y = padT + plotH - yNorm * plotH;
+                    if (s === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            };
+
+            const legendEl = document.getElementById('chart-legend');
+            if (activeSystem === 'soil') {
+                plotSeries(p => getInterpolatedSoil(p).cNon / 10, '#34d399');
+                plotSeries(p => getInterpolatedSoil(p).cSte / 10, '#fbbf24');
+                legendEl.innerHTML = `
+                    <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Non-Sterile Soil (t½ = 11.3 d)</span>
+                    <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Sterile Soil (t½ = 63.0 d)</span>`;
+            } else {
+                plotSeries(p => getInterpolatedWater(p).pH4, '#60a5fa');
+                plotSeries(p => getInterpolatedWater(p).pH7, '#2dd4bf');
+                plotSeries(p => getInterpolatedWater(p).pH9, '#22d3ee');
+                plotSeries(p => getInterpolatedWater(p).uv,  '#c084fc');
+                legendEl.innerHTML = `
+                    <span class="text-blue-400">● pH 4</span>
+                    <span class="text-teal-400">● pH 7 Dark</span>
+                    <span class="text-cyan-400">● pH 9 Alkaline</span>
+                    <span class="text-purple-400">● UV Light</span>`;
+            }
+        }
+
+        function buildQuizAndViva() {
+            const qBox = document.getElementById('quiz-container');
+            qBox.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                    <div class="text-xs font-semibold text-white">${item.q}</div>
+                    ${item.options.map((opt, oIdx) => `
+                        <button onclick="checkQuiz(${qIdx}, ${oIdx})" id="q-${qIdx}-o-${oIdx}"
+                            class="w-full text-left px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 transition">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                    <div id="q-fb-${qIdx}" class="hidden text-[11px] p-2 rounded-lg"></div>
+                </div>
+            `).join('');
+
+            const vBox = document.getElementById('viva-container');
+            vBox.innerHTML = vivaItems.map(v => `
+                <details class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 cursor-pointer">
+                    <summary class="text-xs font-semibold text-slate-200">${v.q}</summary>
+                    <p class="text-[11px] text-emerald-300 mt-1.5 pl-2 border-l-2 border-emerald-500">${v.a}</p>
+                </details>
+            `).join('');
+        }
+
+        function checkQuiz(qIdx, oIdx) {
+            const item = quizQuestions[qIdx];
+            const fb = document.getElementById(`q-fb-${qIdx}`);
+            fb.classList.remove('hidden');
+
+            item.options.forEach((_, idx) => {
+                document.getElementById(`q-${qIdx}-o-${idx}`).className =
+                    "w-full text-left px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-400";
+            });
+
+            const btn = document.getElementById(`q-${qIdx}-o-${oIdx}`);
+            if (oIdx === item.answer) {
+                btn.className = "w-full text-left px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400 text-xs text-emerald-300 font-semibold";
+                fb.className = "text-[11px] p-2 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-500/30";
+                fb.innerHTML = `<strong>✓ Correct!</strong> ${item.explanation}`;
+            } else {
+                btn.className = "w-full text-left px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400 text-xs text-rose-300";
+                fb.className = "text-[11px] p-2 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/30";
+                fb.innerHTML = `<strong>✗ Review:</strong> ${item.explanation}`;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. ANIMATION LOOP & 3D LABEL PROJECTION
+         * ============================================================================
+         */
+        function updateFloatingBadges() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth, h = container.clientHeight;
+
+            const place = (vec3, elId) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const v = vec3.clone().project(camera);
+                if (v.z > 1) { el.style.opacity = '0'; return; }
+                const x = (v.x * 0.5 + 0.5) * w;
+                const y = (-v.y * 0.5 + 0.5) * h;
+                el.style.left = `${Math.max(8, Math.min(w - 185, x - 80))}px`;
+                el.style.top = `${Math.max(58, Math.min(h - 115, y))}px`;
+            };
+
+            if (activeSystem === 'soil') {
+                place(new THREE.Vector3(-2.5, 3.6, 0), 'badge-1');
+                place(new THREE.Vector3( 2.5, 3.6, 0), 'badge-2');
+            } else {
+                place(new THREE.Vector3(-3.6, 3.4, 0), 'badge-1');
+                place(new THREE.Vector3(-1.2, 3.4, 0), 'badge-2');
+                place(new THREE.Vector3( 1.2, 3.4, 0), 'badge-3');
+                place(new THREE.Vector3( 3.6, 3.4, 0), 'badge-4');
+            }
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // Gentle enzymatic motion of microbes in non-sterile soil
+            if (soilGroup.visible) {
+                soilMicrobesA.forEach(m => {
+                    m.rotation.y += dt * 1.8;
+                    m.position.y = m.userData.baseY + Math.sin(elapsed * 2.5 + m.userData.phase) * 0.025;
+                });
+            }
+
+            // Brownian diffusion & UV shimmer in water bottles
+            if (waterGroup.visible) {
+                waterParticles.forEach(list => {
+                    list.forEach(p => {
+                        if (!p.visible) return;
+                        p.userData.ang += dt * p.userData.speed;
+                        p.position.x = p.userData.centerX + Math.cos(p.userData.ang) * p.userData.rad;
+                        p.position.z = Math.sin(p.userData.ang) * p.userData.rad;
+                    });
+                });
+                if (uvBeamMesh) {
+                    uvBeamMesh.material.opacity = 0.13 + Math.sin(elapsed * 4) * 0.04;
+                }
+            }
+
+            // Rotate Molecular Zoom group gently
+            if (microGroup && microGroup.visible) {
+                microGroup.rotation.y += dt * 0.4;
+            }
+
+            // Acetonitrile Centrifuge Tube Animation
+            if (isExtracting) {
+                extractAnimProgress += dt * 0.55;
+                if (extractAnimProgress < 1.0) {
+                    // Shaking phase (30 min shaker + MgSO4/NaCl)
+                    extractTubeGroup.rotation.z = Math.sin(extractAnimProgress * 45) * 0.35;
+                } else if (extractAnimProgress < 2.2) {
+                    // Centrifuging & phase separation
+                    extractTubeGroup.rotation.z = 0;
+                    extractTubeGroup.rotation.y += dt * 14;
+                } else {
+                    isExtracting = false;
+                    extractTubeGroup.visible = false;
+                    document.getElementById('status-banner').textContent = "Clear acetonitrile supernatant filtered (0.22 µm) & quantified by HPLC!";
+                }
+            }
+
+            // Advance simulation clock
+            if (isPlaying) {
+                simProgress += dt * 2.6 * simSpeed;
+                if (simProgress >= 100) {
+                    simProgress = 100;
+                    isPlaying = false;
+                    document.getElementById('play-icon').textContent = "↻";
+                    document.getElementById('play-text').textContent = "Replay";
+                    document.getElementById('status-banner').textContent = "Experiment Complete — Compare k and t½ in Tabs 2 & 3!";
+                }
+                updateSimulationVisuals();
+            }
+
+            updateFloatingBadges();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            drawKineticChart();
+        }
+
+        window.onload = function () {
+            initThreeJS();
+            renderLessonStep();
+            buildQuizAndViva();
+            updateSimulationVisuals();
+            animate();
+        };
+    </script>
+</body>
+</html>

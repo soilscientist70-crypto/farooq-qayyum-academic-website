@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Virtual Lab: Fertilizer Release Rate Determination</title>
+    <!-- Tailwind CSS for responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D Laboratory & Molecular Visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar for sleek UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 0.8);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 1);
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col lg:flex-row select-none" style="padding-top:44px;box-sizing:border-box"><nav aria-label="Course navigation" style="position:fixed;inset:0 0 auto;height:44px;z-index:10000;background:#080e15;border-bottom:1px solid #355347;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;font:14px/1.3 Arial,sans-serif;color:#c3d6cd"><a href="../index.html?lesson=fertilizer-release" style="color:#9ae0bd;text-decoration:underline;white-space:nowrap">Return to practical</a><span style="font-size:12px;text-align:right">SS-311 · Teaching simulation · Example data</span></nav>
+
+    <!-- 3D Viewport Container (Main Stage) -->
+    <div id="canvas-container" class="relative w-full h-[52vh] lg:h-full lg:w-[63%] bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950">
+        <!-- Top Floating Header Overlay -->
+        <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+            <div class="glass-panel px-4 py-2 rounded-xl shadow-lg pointer-events-auto">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">ISO 18644 / EN 13266 Virtual Lab</span>
+                </div>
+                <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Fertilizer Release Kinetics: Conventional vs. CRF</h1>
+            </div>
+
+            <!-- Camera View Switcher -->
+            <div class="glass-panel p-1.5 rounded-xl flex items-center gap-1 pointer-events-auto shadow-lg">
+                <button onclick="setCameraPreset('bench')" id="btn-cam-bench" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition">Lab Bench</button>
+                <button onclick="setCameraPreset('micro')" id="btn-cam-micro" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition">Granule Zoom</button>
+                <button onclick="setCameraPreset('top')" id="btn-cam-top" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition">Top View</button>
+            </div>
+        </div>
+
+        <!-- 3D Floating Callout Badges (Updated dynamically by JS) -->
+        <div id="label-flask-a" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-xs font-semibold text-amber-300 border-amber-500/40 shadow-md transition-opacity duration-300">
+            Flask A: Conventional Urea (10.00 g)
+        </div>
+        <div id="label-flask-b" class="hidden sm:block absolute pointer-events-none glass-panel px-2.5 py-1 rounded-lg text-xs font-semibold text-cyan-300 border-cyan-500/40 shadow-md transition-opacity duration-300">
+            Flask B: Polymer-Coated CRF (10.00 g)
+        </div>
+
+        <!-- Bottom Simulation Time & Controls Bar -->
+        <div class="absolute bottom-3 left-3 right-3 glass-panel p-3 rounded-2xl shadow-2xl z-10 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="btn-play-pause" onclick="toggleSimulation()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow">
+                        <span id="play-icon">▶</span> <span id="play-text">Start Dissolution</span>
+                    </button>
+                    <button onclick="triggerSampleWithdrawal()" id="btn-sample" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-semibold text-xs transition">
+                        🧪 Pipette Sample (10 mL)
+                    </button>
+                    <button onclick="resetExperiment()" class="px-2.5 py-1.5 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-200 text-xs transition" title="Reset Experiment">
+                        ↺ Reset
+                    </button>
+                </div>
+
+                <!-- Elapsed Time & Speed -->
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400">Elapsed Time (t)</div>
+                        <div id="sim-clock" class="font-mono-code text-sm font-bold text-white">0 min (Day 0.00)</div>
+                    </div>
+                    <select id="sim-speed" onchange="updateSimSpeed()" class="bg-slate-800 border border-slate-600 text-xs rounded-lg px-2 py-1 text-slate-200 focus:outline-none">
+                        <option value="1">1x Speed</option>
+                        <option value="3" selected>3x Speed</option>
+                        <option value="8">8x Fast-Track</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Interactive Time Scrubber -->
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] font-mono-code text-slate-400">t=0</span>
+                <input id="time-scrubber" type="range" min="0" max="100" step="0.5" value="0" oninput="scrubTime(this.value)" class="w-full accent-sky-400 h-1.5 bg-slate-700 rounded-lg cursor-pointer">
+                <span class="text-[11px] font-mono-code text-slate-400">Day 14</span>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 px-1">
+                <span>Drag 3D scene to rotate • Scroll/Pinch to zoom</span>
+                <span id="status-banner" class="text-emerald-400 font-medium">Ready: Add granules & start dissolution</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Self-Guided Learning & Interactive Lab Notebook Panel (Right / Bottom) -->
+    <div class="w-full h-[48vh] lg:h-full lg:w-[37%] bg-slate-950 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-hidden">
+        
+        <!-- Navigation Tabs for Self-Paced Study -->
+        <div class="flex border-b border-slate-800 bg-slate-900/90 px-2 pt-2 gap-1 shrink-0 overflow-x-auto">
+            <button onclick="switchTab('guide')" id="tab-guide" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold bg-slate-800 text-sky-400 border-t border-x border-slate-700 whitespace-nowrap">
+                1. Guided Lecture
+            </button>
+            <button onclick="switchTab('data')" id="tab-data" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                2. Lab Data & Math
+            </button>
+            <button onclick="switchTab('kinetics')" id="tab-kinetics" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                3. Kinetic Models
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap">
+                4. Self-Check Quiz
+            </button>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+            <!-- TAB 1: SELF-GUIDED LECTURE & STEP-BY-STEP WALKTHROUGH -->
+            <div id="panel-guide" class="space-y-4">
+                <!-- Interactive Stepper Card -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="lesson-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            Module 1 of 6
+                        </span>
+                        <div class="flex gap-1.5">
+                            <button onclick="changeLessonStep(-1)" id="btn-prev-step" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium disabled:opacity-40">← Prev</button>
+                            <button onclick="changeLessonStep(1)" id="btn-next-step" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Next →</button>
+                        </div>
+                    </div>
+
+                    <h2 id="lesson-title" class="text-base font-bold text-white mb-2">Welcome: Why Compare Conventional vs. Controlled-Release?</h2>
+                    <div id="lesson-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <!-- Highlighted Concept Callout -->
+                    <div id="lesson-callout" class="mt-3 p-3 rounded-xl bg-slate-950/90 border-l-4 border-emerald-400 text-xs text-slate-300">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Live Visual Legend & Physical Comparison -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-slate-900/70 border border-amber-500/30 rounded-xl p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <h3 class="text-xs font-bold text-amber-300">Sample A: Conventional Urea</h3>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-normal">
+                            Uncoated soluble salt granules. Water immediately penetrates the crystal lattice, causing rapid dissolution and a sharp nutrient spike (<strong>First-Order Kinetics</strong>).
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/70 border border-cyan-500/30 rounded-xl p-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                            <h3 class="text-xs font-bold text-cyan-300">Sample B: Polymer-Coated CRF</h3>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-normal">
+                            Encapsulated in a semi-permeable hydrophobic polymer shell. Water diffuses in, builds osmotic pressure, and releases nutrients steadily over days (<strong>Zero-Order / Fickian</strong>).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Safety & Chemical Hygiene Quick Card -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+                    <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1.5">⚠ Lab Safety & ISO 18644 Protocol</h3>
+                    <ul class="text-[11px] text-slate-300 space-y-1 list-disc pl-4">
+                        <li><strong>PPE:</strong> Nitrile gloves, safety goggles, and lab coat required when handling Urea/KCl salts.</li>
+                        <li><strong>Sink Condition:</strong> Every <strong>10.0 mL</strong> aliquot withdrawn must be replaced with <strong>10.0 mL</strong> fresh DI water at 25°C ± 0.5°C.</li>
+                        <li><strong>Waste:</strong> Collect aqueous N/P effluents in inorganic waste containers—never pour down the drain.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TAB 2: LIVE DATA WORKSHEET & CUMULATIVE RELEASE CALCULATOR -->
+            <div id="panel-data" class="hidden space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Cumulative Correction Equation</h3>
+                        <span class="text-[11px] font-mono-code text-slate-400">V_total = 1000 mL | V_s = 10 mL</span>
+                    </div>
+                    <div class="bg-slate-950 p-2.5 rounded-xl font-mono-code text-xs text-emerald-300 overflow-x-auto">
+                        M_t = (C_t × V_total) + Σ (C_i × V_s)<br>
+                        R_t (%) = (M_t / M_initial) × 100
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2">
+                        <strong>Why add Σ(C_i × V_s)?</strong> Because removing 10 mL at each time point removes dissolved nutrient from the flask. This summation corrects for all previously sampled mass!
+                    </p>
+                </div>
+
+                <!-- Sample Selector for Data Table -->
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-300">Live Experimental Data Log:</span>
+                    <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                        <button onclick="selectDataSample('A')" id="btn-data-a" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950">Sample A (Conv.)</button>
+                        <button onclick="selectDataSample('B')" id="btn-data-b" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400">Sample B (CRF)</button>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl">
+                    <table class="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400 bg-slate-950/60">
+                                <th class="p-2">Time (t)</th>
+                                <th class="p-2">EC (mS/cm)</th>
+                                <th class="p-2">C_t (mg/mL)</th>
+                                <th class="p-2">Corr. (g)</th>
+                                <th class="p-2">M_t (g)</th>
+                                <th class="p-2 text-right">R_t (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body" class="font-mono-code divide-y divide-slate-800/70">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Interactive Student Practice Calculator -->
+                <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-3.5 space-y-2">
+                    <h4 class="text-xs font-bold text-indigo-300">🧮 Try It Yourself: Manual Check Calculator</h4>
+                    <p class="text-[11px] text-slate-300">Verify how concentration (C_t) and prior removed mass convert to Cumulative Release (R_t%):</p>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div>
+                            <label class="text-[10px] text-slate-400 block">Measured C_t (mg/mL)</label>
+                            <input id="calc-ct" type="number" step="0.1" value="6.5" oninput="runManualCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-code text-white">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block">Prior Removed Mass Σ (g)</label>
+                            <input id="calc-sum" type="number" step="0.01" value="0.12" oninput="runManualCalc()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono-code text-white">
+                        </div>
+                    </div>
+                    <div id="calc-output" class="p-2 rounded-lg bg-slate-950 font-mono-code text-xs text-emerald-400">
+                        M_t = 6.62 g → R_t = 66.20%
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: KINETIC CURVES & MATHEMATICAL MODELS -->
+            <div id="panel-kinetics" class="hidden space-y-4">
+                <!-- Live Dissolution Curve Canvas -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold text-white">Cumulative Release Curve: R_t (%) vs. Time</h3>
+                        <div class="flex items-center gap-3 text-[10px]">
+                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Conv. (A)</span>
+                            <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>CRF (B)</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 p-2 relative">
+                        <canvas id="kinetic-chart" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Kinetic Model Interpretation Cards -->
+                <div class="space-y-3">
+                    <div class="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="text-xs font-bold text-amber-300">Model 1: First-Order Kinetics (Conventional)</h4>
+                            <span class="font-mono-code text-[11px] bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded">R² = 0.994</span>
+                        </div>
+                        <div class="font-mono-code text-xs bg-slate-950 p-2 rounded-lg text-slate-200 my-1.5">
+                            ln(100 - R_t) = ln(100) - k₁·t
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            Plotting <strong>ln(100 - R_t) vs. t</strong> yields a steep straight line (k₁ ≈ 1.85 h⁻¹). Release rate is proportional to the remaining undissolved solid—causing rapid leaching and potential fertilizer burn or runoff.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-cyan-500/30 rounded-2xl p-3.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <h4 class="text-xs font-bold text-cyan-300">Model 2: Korsmeyer-Peppas / Zero-Order (CRF)</h4>
+                            <span class="font-mono-code text-[11px] bg-cyan-500/10 text-cyan-300 px-2 py-0.5 rounded">n ≈ 0.88</span>
+                        </div>
+                        <div class="font-mono-code text-xs bg-slate-950 p-2 rounded-lg text-slate-200 my-1.5">
+                            log(M_t / M_∞) = log(k) + n·log(t)   [for R_t ≤ 60%]
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-2 text-[11px]">
+                            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+                                <span class="font-bold text-emerald-400">n ≈ 0.50:</span> Fickian Diffusion through intact polymer pores.
+                            </div>
+                            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+                                <span class="font-bold text-cyan-400">n ≈ 1.00:</span> Zero-Order / Case-II transport (constant daily rate).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SELF-CHECK MASTERY QUIZ -->
+            <div id="panel-quiz" class="hidden space-y-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <h3 class="text-sm font-bold text-white mb-1">Self-Assessment Check</h3>
+                    <p class="text-xs text-slate-400 mb-3">Test your understanding of the lab protocol and kinetic models without an instructor.</p>
+                    <div id="quiz-container" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SELF-GUIDED LECTURE CONTENT & CURRICULUM DATA
+         * ============================================================================
+         */
+        const lectureModules = [
+            {
+                title: "1. Objective: Conventional vs. Controlled-Release",
+                camera: "bench",
+                timeTarget: 0,
+                body: `<p>Welcome to the virtual analytical chemistry lab! Today we compare two fertilizer technologies in <strong>1000 mL of Deionized (DI) water at 25°C</strong>:</p>
+                       <ul class="list-disc pl-4 space-y-1 mt-1">
+                         <li><strong>Flask A (Left):</strong> 10.00 g of <em>Conventional Urea</em>. Uncoated, highly water-soluble crystals.</li>
+                         <li><strong>Flask B (Right):</strong> 10.00 g of <em>Polymer-Coated CRF</em>. Nutrient core wrapped in a semi-permeable membrane.</li>
+                       </ul>`,
+                callout: "<strong>Learning Goal:</strong> Observe how physical coating alters dissolution from an immediate burst (hours) to a sustained multi-day supply (14 days)."
+            },
+            {
+                title: "2. Microscopic Mechanism (Zooming Inside the Granule)",
+                camera: "micro",
+                timeTarget: 15,
+                body: `<p>Look closely at the 3D cross-section view on your screen:</p>
+                       <p>In <strong>Sample A</strong>, polar water molecules immediately strip urea molecules off the exposed surface—rapidly turning the solution amber.</p>
+                       <p>In <strong>Sample B</strong>, water vapor slowly diffuses inward through microscopic polymer pores, dissolves the inner core, and creates internal osmotic pressure that meters nutrients out steadily.</p>`,
+                callout: "<strong>Three Stages of CRF Release:</strong> (1) Lag phase (water imbibition) → (2) Constant linear release → (3) Decay phase as core empties."
+            },
+            {
+                title: "3. ISO 18644 Sampling & Sink Condition Protocol",
+                camera: "bench",
+                timeTarget: 35,
+                body: `<p>At scheduled time intervals (<em>5 min, 15 min, 30 min, 1 h, Day 1, Day 3, Day 7, Day 14</em>), we follow a strict analytical sequence:</p>
+                       <ol class="list-decimal pl-4 space-y-1 mt-1">
+                         <li>Gently swirl the flask for 5 seconds (never crush the polymer shells!).</li>
+                         <li>Withdraw <strong>V_s = 10.0 mL</strong> from the center using a volumetric pipette.</li>
+                         <li>Immediately replenish with <strong>10.0 mL</strong> fresh DI water to keep <strong>V_total = 1000 mL</strong> constant.</li>
+                       </ol>`,
+                callout: "<strong>Try It:</strong> Click the <em>'🧪 Pipette Sample (10 mL)'</em> button at the bottom of the 3D viewport to watch automated sampling and replenishment!"
+            },
+            {
+                title: "4. Quantification: Conductivity & Spectrophotometry",
+                camera: "bench",
+                timeTarget: 60,
+                body: `<p>How do we measure how much fertilizer dissolved into each 10 mL sample?</p>
+                       <ul class="list-disc pl-4 space-y-1 mt-1">
+                         <li><strong>Electrical Conductivity (EC):</strong> Dissolved ions (NH₄⁺, NO₃⁻, K⁺, Cl⁻) carry electrical current. Higher EC (mS/cm) = higher concentration.</li>
+                         <li><strong>UV-Vis Spectrophotometry:</strong> Complexing reagents produce color intensity proportional to concentration at λ = 420 nm or 660 nm.</li>
+                       </ul>`,
+                callout: "<strong>Check Tab 2:</strong> Switch to <em>'2. Lab Data & Math'</em> to inspect live EC readings and see how cumulative mass correction works."
+            },
+            {
+                title: "5. Kinetic Modeling: First-Order vs. Korsmeyer-Peppas",
+                camera: "bench",
+                timeTarget: 85,
+                body: `<p>By Day 7–14, the difference between curves is dramatic:</p>
+                       <ul class="list-disc pl-4 space-y-1 mt-1">
+                         <li><strong>Conventional (First-Order):</strong> <code>ln(100 - R_t) = ln(100) - k₁t</code>. Fast initial release that slows only because almost no solid remains.</li>
+                         <li><strong>CRF (Korsmeyer-Peppas):</strong> <code>log(M_t/M_∞) = log(k) + n·log(t)</code>. When exponent <strong>n ≈ 1.0</strong>, release is <em>Zero-Order</em> (constant rate independent of time).</li>
+                       </ul>`,
+                callout: "<strong>Check Tab 3:</strong> View the live <em>R_t% vs. Time</em> dissolution curves and compare model parameters."
+            },
+            {
+                title: "6. Agronomic Impact & Lab Mastery Quiz",
+                camera: "top",
+                timeTarget: 100,
+                body: `<p><strong>Why does this matter in agriculture?</strong> Conventional fertilizers often lose 40–60% of nitrogen to leaching and volatilization before crop roots can absorb it.</p>
+                       <p>Controlled-Release Fertilizers synchronize nutrient availability with plant uptake, protecting groundwater from nitrate pollution.</p>`,
+                callout: "<strong>Next Step:</strong> Head over to <em>'4. Self-Check Quiz'</em> to verify your mastery of this laboratory module!"
+            }
+        ];
+
+        const timeSchedule = [
+            { label: "0 min", hours: 0, pctA: 0.0, pctB: 0.0 },
+            { label: "5 min", hours: 0.083, pctA: 24.5, pctB: 0.8 },
+            { label: "15 min", hours: 0.25, pctA: 52.0, pctB: 1.9 },
+            { label: "30 min", hours: 0.50, pctA: 78.4, pctB: 3.4 },
+            { label: "1 hour", hours: 1.0, pctA: 94.2, pctB: 6.2 },
+            { label: "Day 1 (24h)", hours: 24, pctA: 99.6, pctB: 22.5 },
+            { label: "Day 3 (72h)", hours: 72, pctA: 100.0, pctB: 48.0 },
+            { label: "Day 7 (168h)", hours: 168, pctA: 100.0, pctB: 79.5 },
+            { label: "Day 14 (336h)", hours: 336, pctA: 100.0, pctB: 96.4 }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "1. Why must 10.0 mL of fresh DI water be added back after each 10.0 mL sample withdrawal?",
+                options: [
+                    "To cool down the exothermic reaction",
+                    "To maintain constant volume (1000 mL) and sink conditions",
+                    "To dissolve the polymer shell faster"
+                ],
+                answer: 1,
+                explanation: "Maintaining V_total = 1000 mL preserves sink conditions and ensures accurate concentration calculations using the cumulative correction formula."
+            },
+            {
+                q: "2. Which kinetic model best describes uncoated Conventional Urea dissolution?",
+                options: [
+                    "Zero-Order Kinetics (constant release rate)",
+                    "First-Order Kinetics: ln(100 - R_t) = ln(100) - k₁t",
+                    "No dissolution occurs in DI water"
+                ],
+                answer: 1,
+                explanation: "Conventional soluble salts dissolve rapidly in proportion to remaining surface area/mass, following First-Order kinetics."
+            },
+            {
+                q: "3. In the Korsmeyer-Peppas model for a coated CRF, what does a diffusional exponent n ≈ 1.0 indicate?",
+                options: [
+                    "Instantaneous granule rupture",
+                    "Case-II transport / Zero-Order constant release independent of time",
+                    "Complete blockage of water diffusion"
+                ],
+                answer: 1,
+                explanation: "When n ≈ 1.0, the release rate is linear (Zero-Order), delivering a steady, predictable dose of nutrients over time."
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. APPLICATION STATE
+         * ============================================================================
+         */
+        let simProgress = 0; // 0 to 100 scale mapped across timeSchedule
+        let isPlaying = false;
+        let simSpeed = 3;
+        let currentLessonIndex = 0;
+        let selectedDataSample = 'A';
+        let pipetteAnimProgress = 0;
+        let isPipetting = false;
+
+        // Three.js Globals
+        let scene, camera, renderer;
+        let flaskAGroup, flaskBGroup, liquidAMesh, liquidBMesh;
+        let granulesA = [], granulesB = [], shellMeshesB = [];
+        let ionParticlesA = [], ionParticlesB = [];
+        let pipetteGroup, stirBarA, stirBarB;
+        let microGroup;
+
+        // Camera Orbit Controls State
+        let camTheta = 0.0;
+        let camPhi = 1.18;
+        let camRadius = 11.5;
+        let camTarget = new THREE.Vector3(0, 1.8, 0);
+        let desiredCamPos = new THREE.Vector3(0, 4.2, 10.8);
+        let desiredCamTarget = new THREE.Vector3(0, 1.8, 0);
+        let isDragging = false;
+        let prevPointer = { x: 0, y: 0 };
+
+        /**
+         * ============================================================================
+         * 3. THREE.JS 3D SCENE INITIALIZATION
+         * ============================================================================
+         */
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x0f172a, 0.028);
+
+            camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+            updateCameraSpherical();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Studio Laboratory Lighting
+            const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            keyLight.position.set(6, 12, 8);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+            rimLight.position.set(-7, 6, -6);
+            scene.add(rimLight);
+
+            buildLabBench();
+            buildFlaskAssemblies();
+            buildPipetteSystem();
+            buildMicroCutawayModel();
+            setupPointerControls(renderer.domElement);
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function buildLabBench() {
+            // Chemical-resistant dark epoxy laboratory benchtop
+            const benchGeo = new THREE.BoxGeometry(18, 0.6, 9);
+            const benchMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                roughness: 0.45,
+                metalness: 0.15
+            });
+            const bench = new THREE.Mesh(benchGeo, benchMat);
+            bench.position.set(0, -0.3, 0);
+            bench.receiveShadow = true;
+            scene.add(bench);
+
+            // Subtle grid lines for scientific aesthetic
+            const grid = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+            grid.position.y = 0.01;
+            scene.add(grid);
+
+            // Two Magnetic Stirrer Hotplates (25.0 °C ± 0.5 °C)
+            [-2.5, 2.5].forEach((xPos, idx) => {
+                const stirrerGroup = new THREE.Group();
+                stirrerGroup.position.set(xPos, 0, 0);
+
+                const base = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.8, 0.45, 2.8),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3, metalness: 0.4 })
+                );
+                base.position.y = 0.225;
+                base.castShadow = true;
+                base.receiveShadow = true;
+                stirrerGroup.add(base);
+
+                // Ceramic top plate
+                const plate = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.15, 1.15, 0.06, 32),
+                    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 })
+                );
+                plate.position.y = 0.46;
+                stirrerGroup.add(plate);
+
+                // Digital display strip showing 25.0°C
+                const ledColor = idx === 0 ? 0xf59e0b : 0x06b6d4;
+                const display = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.2, 0.16, 0.05),
+                    new THREE.MeshBasicMaterial({ color: ledColor })
+                );
+                display.position.set(0, 0.24, 1.41);
+                stirrerGroup.add(display);
+
+                scene.add(stirrerGroup);
+            });
+        }
+
+        function createGlassBeaker(xPos, accentHex) {
+            const group = new THREE.Group();
+            group.position.set(xPos, 0.49, 0);
+
+            // Glass Cylinder Wall
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.24,
+                roughness: 0.08,
+                metalness: 0.05,
+                reflectivity: 0.9,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+
+            const wall = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 3.2, 36, 1, true), glassMat);
+            wall.position.y = 1.6;
+            group.add(wall);
+
+            // Glass Bottom Disc
+            const bottom = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.08, 36), glassMat);
+            bottom.position.y = 0.04;
+            group.add(bottom);
+
+            // Top Rim Ring
+            const rim = new THREE.Mesh(
+                new THREE.TorusGeometry(1.05, 0.035, 12, 36),
+                new THREE.MeshStandardMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.6 })
+            );
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 3.2;
+            group.add(rim);
+
+            // 1000 mL Graduation Ring
+            const gradRing = new THREE.Mesh(
+                new THREE.TorusGeometry(1.055, 0.012, 8, 36),
+                new THREE.MeshBasicMaterial({ color: accentHex })
+            );
+            gradRing.rotation.x = Math.PI / 2;
+            gradRing.position.y = 2.55;
+            group.add(gradRing);
+
+            // PTFE Magnetic Stir Bar inside bottom
+            const stirBar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.06, 0.65, 16),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 })
+            );
+            stirBar.rotation.z = Math.PI / 2;
+            stirBar.position.y = 0.14;
+            group.add(stirBar);
+
+            scene.add(group);
+            return { group, stirBar };
+        }
+
+        function buildFlaskAssemblies() {
+            const beakerA = createGlassBeaker(-2.5, 0xf59e0b);
+            flaskAGroup = beakerA.group;
+            stirBarA = beakerA.stirBar;
+
+            const beakerB = createGlassBeaker(2.5, 0x06b6d4);
+            flaskBGroup = beakerB.group;
+            stirBarB = beakerB.stirBar;
+
+            // 1000 mL DI Water Volumes (Color shifts dynamically with solute concentration)
+            const liqGeo = new THREE.CylinderGeometry(1.01, 1.01, 2.5, 32);
+            const liqMatA = new THREE.MeshPhysicalMaterial({
+                color: 0xe0f2fe,
+                transparent: true,
+                opacity: 0.38,
+                roughness: 0.1,
+                depthWrite: false
+            });
+            liquidAMesh = new THREE.Mesh(liqGeo, liqMatA);
+            liquidAMesh.position.y = 1.32;
+            flaskAGroup.add(liquidAMesh);
+
+            const liqMatB = new THREE.MeshPhysicalMaterial({
+                color: 0xe0f2fe,
+                transparent: true,
+                opacity: 0.38,
+                roughness: 0.1,
+                depthWrite: false
+            });
+            liquidBMesh = new THREE.Mesh(liqGeo, liqMatB);
+            liquidBMesh.position.y = 1.32;
+            flaskBGroup.add(liquidBMesh);
+
+            // Populate Fertilizer Granules at Bottom of Each Flask
+            const granGeo = new THREE.SphereGeometry(0.11, 16, 16);
+            for (let i = 0; i < 28; i++) {
+                const angle = (i / 28) * Math.PI * 2 + (i % 3) * 0.4;
+                const rad = 0.28 + (i % 4) * 0.16;
+                const gx = Math.cos(angle) * rad;
+                const gz = Math.sin(angle) * rad;
+                const gy = 0.18 + Math.floor(i / 14) * 0.14;
+
+                // Flask A: Bare White/Amber Urea Crystals
+                const matA = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+                const gA = new THREE.Mesh(granGeo, matA);
+                gA.position.set(gx, gy, gz);
+                flaskAGroup.add(gA);
+                granulesA.push(gA);
+
+                // Flask B: Nutrient Core + Translucent Cyan Polymer Shell
+                const coreB = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.085, 14, 14),
+                    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.3 })
+                );
+                coreB.position.set(gx, gy, gz);
+                flaskBGroup.add(coreB);
+                granulesB.push(coreB);
+
+                const shellB = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.118, 16, 16),
+                    new THREE.MeshPhysicalMaterial({
+                        color: 0x22d3ee,
+                        transparent: true,
+                        opacity: 0.55,
+                        roughness: 0.15
+                    })
+                );
+                shellB.position.set(gx, gy, gz);
+                flaskBGroup.add(shellB);
+                shellMeshesB.push(shellB);
+            }
+
+            // Dissolved Ion / Nutrient Particles suspended in solution
+            const ionGeo = new THREE.SphereGeometry(0.032, 8, 8);
+            const ionMatA = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+            const ionMatB = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+            for (let i = 0; i < 90; i++) {
+                const pA = new THREE.Mesh(ionGeo, ionMatA);
+                pA.userData = {
+                    angle: Math.random() * Math.PI * 2,
+                    radius: 0.15 + Math.random() * 0.78,
+                    yBase: 0.3 + Math.random() * 2.1,
+                    speed: 0.8 + Math.random() * 1.4
+                };
+                pA.visible = false;
+                flaskAGroup.add(pA);
+                ionParticlesA.push(pA);
+
+                const pB = new THREE.Mesh(ionGeo, ionMatB);
+                pB.userData = {
+                    angle: Math.random() * Math.PI * 2,
+                    radius: 0.15 + Math.random() * 0.78,
+                    yBase: 0.3 + Math.random() * 2.1,
+                    speed: 0.8 + Math.random() * 1.4
+                };
+                pB.visible = false;
+                flaskBGroup.add(pB);
+                ionParticlesB.push(pB);
+            }
+        }
+
+        function buildPipetteSystem() {
+            // Volumetric Pipette (10.0 mL) for automated sampling animation
+            pipetteGroup = new THREE.Group();
+            pipetteGroup.position.set(-2.5, 5.2, 0);
+            pipetteGroup.visible = false;
+
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.035, 0.025, 2.4, 16),
+                new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.75 })
+            );
+            pipetteGroup.add(stem);
+
+            const bulb = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 16, 16),
+                new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65 })
+            );
+            bulb.scale.set(1, 2.2, 1);
+            bulb.position.y = 0.2;
+            pipetteGroup.add(bulb);
+
+            scene.add(pipetteGroup);
+        }
+
+        function buildMicroCutawayModel() {
+            // Magnified 3D Cross-Section of a Polymer-Coated CRF Granule (Visible in Granule Zoom mode)
+            microGroup = new THREE.Group();
+            microGroup.position.set(0, 5.2, -1.5);
+            microGroup.visible = false;
+
+            // Outer Polymer Shell (Hemisphere Cutaway)
+            const outerShell = new THREE.Mesh(
+                new THREE.SphereGeometry(1.15, 32, 32, 0, Math.PI * 1.35),
+                new THREE.MeshPhysicalMaterial({
+                    color: 0x06b6d4,
+                    transparent: true,
+                    opacity: 0.55,
+                    roughness: 0.15,
+                    side: THREE.DoubleSide
+                })
+            );
+            microGroup.add(outerShell);
+
+            // Inner Urea Nutrient Core
+            const innerCore = new THREE.Mesh(
+                new THREE.SphereGeometry(0.88, 32, 32),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35 })
+            );
+            microGroup.add(innerCore);
+            microGroup.userData.core = innerCore;
+
+            scene.add(microGroup);
+        }
+
+        /**
+         * ============================================================================
+         * 4. CAMERA ORBIT, TOUCH & PRESET CONTROLS
+         * ============================================================================
+         */
+        function updateCameraSpherical() {
+            const x = camTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+            const y = camTarget.y + camRadius * Math.cos(camPhi);
+            const z = camTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+            camera.position.set(x, y, z);
+            camera.lookAt(camTarget);
+        }
+
+        function setCameraPreset(mode) {
+            ['bench', 'micro', 'top'].forEach(id => {
+                const btn = document.getElementById(`btn-cam-${id}`);
+                if (id === mode) {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition";
+                } else {
+                    btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700/70 transition";
+                }
+            });
+
+            if (mode === 'bench') {
+                camTheta = 0.0;
+                camPhi = 1.18;
+                camRadius = 11.2;
+                camTarget.set(0, 1.8, 0);
+                microGroup.visible = false;
+            } else if (mode === 'micro') {
+                camTheta = 0.35;
+                camPhi = 1.25;
+                camRadius = 5.2;
+                camTarget.set(2.5, 1.1, 0);
+                microGroup.visible = true;
+            } else if (mode === 'top') {
+                camTheta = 0.0;
+                camPhi = 0.35;
+                camRadius = 10.5;
+                camTarget.set(0, 1.2, 0);
+                microGroup.visible = false;
+            }
+            updateCameraSpherical();
+        }
+
+        function setupPointerControls(domEl) {
+            domEl.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                camTheta -= dx * 0.007;
+                camPhi = Math.max(0.25, Math.min(1.48, camPhi - dy * 0.007));
+                prevPointer = { x: e.clientX, y: e.clientY };
+                updateCameraSpherical();
+            });
+
+            domEl.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(4.0, Math.min(18.0, camRadius + e.deltaY * 0.008));
+                updateCameraSpherical();
+            }, { passive: false });
+
+            // Touch Support for Mobile/Tablet Students
+            domEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            domEl.addEventListener('touchend', () => isDragging = false);
+            domEl.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - prevPointer.x;
+                const dy = e.touches[0].clientY - prevPointer.y;
+                camTheta -= dx * 0.008;
+                camPhi = Math.max(0.25, Math.min(1.48, camPhi - dy * 0.008));
+                prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                updateCameraSpherical();
+            }, { passive: true });
+        }
+
+        /**
+         * ============================================================================
+         * 5. SIMULATION KINETICS & VISUAL STATE SYNCHRONIZATION
+         * ============================================================================
+         */
+        function getInterpolatedRelease(progress) {
+            // Map progress (0..100) smoothly along the 9 ISO time intervals
+            const maxIdx = timeSchedule.length - 1;
+            const scaled = (progress / 100) * maxIdx;
+            const idx0 = Math.floor(scaled);
+            const idx1 = Math.min(maxIdx, idx0 + 1);
+            const frac = scaled - idx0;
+
+            const p0 = timeSchedule[idx0];
+            const p1 = timeSchedule[idx1];
+
+            const pctA = p0.pctA + (p1.pctA - p0.pctA) * frac;
+            const pctB = p0.pctB + (p1.pctB - p0.pctB) * frac;
+            const hours = p0.hours + (p1.hours - p0.hours) * frac;
+
+            return { pctA, pctB, hours, stageIndex: idx0 };
+        }
+
+        function updateSimulationVisuals() {
+            const { pctA, pctB, hours } = getInterpolatedRelease(simProgress);
+
+            // Update Clock Display
+            let timeStr = "";
+            if (hours < 1) {
+                timeStr = `${Math.round(hours * 60)} min (Day 0.00)`;
+            } else if (hours < 24) {
+                timeStr = `${hours.toFixed(1)} hrs (Day ${(hours / 24).toFixed(2)})`;
+            } else {
+                timeStr = `Day ${(hours / 24).toFixed(1)} (${Math.round(hours)} hrs)`;
+            }
+            document.getElementById('sim-clock').textContent = timeStr;
+            document.getElementById('time-scrubber').value = simProgress;
+
+            // 1. Update Flask A (Conventional): Granules shrink & vanish rapidly; liquid turns rich amber
+            const scaleA = Math.max(0.001, 1 - (pctA / 100));
+            granulesA.forEach(g => {
+                g.scale.setScalar(scaleA);
+                g.visible = pctA < 99.5;
+            });
+            liquidAMesh.material.color.lerpColors(
+                new THREE.Color(0xe0f2fe),
+                new THREE.Color(0xf59e0b),
+                (pctA / 100) * 0.75
+            );
+            liquidAMesh.material.opacity = 0.35 + (pctA / 100) * 0.32;
+
+            // 2. Update Flask B (CRF): Polymer shells remain intact! Inner yellow core slowly shrinks
+            const scaleB = Math.max(0.18, 1 - (pctB / 100) * 0.82);
+            granulesB.forEach(core => {
+                core.scale.setScalar(scaleB);
+            });
+            if (microGroup && microGroup.userData.core) {
+                microGroup.userData.core.scale.setScalar(scaleB);
+            }
+            liquidBMesh.material.color.lerpColors(
+                new THREE.Color(0xe0f2fe),
+                new THREE.Color(0x06b6d4),
+                (pctB / 100) * 0.65
+            );
+            liquidBMesh.material.opacity = 0.35 + (pctB / 100) * 0.25;
+
+            // 3. Toggle Dissolved Ion Particles proportional to R_t%
+            const activeIonsA = Math.floor((pctA / 100) * ionParticlesA.length);
+            ionParticlesA.forEach((p, idx) => p.visible = idx < activeIonsA);
+
+            const activeIonsB = Math.floor((pctB / 100) * ionParticlesB.length);
+            ionParticlesB.forEach((p, idx) => p.visible = idx < activeIonsB);
+
+            // 4. Refresh Data Table & Kinetic Chart
+            renderDataTable();
+            drawKineticChart();
+        }
+
+        function toggleSimulation() {
+            if (simProgress >= 100) simProgress = 0;
+            isPlaying = !isPlaying;
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            const status = document.getElementById('status-banner');
+
+            if (isPlaying) {
+                icon.textContent = "⏸";
+                text.textContent = "Pause Lab";
+                status.textContent = "Running ISO 18644 dissolution at 25.0°C...";
+            } else {
+                icon.textContent = "▶";
+                text.textContent = "Resume Lab";
+                status.textContent = "Paused: Inspect data or drag timeline";
+            }
+        }
+
+        function scrubTime(val) {
+            simProgress = parseFloat(val);
+            updateSimulationVisuals();
+        }
+
+        function updateSimSpeed() {
+            simSpeed = parseFloat(document.getElementById('sim-speed').value);
+        }
+
+        function resetExperiment() {
+            isPlaying = false;
+            simProgress = 0;
+            document.getElementById('play-icon').textContent = "▶";
+            document.getElementById('play-text').textContent = "Start Dissolution";
+            document.getElementById('status-banner').textContent = "Reset complete: Ready at t = 0";
+            updateSimulationVisuals();
+        }
+
+        function triggerSampleWithdrawal() {
+            if (isPipetting) return;
+            isPipetting = true;
+            pipetteAnimProgress = 0;
+            pipetteGroup.visible = true;
+            document.getElementById('status-banner').textContent = "Pipetting 10.0 mL aliquot & replenishing DI water (Sink Condition)...";
+        }
+
+        /**
+         * ============================================================================
+         * 6. UI TABS, DATA CALCULATIONS & CHARTING
+         * ============================================================================
+         */
+        function switchTab(tabId) {
+            ['guide', 'data', 'kinetics', 'quiz'].forEach(t => {
+                document.getElementById(`panel-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = "tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap";
+            });
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.className = "tab-btn px-3 py-2 rounded-t-xl text-xs font-semibold bg-slate-800 text-sky-400 border-t border-x border-slate-700 whitespace-nowrap";
+
+            if (tabId === 'kinetics') {
+                setTimeout(drawKineticChart, 30);
+            }
+        }
+
+        function renderLessonModule() {
+            const mod = lectureModules[currentLessonIndex];
+            document.getElementById('lesson-badge').textContent = `Module ${currentLessonIndex + 1} of ${lectureModules.length}`;
+            document.getElementById('lesson-title').textContent = mod.title;
+            document.getElementById('lesson-body').innerHTML = mod.body;
+            document.getElementById('lesson-callout').innerHTML = mod.callout;
+
+            document.getElementById('btn-prev-step').disabled = currentLessonIndex === 0;
+            document.getElementById('btn-next-step').textContent = currentLessonIndex === lectureModules.length - 1 ? "Done ✓" : "Next →";
+
+            setCameraPreset(mod.camera);
+            if (!isPlaying && mod.timeTarget !== undefined) {
+                simProgress = mod.timeTarget;
+                updateSimulationVisuals();
+            }
+        }
+
+        function changeLessonStep(delta) {
+            const next = currentLessonIndex + delta;
+            if (next >= 0 && next < lectureModules.length) {
+                currentLessonIndex = next;
+                renderLessonModule();
+            } else if (next >= lectureModules.length) {
+                switchTab('quiz');
+            }
+        }
+
+        function selectDataSample(sample) {
+            selectedDataSample = sample;
+            const btnA = document.getElementById('btn-data-a');
+            const btnB = document.getElementById('btn-data-b');
+            if (sample === 'A') {
+                btnA.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950";
+                btnB.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400";
+            } else {
+                btnB.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950";
+                btnA.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400";
+            }
+            renderDataTable();
+        }
+
+        function renderDataTable() {
+            const tbody = document.getElementById('data-table-body');
+            if (!tbody) return;
+            const { stageIndex } = getInterpolatedRelease(simProgress);
+            let cumulativeRemovedMass = 0;
+            let html = "";
+
+            for (let i = 1; i <= stageIndex; i++) {
+                const row = timeSchedule[i];
+                const rt = selectedDataSample === 'A' ? row.pctA : row.pctB;
+                // M_initial = 10.00 g, V_total = 1000 mL, V_s = 10 mL
+                const mt = (rt / 100) * 10.0;
+                const ct = Math.max(0, (mt - cumulativeRemovedMass) / 1.0); // mg/mL (since 1 g / 1000 mL = 1 mg/mL)
+                const ec = (ct * 1.42).toFixed(2); // Calibration slope ~ 1.42 mS/cm per mg/mL
+
+                html += `
+                    <tr class="hover:bg-slate-800/50">
+                        <td class="p-2 text-slate-200 font-sans font-medium">${row.label}</td>
+                        <td class="p-2 text-slate-300">${ec}</td>
+                        <td class="p-2 text-slate-300">${ct.toFixed(2)}</td>
+                        <td class="p-2 text-slate-400">${cumulativeRemovedMass.toFixed(3)}</td>
+                        <td class="p-2 text-white font-semibold">${mt.toFixed(2)}</td>
+                        <td class="p-2 text-right font-bold ${selectedDataSample === 'A' ? 'text-amber-400' : 'text-cyan-400'}">${rt.toFixed(1)}%</td>
+                    </tr>
+                `;
+                cumulativeRemovedMass += ct * 0.01; // 10 mL = 0.01 L
+            }
+
+            if (stageIndex === 0) {
+                html = `<tr><td colspan="6" class="p-4 text-center font-sans text-slate-400">Press <strong>Start Dissolution</strong> or drag the timeline slider to record sample intervals.</td></tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+
+        function runManualCalc() {
+            const ct = parseFloat(document.getElementById('calc-ct').value);
+            const sum = parseFloat(document.getElementById('calc-sum').value);
+            if (![ct, sum].every(Number.isFinite) || ct < 0 || sum < 0) { document.getElementById('calc-output').textContent = 'Enter non-negative numbers for concentration and previous sampled mass.'; return; }
+            // M_t = Ct (mg/mL) * 1000 mL / 1000 (mg/g) + sum
+            const mt = ct * 1.0 + sum;
+            const rt = (mt / 10.0) * 100;
+            document.getElementById('calc-output').textContent = `M_t = ${mt.toFixed(2)} g  →  R_t = ${rt.toFixed(2)}%`;
+        }
+
+        function drawKineticChart() {
+            const canvas = document.getElementById('kinetic-chart');
+            if (!canvas || canvas.offsetParent === null) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            const padL = 34, padR = 14, padT = 12, padB = 24;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid & Axes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.font = '10px Inter';
+            ctx.fillStyle = '#94a3b8';
+
+            for (let yPct = 0; yPct <= 100; yPct += 25) {
+                const y = padT + plotH - (yPct / 100) * plotH;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+                ctx.fillText(`${yPct}%`, 4, y + 3);
+            }
+
+            // X-axis Stage Labels
+            const labels = ["0", "15m", "1h", "Day 1", "Day 7", "Day 14"];
+            labels.forEach((lbl, idx) => {
+                const x = padL + (idx / (labels.length - 1)) * plotW;
+                ctx.fillText(lbl, x - 10, h - 6);
+            });
+
+            // Plot Curves up to current simProgress
+            const maxStep = Math.max(0.05, simProgress / 100);
+            const steps = 60;
+
+            // Sample A Curve (Amber)
+            ctx.beginPath();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.5;
+            for (let s = 0; s <= steps; s++) {
+                const prog = (s / steps) * simProgress;
+                const { pctA } = getInterpolatedRelease(prog);
+                const x = padL + (prog / 100) * plotW;
+                const y = padT + plotH - (pctA / 100) * plotH;
+                if (s === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Sample B Curve (Cyan)
+            ctx.beginPath();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.5;
+            for (let s = 0; s <= steps; s++) {
+                const prog = (s / steps) * simProgress;
+                const { pctB } = getInterpolatedRelease(prog);
+                const x = padL + (prog / 100) * plotW;
+                const y = padT + plotH - (pctB / 100) * plotH;
+                if (s === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function buildQuizUI() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((item, qIdx) => `
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="text-xs font-semibold text-white">${item.q}</div>
+                    <div class="space-y-1.5">
+                        ${item.options.map((opt, oIdx) => `
+                            <button onclick="answerQuiz(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}"
+                                class="w-full text-left px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-feedback-${qIdx}" class="hidden text-[11px] p-2 rounded-lg"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            const item = quizQuestions[qIdx];
+            const fb = document.getElementById(`q-feedback-${qIdx}`);
+            fb.classList.remove('hidden');
+
+            item.options.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+                btn.className = "w-full text-left px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-400";
+            });
+
+            const chosenBtn = document.getElementById(`q-${qIdx}-opt-${oIdx}`);
+            if (oIdx === item.answer) {
+                chosenBtn.className = "w-full text-left px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400 text-xs text-emerald-300 font-semibold";
+                fb.className = "text-[11px] p-2 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-500/30";
+                fb.innerHTML = `<strong>✓ Correct!</strong> ${item.explanation}`;
+            } else {
+                chosenBtn.className = "w-full text-left px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-400 text-xs text-rose-300";
+                fb.className = "text-[11px] p-2 rounded-lg bg-rose-950/70 text-rose-300 border border-rose-500/30";
+                fb.innerHTML = `<strong>✗ Try Again:</strong> ${item.explanation}`;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 7. MAIN 3D ANIMATION LOOP & FLOATING 2D LABEL PROJECTION
+         * ============================================================================
+         */
+        function updateFloatingLabels() {
+            const container = document.getElementById('canvas-container');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            const project = (vec3, elId) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                const v = vec3.clone().project(camera);
+                if (v.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+                const x = (v.x * 0.5 + 0.5) * w;
+                const y = (-v.y * 0.5 + 0.5) * h;
+                el.style.left = `${Math.max(10, Math.min(w - 190, x - 85))}px`;
+                el.style.top = `${Math.max(60, Math.min(h - 110, y))}px`;
+                el.style.opacity = '1';
+            };
+
+            project(new THREE.Vector3(-2.5, 4.05, 0), 'label-flask-a');
+            project(new THREE.Vector3(2.5, 4.05, 0), 'label-flask-b');
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // Rotate magnetic stir bars continuously
+            if (stirBarA) stirBarA.rotation.y += dt * 9.0;
+            if (stirBarB) stirBarB.rotation.y += dt * 9.0;
+
+            // Slowly rotate cutaway granule in micro view
+            if (microGroup && microGroup.visible) {
+                microGroup.rotation.y = Math.sin(elapsed * 0.7) * 0.55;
+            }
+
+            // Swirl dissolved ions inside flasks
+            ionParticlesA.forEach(p => {
+                if (!p.visible) return;
+                p.userData.angle += dt * p.userData.speed;
+                p.position.x = Math.cos(p.userData.angle) * p.userData.radius;
+                p.position.z = Math.sin(p.userData.angle) * p.userData.radius;
+                p.position.y = p.userData.yBase + Math.sin(elapsed * 2 + p.userData.angle) * 0.08;
+            });
+            ionParticlesB.forEach(p => {
+                if (!p.visible) return;
+                p.userData.angle += dt * p.userData.speed;
+                p.position.x = Math.cos(p.userData.angle) * p.userData.radius;
+                p.position.z = Math.sin(p.userData.angle) * p.userData.radius;
+                p.position.y = p.userData.yBase + Math.sin(elapsed * 2 + p.userData.angle) * 0.08;
+            });
+
+            // Automated Pipette Withdrawal & DI Water Replenishment Animation
+            if (isPipetting) {
+                pipetteAnimProgress += dt * 0.65;
+                if (pipetteAnimProgress < 1.0) {
+                    // Dip into Flask A
+                    pipetteGroup.position.set(-2.5, 4.8 - Math.sin(pipetteAnimProgress * Math.PI) * 1.9, 0);
+                } else if (pipetteAnimProgress < 2.0) {
+                    // Dip into Flask B
+                    const p2 = pipetteAnimProgress - 1.0;
+                    pipetteGroup.position.set(2.5, 4.8 - Math.sin(p2 * Math.PI) * 1.9, 0);
+                } else {
+                    isPipetting = false;
+                    pipetteGroup.visible = false;
+                    document.getElementById('status-banner').textContent = "10.0 mL aliquots sampled & replaced with DI water.";
+                }
+            }
+
+            // Advance dissolution timeline when playing
+            if (isPlaying) {
+                simProgress += dt * 2.8 * simSpeed;
+                if (simProgress >= 100) {
+                    simProgress = 100;
+                    isPlaying = false;
+                    document.getElementById('play-icon').textContent = "↻";
+                    document.getElementById('play-text').textContent = "Replay Lab";
+                    document.getElementById('status-banner').textContent = "Day 14 Complete: Compare Kinetic Curves in Tab 3!";
+                }
+                updateSimulationVisuals();
+            }
+
+            updateFloatingLabels();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            drawKineticChart();
+        }
+
+        window.onload = function () {
+            initThreeJS();
+            renderLessonModule();
+            buildQuizUI();
+            updateSimulationVisuals();
+            animate();
+        };
+    </script>
+</body>
+</html>
