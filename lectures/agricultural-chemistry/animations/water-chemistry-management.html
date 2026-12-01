@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SS-311 Chapter 4: 3D Water Chemistry & Management Interactive Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Inter Font & Phosphor Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #060b19;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        #threeCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #threeCanvas:active {
+            cursor: grabbing;
+        }
+        input[type="range"] {
+            accent-color: #38bdf8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 selection:bg-sky-500 selection:text-white">
+
+    <nav aria-label="Course navigation" class="bg-slate-900 px-4 py-2 text-sm text-sky-300"><a href="../index.html?lesson=water-chemistry" class="underline">Back to Chapter 4 notes</a> <span aria-hidden="true"> · </span><a href="../index.html" class="underline">Course dashboard</a></nav>
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-br from-sky-500/20 to-emerald-500/20 border border-sky-500/40 rounded-xl text-sky-400 shadow-lg shadow-sky-950/50">
+                    <i class="ph-fill ph-atom text-2xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">SS-311 • Chapter 4</span>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">3D Water Chemistry & Management Studio</h1>
+                    </div>
+                    <p class="text-xs text-slate-400">Interactive 3D Molecular, Geochemical, Agricultural & Treatment Simulations</p>
+                </div>
+            </div>
+
+            <!-- Section Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                <button data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 transition cursor-pointer">
+                    All Modules (9)
+                </button>
+                <button data-filter="4.1" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+                    4.1 Properties
+                </button>
+                <button data-filter="4.2" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+                    4.2 Quality & Indus
+                </button>
+                <button data-filter="4.3" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer">
+                    4.3 Treatment
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Grid -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Left Sidebar: Lecture Chapters & Module Explorer -->
+        <aside class="lg:col-span-3 flex flex-col gap-3">
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between px-1 pb-1 border-b border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Lecture 3D Scenes</span>
+                    <span class="text-[11px] text-sky-400 font-medium">Drag 3D to Orbit</span>
+                </div>
+                <div id="moduleList" class="flex flex-col gap-1.5 max-h-[34vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Interactive Lab Calculator Card (EC, SAR, RSC, Hardness, Alum) -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                        <i class="ph-bold ph-calculator"></i> Quick Lab Index Check
+                    </span>
+                    <button id="btnLoadFarmB" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 cursor-pointer">
+                        Load Case 4.0 Farm B
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="text-[10px] text-slate-400 block">Na⁺ (meq/L)</label>
+                        <input id="calcNa" type="number" step="0.5" value="20" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 block">Ca²⁺ + Mg²⁺ (meq/L)</label>
+                        <input id="calcCaMg" type="number" step="0.5" value="5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 block">HCO₃⁻ + CO₃²⁻ (meq/L)</label>
+                        <input id="calcAlk" type="number" step="0.5" value="9.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-slate-400 block">ECw (dS/m)</label>
+                        <input id="calcEC" type="number" step="0.1" value="3.1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                    </div>
+                </div>
+                <div id="calcOutput" class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[11px] leading-relaxed text-slate-300">
+                    <!-- Dynamic result -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center & Right Stage: 3D Interactive Viewport + Dynamic Controls + Lecture Notes -->
+        <section class="lg:col-span-9 flex flex-col gap-4">
+
+            <!-- 3D Viewport Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-2xl flex flex-col gap-3">
+                
+                <!-- Header Bar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="sceneSectionBadge" class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                                Section 4.1.1
+                            </span>
+                            <h2 id="sceneTitle" class="text-lg sm:text-xl font-bold text-white">Water Polarity, H-Bonding & High Dielectric Solvation</h2>
+                        </div>
+                        <p id="sceneSubtitle" class="text-xs text-slate-400 mt-0.5">
+                            Bent H–O–H geometry (104.5°), partial charges (δ⁻/δ⁺), and hydration shells dissolving NaCl crystal lattice
+                        </p>
+                    </div>
+
+                    <!-- 3D Action & Camera Controls -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btnAction" class="flex items-center gap-1.5 px-3.5 py-2 bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-lg shadow-sky-500/20 cursor-pointer">
+                            <i id="btnActionIcon" class="ph-bold ph-play-circle text-base"></i>
+                            <span id="btnActionText">Dissolve NaCl Crystal</span>
+                        </button>
+                        <button id="btnResetCamera" title="Reset 3D Camera & State" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700 transition cursor-pointer">
+                            <i class="ph-bold ph-arrows-clockwise text-base"></i>
+                        </button>
+                        <button id="btnToggleSpin" title="Toggle Auto-Orbit" class="p-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl border border-slate-700 transition cursor-pointer">
+                            <i id="spinIcon" class="ph-bold ph-orbit text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Parameter Slider Bar (Context-Sensitive per Module) -->
+                <div id="sliderPanel" class="bg-slate-950/90 border border-slate-800/90 rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 flex-1">
+                        <span id="sliderLabel" class="text-xs font-semibold text-sky-300 whitespace-nowrap">Dielectric Constant (ε):</span>
+                        <input id="paramSlider" type="range" min="1" max="100" value="78" class="w-full max-w-xs cursor-pointer">
+                        <span id="sliderValue" class="text-xs font-mono font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700 min-w-[75px] text-center">
+                            78.5 (25°C)
+                        </span>
+                    </div>
+                    <div id="liveMetricPill" class="text-xs font-medium text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-3 py-1 rounded-lg">
+                        Status: High ionic dissociation
+                    </div>
+                </div>
+
+                <!-- 3D WebGL Canvas Container -->
+                <div class="relative w-full h-[360px] sm:h-[430px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner">
+                    <canvas id="threeCanvas"></canvas>
+
+                    <!-- Top-Left HUD Status -->
+                    <div class="absolute top-3 left-3 max-w-[85%] bg-slate-900/85 backdrop-blur-md border border-slate-700/70 px-3 py-1.5 rounded-lg flex items-center gap-2 pointer-events-none">
+                        <span id="hudDot" class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0"></span>
+                        <span id="hudText" class="text-xs font-medium text-slate-200">Drag mouse/touch to rotate 3D scene • Scroll to zoom</span>
+                    </div>
+
+                    <!-- Bottom Legend Overlay -->
+                    <div id="sceneLegend" class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-slate-800 px-3 py-2 rounded-lg text-xs text-slate-300 pointer-events-none">
+                        <!-- Dynamic Legend Items -->
+                    </div>
+                </div>
+
+                <!-- Key Equation & Agricultural Takeaway Footer -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+                    <div class="md:col-span-5 flex flex-col justify-center border-b md:border-b-0 md:border-r border-slate-800 pb-2.5 md:pb-0 md:pr-3">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Governing Equation / Index</span>
+                        <code id="sceneEquation" class="text-xs font-mono text-emerald-400 bg-emerald-950/40 px-2.5 py-1.5 rounded-lg border border-emerald-800/50 block">
+                            F = (q₁ · q₂) / (4πε₀ · ε_r · r²)  |  ε_r = 78.5
+                        </code>
+                    </div>
+                    <div class="md:col-span-7 flex flex-col justify-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Lecture Concept & Pakistani Agricultural Context</span>
+                        <p id="sceneExplanation" class="text-xs text-slate-300 leading-relaxed">
+                            Water's bent 104.5° geometry creates a strong dipole (δ⁻ on O, δ⁺ on H). Its high dielectric constant (78.5) weakens electrostatic attraction between Na⁺ and Cl⁻ by ~80×, forming hydration shells that allow nutrient transport in soil solution—and salt mobilization.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * SS-311 CHAPTER 4: COMPLETE LECTURE 3D MODULE DEFINITIONS
+         * Covers Sections 4.1, 4.2, and 4.3 with interactive 3D scenes & controls
+         * ============================================================================
+         */
+        const LECTURE_MODULES = [
+            {
+                id: 'polarity',
+                section: '4.1',
+                badge: 'Section 4.1.1 • Molecular Structure',
+                title: 'Water Polarity, H-Bonding & Solvation',
+                subtitle: 'Bent H–O–H molecule (104.5°), partial charges (δ⁻/δ⁺), and hydration shells dissolving NaCl',
+                actionLabel: 'Dissolve NaCl Crystal',
+                sliderLabel: 'Dielectric Constant (ε_r):',
+                sliderMin: 2, sliderMax: 80, sliderVal: 78, sliderUnit: '',
+                equation: 'H–O–H Angle = 104.5°  |  ε_r = 78.5 (25 °C)  |  Kw = [H⁺][OH⁻] = 10⁻¹⁴',
+                explanation: 'Oxygen pulls electrons closer (δ⁻), leaving hydrogens partially positive (δ⁺). Polar H₂O molecules surround Na⁺ (with O facing in) and Cl⁻ (with H facing in), weakening ionic lattice bonds by 78.5× so salts dissolve into soil solution.',
+                legend: [
+                    { color: '#ef4444', label: 'Oxygen (δ⁻)' },
+                    { color: '#f8fafc', label: 'Hydrogen (δ⁺)' },
+                    { color: '#a855f7', label: 'Sodium Ion (Na⁺)' },
+                    { color: '#22c55e', label: 'Chloride Ion (Cl⁻)' }
+                ]
+            },
+            {
+                id: 'carbonate',
+                section: '4.1',
+                badge: 'Section 4.1.3 & 4.1.4 • Carbonate & Alkalinity',
+                title: 'Carbonate Buffer System & Calcite Scaling',
+                subtitle: 'Interactive pH speciation (H₂CO₃* ⇌ HCO₃⁻ ⇌ CO₃²⁻) & CaCO₃ precipitation',
+                actionLabel: 'Precipitate CaCO₃ Scale',
+                sliderLabel: 'Solution pH:',
+                sliderMin: 3.0, sliderMax: 12.0, sliderVal: 7.8, sliderStep: 0.1, sliderUnit: ' pH',
+                equation: 'CO₂ + H₂O ⇌ H₂CO₃* ⇌ H⁺ + HCO₃⁻ (pK₁=6.35) ⇌ 2H⁺ + CO₃²⁻ (pK₂=10.33)',
+                explanation: 'Between pH 6.35 and 10.33, bicarbonate (HCO₃⁻) dominates (shaded band in Fig. 4.3). At high pH or high bicarbonate (high RSC), HCO₃⁻/CO₃²⁻ reacts with Ca²⁺ to precipitate solid CaCO₃, clogging drip emitters and raising soil SAR.',
+                legend: [
+                    { color: '#38bdf8', label: 'H₂CO₃* / CO₂(aq) (Low pH)' },
+                    { color: '#10b981', label: 'Bicarbonate HCO₃⁻ (pH 6.35–10.33)' },
+                    { color: '#f97316', label: 'Carbonate CO₃²⁻ (pH > 10.33)' },
+                    { color: '#f8fafc', label: 'CaCO₃ Precipitate' }
+                ]
+            },
+            {
+                id: 'tubewell',
+                section: '4.2',
+                badge: 'Case Study 4.0 & 4.2.3 • Irrigation Quality',
+                title: 'The Tubewell Next Door: Sodicity & Gypsum',
+                subtitle: '3D soil-root-aquifer comparison: Farm A (Sweet) vs. Farm B (High SAR/RSC Clay Dispersion)',
+                actionLabel: 'Apply Gypsum (CaSO₄·2H₂O)',
+                sliderLabel: 'Water SAR / RSC Hazard:',
+                sliderMin: 1, sliderMax: 20, sliderVal: 15, sliderStep: 1, sliderUnit: ' SAR',
+                equation: 'SAR = Na⁺ / √[(Ca²⁺+Mg²⁺)/2]  |  RSC = (CO₃²⁻+HCO₃⁻) − (Ca²⁺+Mg²⁺)',
+                explanation: 'Farm B tubewell water (EC 3.1 dS/m, SAR 15, RSC +4.5 meq/L) precipitates Ca²⁺ as CaCO₃, leaving Na⁺ to disperse clay platelets and seal soil pores. Applying Gypsum (CaSO₄) supplies soluble Ca²⁺ to displace Na⁺ and re-flocculate clay.',
+                legend: [
+                    { color: '#38bdf8', label: 'Sweet Water / Infiltrating Flow' },
+                    { color: '#f43f5e', label: 'Sodium Ions (Na⁺) Dispersing Clay' },
+                    { color: '#eab308', label: 'Gypsum Calcium (Ca²⁺) Flocculating Clay' },
+                    { color: '#22c55e', label: 'Healthy Wheat Crop' }
+                ]
+            },
+            {
+                id: 'arsenic',
+                section: '4.2',
+                badge: 'Section 4.2.5 • Fig. 4.8 Geochemistry',
+                title: 'The Indus Arsenic Anomaly (pH > 8 Desorption)',
+                subtitle: '3D aquifer sediment grains: Oxidizing high-pH As(V) desorption vs. FeOOH adsorption',
+                actionLabel: 'Activate FeOOH Media Bed',
+                sliderLabel: 'Aquifer pH:',
+                sliderMin: 6.5, sliderMax: 9.2, sliderVal: 8.4, sliderStep: 0.1, sliderUnit: ' pH',
+                equation: '≡Fe-OH + H₂AsO₄⁻ ⇌ ≡Fe-HAsO₄⁻ + H₂O  (Desorbs at pH > 8.0)',
+                explanation: 'Unlike Bengal (anoxic Fe dissolution releasing As(III)), Indus Plain aquifers are oxidizing and alkaline (pH > 8.0). Negatively charged mineral surfaces repel arsenate As(V) into groundwater (up to 167 µg/L in Vehari; WHO limit 10 µg/L).',
+                legend: [
+                    { color: '#ea580c', label: 'Iron Oxide Coated Sand Grain' },
+                    { color: '#ef4444', label: 'Mobilized Arsenate As(V)' },
+                    { color: '#38bdf8', label: 'OH⁻ Ions Competing at High pH' }
+                ]
+            },
+            {
+                id: 'conv_train',
+                section: '4.3',
+                badge: 'Section 4.3.2 • Fig. 4.10 Municipal Plant',
+                title: 'Conventional Water Treatment Train (5 Stages)',
+                subtitle: '3D multi-tank plant: Screening/Aeration → Coagulation → Sedimentation → Filtration → Cl₂',
+                actionLabel: 'Dose Alum & Chlorine',
+                sliderLabel: 'Alum Dose (mg/L):',
+                sliderMin: 0, sliderMax: 80, sliderVal: 40, sliderStep: 5, sliderUnit: ' mg/L',
+                equation: 'Al₂(SO₄)₃ + 6HCO₃⁻ → 2Al(OH)₃↓ + 6CO₂ + 3SO₄²⁻ (0.45 mg Alk / mg Alum)',
+                explanation: 'Stage 1 aerates Fe²⁺/Mn²⁺; Stage 2 doses Alum (Al³⁺) to neutralize negative colloids into sweep flocs; Stage 3 settles sludge; Stage 4 filters through sand; Stage 5 disinfects with chlorine.',
+                legend: [
+                    { color: '#d97706', label: 'Turbid Colloids & Flocs' },
+                    { color: '#38bdf8', label: 'Al³⁺ Coagulant & Clarified Water' },
+                    { color: '#4ade80', label: 'Pathogens Inactivated by HOCl' }
+                ]
+            },
+            {
+                id: 'chlorination',
+                section: '4.3',
+                badge: 'Section 4.3.2 • Fig. 4.11 Disinfection Chemistry',
+                title: 'Chlorine Speciation (HOCl vs OCl⁻) & Pathogens',
+                subtitle: 'Why pH controls disinfection power: Neutral HOCl penetrates cell walls vs negative OCl⁻',
+                actionLabel: 'Inject Chlorine Gas (Cl₂)',
+                sliderLabel: 'Water pH (pKa = 7.5):',
+                sliderMin: 5.5, sliderMax: 9.5, sliderVal: 6.8, sliderStep: 0.1, sliderUnit: ' pH',
+                equation: 'Cl₂ + H₂O ⇌ HOCl + H⁺ + Cl⁻  |  HOCl ⇌ H⁺ + OCl⁻ (pKa ≈ 7.5)',
+                explanation: 'Hypochlorous acid (HOCl) is ~80–100× stronger than hypochlorite ion (OCl⁻) because neutral HOCl easily crosses negatively charged bacterial membranes. Above pH 7.5, OCl⁻ dominates and disinfection slows dramatically.',
+                legend: [
+                    { color: '#38bdf8', label: 'HOCl (Potent Neutral Disinfectant)' },
+                    { color: '#f97316', label: 'OCl⁻ (Weak Repelled Ion)' },
+                    { color: '#4ade80', label: 'Active E. coli / Pathogen' },
+                    { color: '#64748b', label: 'Lysed / Inactivated Cell' }
+                ]
+            },
+            {
+                id: 'membranes',
+                section: '4.3',
+                badge: 'Section 4.3.4 • Fig. 4.12 Membrane Spectrum',
+                title: 'Membrane Spectrum (MF → UF → NF → RO)',
+                subtitle: '3D pressure-driven pore sieving: Bacteria, Viruses, Divalent Hardness & Monovalent Salts',
+                actionLabel: 'Apply 25 Bar RO Pressure',
+                sliderLabel: 'Operating Pressure (bar):',
+                sliderMin: 1, sliderMax: 40, sliderVal: 25, sliderStep: 1, sliderUnit: ' bar',
+                equation: 'Rejection R = (1 − C_perm / C_feed) × 100  |  Brine Factor = 1 / (1 − Recovery)',
+                explanation: 'MF (0.1 µm) blocks bacteria; UF (0.01 µm) blocks viruses; NF (1 nm) blocks Ca²⁺/Mg²⁺ hardness; RO (<1 nm) requires high pressure (>Δπ) to pass pure H₂O while rejecting Na⁺, Cl⁻, As, and F⁻ into concentrated brine.',
+                legend: [
+                    { color: '#4ade80', label: 'Bacteria (Blocked by MF)' },
+                    { color: '#a855f7', label: 'Viruses (Blocked by UF)' },
+                    { color: '#f43f5e', label: 'Ca²⁺/Mg²⁺ (Blocked by NF)' },
+                    { color: '#fbbf24', label: 'Na⁺/Cl⁻ (Blocked by RO)' },
+                    { color: '#38bdf8', label: 'Pure H₂O Permeate' }
+                ]
+            },
+            {
+                id: 'specific_ions',
+                section: '4.3',
+                badge: 'Section 4.3.3 & 4.3.5 • Specific Contaminants',
+                title: 'Ion Exchange, Fluoride (Nalgonda) & PFAS Capture',
+                subtitle: '3D resin & adsorbent column removing Nitrate (NO₃⁻), Fluoride (F⁻), Heavy Metals & PFAS',
+                actionLabel: 'Run Column Adsorption/Exchange',
+                sliderLabel: 'Contaminant Target:',
+                sliderMin: 1, sliderMax: 4, sliderVal: 1, sliderStep: 1, sliderUnit: '',
+                equation: 'Resin-Cl⁻ + NO₃⁻ → Resin-NO₃⁻ + Cl⁻  |  C₇F₁₅COO⁻ + Resin-NR₃⁺ → Anchored PFAS',
+                explanation: 'Switch target mode with the slider: (1) Nitrate-selective resin swapping Cl⁻ for NO₃⁻; (2) Nalgonda Alum+Lime co-precipitating Fluoride; (3) Biochar capturing Pb²⁺/Cd²⁺ heavy metals; (4) Dual-action resin capturing PFAS C–F chains.',
+                legend: [
+                    { color: '#f97316', label: 'Target Contaminant (NO₃⁻ / F⁻ / Pb²⁺ / PFAS)' },
+                    { color: '#6366f1', label: 'Functionalized Resin / Biochar Media' },
+                    { color: '#2dd4bf', label: 'Exchanged Cl⁻ / Clean Effluent' }
+                ]
+            },
+            {
+                id: 'wastewater',
+                section: '4.3',
+                badge: 'Section 4.3.6 & 4.2.7 • Fig. 4.13 Safe Reuse',
+                title: 'WHO Multiple-Barrier Wastewater Reuse & AWD',
+                subtitle: '3D Swiss-cheese risk barriers: Stabilization Pond → Drip Irrigation → Crop Restriction',
+                actionLabel: 'Activate All 5 WHO Barriers',
+                sliderLabel: 'Active Barriers (1–5):',
+                sliderMin: 1, sliderMax: 5, sliderVal: 5, sliderStep: 1, sliderUnit: ' Barriers',
+                equation: 'WHO (2006) Multi-Barrier: Treatment + Crop Selection + Drip + Withholding + Washing',
+                explanation: 'Peri-urban wastewater supplies valuable N & P nutrients but carries pathogens and metals. Combining stabilization ponds, non-raw crops (cotton/fodder), drip irrigation (instead of sprinklers), and withholding periods protects farmers and consumers.',
+                legend: [
+                    { color: '#ef4444', label: 'Pathogens & Metals in Raw Sewage' },
+                    { color: '#38bdf8', label: 'Treatment & Drip Barrier Planes' },
+                    { color: '#22c55e', label: 'Safe Harvested Produce' }
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // GLOBAL THREE.JS & APP STATE
+        // ============================================================================
+        let scene, camera, renderer;
+        let currentModuleIdx = 0;
+        let currentFilter = 'all';
+        let autoOrbit = true;
+        let actionTriggered = false;
+        let simTime = 0;
+        let dynamicObjects = [];
+        let labels3D = [];
+
+        // Mouse / Touch Orbit State
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let spherical = { radius: 16, theta: 0.45, phi: 1.15 };
+
+        // DOM References
+        const canvasEl = document.getElementById('threeCanvas');
+        const moduleListEl = document.getElementById('moduleList');
+        const sceneSectionBadgeEl = document.getElementById('sceneSectionBadge');
+        const sceneTitleEl = document.getElementById('sceneTitle');
+        const sceneSubtitleEl = document.getElementById('sceneSubtitle');
+        const btnActionEl = document.getElementById('btnAction');
+        const btnActionTextEl = document.getElementById('btnActionText');
+        const btnResetCameraEl = document.getElementById('btnResetCamera');
+        const btnToggleSpinEl = document.getElementById('btnToggleSpin');
+        const sliderLabelEl = document.getElementById('sliderLabel');
+        const paramSliderEl = document.getElementById('paramSlider');
+        const sliderValueEl = document.getElementById('sliderValue');
+        const liveMetricPillEl = document.getElementById('liveMetricPill');
+        const hudTextEl = document.getElementById('hudText');
+        const sceneLegendEl = document.getElementById('sceneLegend');
+        const sceneEquationEl = document.getElementById('sceneEquation');
+        const sceneExplanationEl = document.getElementById('sceneExplanation');
+
+        // ============================================================================
+        // THREE.JS CORE INITIALIZATION
+        // ============================================================================
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050a18);
+            scene.fog = new THREE.FogExp2(0x050a18, 0.022);
+
+            const container = canvasEl.parentElement;
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+            updateCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            // Studio 3-Point Lighting
+            const ambient = new THREE.AmbientLight(0x94a3b8, 0.75);
+            scene.add(ambient);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.0);
+            dirLight1.position.set(10, 15, 10);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.55);
+            dirLight2.position.set(-12, -8, -10);
+            scene.add(dirLight2);
+
+            setupOrbitControls();
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            const container = canvasEl.parentElement;
+            if (!container || !renderer || !camera) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function updateCameraPosition() {
+            camera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+            camera.position.y = spherical.radius * Math.cos(spherical.phi);
+            camera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function setupOrbitControls() {
+            canvasEl.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevMouse.x;
+                const dy = e.clientY - prevMouse.y;
+                spherical.theta -= dx * 0.008;
+                spherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, spherical.phi - dy * 0.008));
+                updateCameraPosition();
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            // Touch Support
+            canvasEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { isDragging = false; });
+            canvasEl.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - prevMouse.x;
+                const dy = e.touches[0].clientY - prevMouse.y;
+                spherical.theta -= dx * 0.009;
+                spherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, spherical.phi - dy * 0.009));
+                updateCameraPosition();
+                prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            // Scroll Zoom
+            canvasEl.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                spherical.radius = Math.max(7, Math.min(28, spherical.radius + e.deltaY * 0.01));
+                updateCameraPosition();
+            }, { passive: false });
+        }
+
+        // ============================================================================
+        // HELPER: CREATE 3D WATER MOLECULE (BENT 104.5° H2O) & SPRITE LABELS
+        // ============================================================================
+        function createWaterMolecule(scale = 1) {
+            const group = new THREE.Group();
+            const oGeo = new THREE.SphereGeometry(0.42 * scale, 20, 20);
+            const oMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.25, metalness: 0.1 });
+            const oxygen = new THREE.Mesh(oGeo, oMat);
+            group.add(oxygen);
+
+            const hGeo = new THREE.SphereGeometry(0.25 * scale, 16, 16);
+            const hMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+            const bondGeo = new THREE.CylinderGeometry(0.07 * scale, 0.07 * scale, 0.55 * scale, 10);
+            const bondMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
+
+            const halfAngle = (104.5 * Math.PI / 180) / 2;
+            [-1, 1].forEach(dir => {
+                const h = new THREE.Mesh(hGeo, hMat);
+                const dist = 0.62 * scale;
+                h.position.set(Math.sin(halfAngle) * dist * dir, -Math.cos(halfAngle) * dist, 0);
+                group.add(h);
+
+                const bond = new THREE.Mesh(bondGeo, bondMat);
+                bond.position.copy(h.position).multiplyScalar(0.5);
+                bond.rotation.z = dir * halfAngle;
+                group.add(bond);
+            });
+
+            return group;
+        }
+
+        function createTextSprite(text, bgColor = 'rgba(15, 23, 42, 0.85)', textColor = '#38bdf8') {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 64;
+            const cx = c.getContext('2d');
+            cx.fillStyle = bgColor;
+            cx.beginPath();
+            cx.roundRect(8, 8, 240, 48, 12);
+            cx.fill();
+            cx.strokeStyle = textColor;
+            cx.lineWidth = 3;
+            cx.stroke();
+
+            cx.fillStyle = textColor;
+            cx.font = 'bold 22px Inter, sans-serif';
+            cx.textAlign = 'center';
+            cx.textBaseline = 'middle';
+            cx.fillText(text, 128, 33);
+
+            const tex = new THREE.CanvasTexture(c);
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(3.2, 0.8, 1);
+            return sprite;
+        }
+
+        function clearScene() {
+            while (scene.children.length > 0) {
+                const obj = scene.children[0];
+                scene.remove(obj);
+            }
+            dynamicObjects = [];
+            labels3D = [];
+
+            // Re-add lights and subtle reference grid
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+            const l1 = new THREE.DirectionalLight(0xffffff, 1.0);
+            l1.position.set(10, 15, 10);
+            scene.add(l1);
+            const l2 = new THREE.DirectionalLight(0x38bdf8, 0.6);
+            l2.position.set(-10, -8, -10);
+            scene.add(l2);
+
+            const grid = new THREE.GridHelper(22, 22, 0x1e293b, 0x0f172a);
+            grid.position.y = -4.5;
+            scene.add(grid);
+        }
+
+        // ============================================================================
+        // BUILD 3D SCENES FOR EACH LECTURE MODULE
+        // ============================================================================
+        function buildScene(modIndex) {
+            clearScene();
+            actionTriggered = false;
+            simTime = 0;
+
+            const mod = LECTURE_MODULES[modIndex];
+            const id = mod.id;
+
+            if (id === 'polarity') buildPolarityScene();
+            else if (id === 'carbonate') buildCarbonateScene();
+            else if (id === 'tubewell') buildTubewellScene();
+            else if (id === 'arsenic') buildArsenicScene();
+            else if (id === 'conv_train') buildConvTrainScene();
+            else if (id === 'chlorination') buildChlorinationScene();
+            else if (id === 'membranes') buildMembranesScene();
+            else if (id === 'specific_ions') buildSpecificIonsScene();
+            else if (id === 'wastewater') buildWastewaterScene();
+
+            updateSliderFeedback();
+        }
+
+        /* 1. SECTION 4.1.1: WATER POLARITY & NACL SOLVATION */
+        function buildPolarityScene() {
+            // Central Hero H2O molecule
+            const heroH2O = createWaterMolecule(1.6);
+            heroH2O.position.set(-4.2, 1.5, 0);
+            scene.add(heroH2O);
+            dynamicObjects.push({ type: 'heroH2O', mesh: heroH2O });
+
+            const lbl = createTextSprite('H–O–H (104.5°)', 'rgba(15,23,42,0.85)', '#f8fafc');
+            lbl.position.set(-4.2, 3.4, 0);
+            scene.add(lbl);
+
+            // NaCl Cubic Crystal Lattice on right
+            const naMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.3 });
+            const clMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3 });
+
+            for (let x = 0; x < 3; x++) {
+                for (let y = 0; y < 3; y++) {
+                    for (let z = 0; z < 3; z++) {
+                        const isNa = (x + y + z) % 2 === 0;
+                        const ion = new THREE.Mesh(
+                            new THREE.SphereGeometry(isNa ? 0.34 : 0.44, 16, 16),
+                            isNa ? naMat : clMat
+                        );
+                        const home = new THREE.Vector3(1.5 + x * 0.95, -1.0 + y * 0.95, -1.0 + z * 0.95);
+                        ion.position.copy(home);
+                        scene.add(ion);
+
+                        // Orbiting hydration water molecules
+                        const shellH2O = createWaterMolecule(0.45);
+                        shellH2O.visible = false;
+                        scene.add(shellH2O);
+
+                        dynamicObjects.push({
+                            type: 'crystalIon',
+                            mesh: ion,
+                            shell: shellH2O,
+                            home: home,
+                            target: new THREE.Vector3((Math.random() - 0.3) * 9, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 7),
+                            isNa: isNa,
+                            phase: Math.random() * Math.PI * 2
+                        });
+                    }
+                }
+            }
+        }
+
+        /* 2. SECTION 4.1.3 & 4.1.4: CARBONATE BUFFER & CALCITE SCALING */
+        function buildCarbonateScene() {
+            // 3D pH Bar / Equilibrium Zones
+            const zoneColors = [0x38bdf8, 0x10b981, 0xf97316];
+            const zoneLabels = ['H₂CO₃* (<6.35)', 'HCO₃⁻ (6.35–10.33)', 'CO₃²⁻ (>10.33)'];
+            for (let i = 0; i < 3; i++) {
+                const plate = new THREE.Mesh(
+                    new THREE.BoxGeometry(4.2, 0.2, 4.5),
+                    new THREE.MeshStandardMaterial({ color: zoneColors[i], transparent: true, opacity: 0.25 })
+                );
+                plate.position.set(-4.5 + i * 4.5, -3.5, 0);
+                scene.add(plate);
+
+                const sp = createTextSprite(zoneLabels[i], 'rgba(15,23,42,0.85)', '#' + zoneColors[i].toString(16).padStart(6, '0'));
+                sp.position.set(-4.5 + i * 4.5, -2.8, 1.8);
+                sp.scale.set(2.8, 0.7, 1);
+                scene.add(sp);
+            }
+
+            // Species spheres + Ca2+ ions
+            for (let i = 0; i < 36; i++) {
+                const isCa = i >= 24;
+                const mesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(isCa ? 0.34 : 0.4, 16, 16),
+                    new THREE.MeshStandardMaterial({ color: isCa ? 0xf43f5e : 0x10b981, roughness: 0.3 })
+                );
+                mesh.position.set((Math.random() - 0.5) * 11, (Math.random() - 0.3) * 5, (Math.random() - 0.5) * 4);
+                scene.add(mesh);
+                dynamicObjects.push({
+                    type: 'carbSpecies',
+                    mesh: mesh,
+                    isCa: isCa,
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.05, (Math.random() - 0.5) * 0.05),
+                    precipitated: false
+                });
+            }
+        }
+
+        /* 3. CASE STUDY 4.0 & 4.2.3: THE TUBEWELL NEXT DOOR (FARM A VS FARM B) */
+        function buildTubewellScene() {
+            // Left Block: Farm A (Sweet Water, Thriving Wheat)
+            const soilA = new THREE.Mesh(
+                new THREE.BoxGeometry(5.5, 3.2, 4.5),
+                new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 })
+            );
+            soilA.position.set(-3.6, -1.5, 0);
+            scene.add(soilA);
+
+            const lblA = createTextSprite('Farm A: Sweet (SAR 3)', 'rgba(15,23,42,0.9)', '#4ade80');
+            lblA.position.set(-3.6, 2.7, 0);
+            scene.add(lblA);
+
+            // Healthy Green Wheat Stalks on Farm A
+            for (let i = 0; i < 14; i++) {
+                const stalk = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.18, 1.8, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x22c55e })
+                );
+                stalk.position.set(-5.6 + (i % 7) * 0.65, 1.0, -1.0 + Math.floor(i / 7) * 1.8);
+                scene.add(stalk);
+            }
+
+            // Right Block: Farm B (Sodic Crust, Stunted Crops, Dispersed Clay)
+            const soilB = new THREE.Mesh(
+                new THREE.BoxGeometry(5.5, 3.2, 4.5),
+                new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 })
+            );
+            soilB.position.set(3.6, -1.5, 0);
+            scene.add(soilB);
+
+            const crustB = new THREE.Mesh(
+                new THREE.BoxGeometry(5.55, 0.22, 4.55),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
+            );
+            crustB.position.set(3.6, 0.15, 0);
+            scene.add(crustB);
+            dynamicObjects.push({ type: 'sodicCrust', mesh: crustB });
+
+            const lblB = createTextSprite('Farm B: Sodic (SAR 15)', 'rgba(15,23,42,0.9)', '#fb7185');
+            lblB.position.set(3.6, 2.7, 0);
+            scene.add(lblB);
+
+            // Stunted Crops on Farm B (grow greener when Gypsum is added!)
+            for (let i = 0; i < 14; i++) {
+                const stalk = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.14, 0.85, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xd97706 })
+                );
+                stalk.position.set(1.6 + (i % 7) * 0.65, 0.6, -1.0 + Math.floor(i / 7) * 1.8);
+                scene.add(stalk);
+                dynamicObjects.push({ type: 'cropB', mesh: stalk });
+            }
+
+            // Na+ (red) and Ca2+ (yellow gypsum) ions in Farm B pore space
+            for (let i = 0; i < 28; i++) {
+                const ion = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 12, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+                );
+                ion.position.set(1.2 + Math.random() * 4.8, -2.8 + Math.random() * 2.5, (Math.random() - 0.5) * 3.8);
+                scene.add(ion);
+                dynamicObjects.push({
+                    type: 'soilIonB',
+                    mesh: ion,
+                    vx: (Math.random() - 0.5) * 0.04,
+                    vy: (Math.random() - 0.5) * 0.04
+                });
+            }
+        }
+
+        /* 4. SECTION 4.2.5: INDUS ARSENIC ANOMALY (pH > 8 DESORPTION) */
+        function buildArsenicScene() {
+            // Iron-oxide coated aquifer sand grains
+            const grains = [];
+            for (let i = 0; i < 10; i++) {
+                const grain = new THREE.Mesh(
+                    new THREE.IcosahedronGeometry(0.95, 1),
+                    new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.6 })
+                );
+                grain.position.set(-4 + (i % 5) * 2.1, -1.6 + Math.floor(i / 5) * 2.8, (i % 3 - 1) * 1.6);
+                scene.add(grain);
+                grains.push(grain.position);
+            }
+
+            const lbl = createTextSprite('Indus Aquifer (pH > 8.0)', 'rgba(15,23,42,0.85)', '#fb923c');
+            lbl.position.set(0, 3.4, 0);
+            scene.add(lbl);
+
+            // Arsenate As(V) ions
+            for (let i = 0; i < 30; i++) {
+                const asIon = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.28, 0),
+                    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.4 })
+                );
+                const hostGrain = grains[i % grains.length];
+                asIon.position.set(
+                    hostGrain.x + (Math.random() - 0.5) * 3,
+                    hostGrain.y + (Math.random() - 0.5) * 3,
+                    hostGrain.z + (Math.random() - 0.5) * 3
+                );
+                scene.add(asIon);
+                dynamicObjects.push({
+                    type: 'arsenate',
+                    mesh: asIon,
+                    host: hostGrain,
+                    angle: Math.random() * Math.PI * 2,
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.06)
+                });
+            }
+        }
+
+        /* 5. SECTION 4.3.2: CONVENTIONAL TREATMENT TRAIN (5 STAGES) */
+        function buildConvTrainScene() {
+            const stages = [
+                { name: '1. Aeration', x: -6.4, color: 0x64748b },
+                { name: '2. Coagulation', x: -3.2, color: 0x0284c7 },
+                { name: '3. Sedimentation', x: 0.0, color: 0xd97706 },
+                { name: '4. Sand Filter', x: 3.2, color: 0xeab308 },
+                { name: '5. Disinfection', x: 6.4, color: 0x10b981 }
+            ];
+
+            stages.forEach(st => {
+                const tank = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.4, 3.2, 2.6),
+                    new THREE.MeshStandardMaterial({ color: st.color, transparent: true, opacity: 0.25, roughness: 0.2 })
+                );
+                tank.position.set(st.x, -0.5, 0);
+                scene.add(tank);
+
+                const wire = new THREE.LineSegments(
+                    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.4, 3.2, 2.6)),
+                    new THREE.LineBasicMaterial({ color: st.color })
+                );
+                wire.position.copy(tank.position);
+                scene.add(wire);
+
+                const sp = createTextSprite(st.name, 'rgba(15,23,42,0.9)', '#f8fafc');
+                sp.position.set(st.x, 1.8, 0);
+                sp.scale.set(2.3, 0.58, 1);
+                scene.add(sp);
+            });
+
+            // Flowing water/contaminant particles passing through all 5 stages
+            for (let i = 0; i < 45; i++) {
+                const p = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.18, 12, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xd97706 })
+                );
+                p.position.set(-7.5 + Math.random() * 14, -1.6 + Math.random() * 2.2, (Math.random() - 0.5) * 1.8);
+                scene.add(p);
+                dynamicObjects.push({
+                    type: 'trainParticle',
+                    mesh: p,
+                    speed: 0.03 + Math.random() * 0.02,
+                    yBase: p.position.y
+                });
+            }
+        }
+
+        /* 6. SECTION 4.3.2: CHLORINATION SPECIATION (HOCl VS OCl-) */
+        function buildChlorinationScene() {
+            // Pathogens (Green Rods)
+            for (let i = 0; i < 14; i++) {
+                const bac = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.25, 0.25, 1.0, 12),
+                    new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.3 })
+                );
+                bac.position.set((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+                bac.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+                scene.add(bac);
+                dynamicObjects.push({
+                    type: 'pathogen3D',
+                    mesh: bac,
+                    alive: true,
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.04)
+                });
+            }
+
+            // Chlorine Species (HOCl = blue, OCl- = orange)
+            for (let i = 0; i < 32; i++) {
+                const cl = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 14, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+                );
+                cl.position.set((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5);
+                scene.add(cl);
+                dynamicObjects.push({
+                    type: 'chlorineSpecies',
+                    mesh: cl,
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08)
+                });
+            }
+        }
+
+        /* 7. SECTION 4.3.4: MEMBRANE SPECTRUM (MF -> UF -> NF -> RO) */
+        function buildMembranesScene() {
+            const mems = [
+                { name: 'MF (Bacteria)', x: -4.5, color: 0x4ade80 },
+                { name: 'UF (Viruses)', x: -1.5, color: 0xa855f7 },
+                { name: 'NF (Hardness)', x: 1.5, color: 0xf43f5e },
+                { name: 'RO (Salt Ions)', x: 4.5, color: 0x38bdf8 }
+            ];
+
+            mems.forEach(m => {
+                const sheet = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 4.6, 4.6),
+                    new THREE.MeshStandardMaterial({ color: m.color, transparent: true, opacity: 0.35 })
+                );
+                sheet.position.set(m.x, 0, 0);
+                scene.add(sheet);
+
+                const sp = createTextSprite(m.name, 'rgba(15,23,42,0.9)', '#' + m.color.toString(16).padStart(6, '0'));
+                sp.position.set(m.x, 2.8, 0);
+                sp.scale.set(2.3, 0.58, 1);
+                scene.add(sp);
+            });
+
+            // Particles of 5 classes: 0=Bacteria, 1=Virus, 2=Ca2+, 3=Na+, 4=Pure H2O
+            const specs = [
+                { color: 0x4ade80, r: 0.36, maxX: -4.8 },
+                { color: 0xa855f7, r: 0.28, maxX: -1.8 },
+                { color: 0xf43f5e, r: 0.22, maxX: 1.2 },
+                { color: 0xfbbf24, r: 0.18, maxX: 4.2 },
+                { color: 0x38bdf8, r: 0.15, maxX: 7.5 }
+            ];
+
+            for (let i = 0; i < 45; i++) {
+                const kind = i % 5;
+                const sp = specs[kind];
+                const mesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(sp.r, 14, 14),
+                    new THREE.MeshStandardMaterial({ color: sp.color })
+                );
+                mesh.position.set(-7.0 + Math.random() * 2, (Math.random() - 0.5) * 3.8, (Math.random() - 0.5) * 3.8);
+                scene.add(mesh);
+                dynamicObjects.push({
+                    type: 'memParticle',
+                    mesh: mesh,
+                    kind: kind,
+                    maxX: sp.maxX,
+                    speed: 0.04 + Math.random() * 0.03
+                });
+            }
+        }
+
+        /* 8. SECTION 4.3.3 & 4.3.5: ION EXCHANGE, FLUORIDE & PFAS COLUMN */
+        function buildSpecificIonsScene() {
+            // Resin / Biochar Beads in Column
+            for (let i = 0; i < 12; i++) {
+                const bead = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.75, 20, 20),
+                    new THREE.MeshStandardMaterial({ color: 0x6366f1, transparent: true, opacity: 0.55, roughness: 0.2 })
+                );
+                bead.position.set(1.2 + (i % 3) * 1.9, -2.0 + Math.floor(i / 3) * 1.4, ((i % 2) - 0.5) * 2.0);
+                scene.add(bead);
+            }
+
+            // Target ions flowing from left into resin bed
+            for (let i = 0; i < 28; i++) {
+                const ion = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.24, 14, 14),
+                    new THREE.MeshStandardMaterial({ color: 0xf97316 })
+                );
+                ion.position.set(-6.5 + Math.random() * 5, (Math.random() - 0.5) * 4.2, (Math.random() - 0.5) * 3.2);
+                scene.add(ion);
+                dynamicObjects.push({
+                    type: 'resinIon',
+                    mesh: ion,
+                    swapped: false,
+                    speed: 0.04 + Math.random() * 0.02
+                });
+            }
+        }
+
+        /* 9. SECTION 4.3.6: WHO MULTIPLE-BARRIER WASTEWATER REUSE */
+        function buildWastewaterScene() {
+            const barrierNames = [
+                '1. Stabilization Pond',
+                '2. Crop Restriction',
+                '3. Drip Irrigation',
+                '4. Withholding Period',
+                '5. Produce Washing'
+            ];
+
+            for (let i = 0; i < 5; i++) {
+                const bx = -5.0 + i * 2.5;
+                const shield = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.22, 4.2, 4.2),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+                );
+                shield.position.set(bx, 0, 0);
+                scene.add(shield);
+
+                const sp = createTextSprite(barrierNames[i], 'rgba(15,23,42,0.9)', '#38bdf8');
+                sp.position.set(bx, 2.55, 0);
+                sp.scale.set(2.2, 0.52, 1);
+                scene.add(sp);
+
+                dynamicObjects.push({ type: 'whoBarrier', mesh: shield, index: i + 1 });
+            }
+
+            // Healthy Harvest Crop on right
+            const crop = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(1.1, 1),
+                new THREE.MeshStandardMaterial({ color: 0x22c55e })
+            );
+            crop.position.set(7.2, 0, 0);
+            scene.add(crop);
+
+            // Pathogen/Risk packets moving from left sewage toward crop
+            for (let i = 0; i < 30; i++) {
+                const risk = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.22, 12, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xef4444 })
+                );
+                risk.position.set(-7.5 - Math.random() * 3, (Math.random() - 0.5) * 3.4, (Math.random() - 0.5) * 3.4);
+                scene.add(risk);
+                dynamicObjects.push({
+                    type: 'riskPacket',
+                    mesh: risk,
+                    speed: 0.045 + Math.random() * 0.025
+                });
+            }
+        }
+
+        // ============================================================================
+        // PER-FRAME 3D ANIMATION UPDATE LOOP
+        // ============================================================================
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            simTime += 0.016;
+
+            if (autoOrbit && !isDragging) {
+                spherical.theta += 0.0025;
+                updateCameraPosition();
+            }
+
+            const mod = LECTURE_MODULES[currentModuleIdx];
+            const val = parseFloat(paramSliderEl.value);
+
+            if (mod.id === 'polarity') {
+                const dissocFactor = actionTriggered ? Math.min(1, (val / 80)) : 0;
+                dynamicObjects.forEach(obj => {
+                    if (obj.type === 'heroH2O') {
+                        obj.mesh.rotation.y = Math.sin(simTime) * 0.5;
+                        obj.mesh.rotation.x = Math.cos(simTime * 0.7) * 0.3;
+                    } else if (obj.type === 'crystalIon') {
+                        if (actionTriggered && val > 25) {
+                            obj.mesh.position.lerp(obj.target, 0.02 * dissocFactor);
+                            obj.shell.visible = true;
+                            obj.shell.position.set(
+                                obj.mesh.position.x + Math.cos(simTime * 3 + obj.phase) * 0.85,
+                                obj.mesh.position.y + Math.sin(simTime * 3 + obj.phase) * 0.85,
+                                obj.mesh.position.z
+                            );
+                            obj.shell.lookAt(obj.mesh.position);
+                        } else {
+                            obj.mesh.position.lerp(obj.home, 0.06);
+                            obj.shell.visible = false;
+                        }
+                    }
+                });
+            } else if (mod.id === 'carbonate') {
+                const ph = val;
+                let domColor = 0x10b981; // HCO3-
+                if (ph < 6.35) domColor = 0x38bdf8; // H2CO3*
+                else if (ph > 10.33) domColor = 0xf97316; // CO3 2-
+
+                dynamicObjects.forEach(obj => {
+                    if (!obj.isCa) {
+                        obj.mesh.material.color.setHex(domColor);
+                    }
+                    if (actionTriggered && ph >= 8.2 && obj.isCa) {
+                        // CaCO3 precipitate settles to bottom
+                        obj.mesh.material.color.setHex(0xf8fafc);
+                        obj.mesh.position.y = Math.max(-3.2, obj.mesh.position.y - 0.03);
+                    } else {
+                        obj.mesh.position.add(obj.vel);
+                        if (Math.abs(obj.mesh.position.x) > 5.5) obj.vel.x *= -1;
+                        if (obj.mesh.position.y > 2.8 || obj.mesh.position.y < -2.2) obj.vel.y *= -1;
+                        if (Math.abs(obj.mesh.position.z) > 2.2) obj.vel.z *= -1;
+                    }
+                });
+            } else if (mod.id === 'tubewell') {
+                dynamicObjects.forEach(obj => {
+                    if (obj.type === 'sodicCrust') {
+                        obj.mesh.visible = !actionTriggered && val >= 10;
+                    } else if (obj.type === 'cropB') {
+                        if (actionTriggered) {
+                            obj.mesh.material.color.setHex(0x22c55e);
+                            obj.mesh.scale.y = THREE.MathUtils.lerp(obj.mesh.scale.y, 1.9, 0.03);
+                        } else {
+                            obj.mesh.material.color.setHex(val >= 10 ? 0xd97706 : 0x4ade80);
+                            obj.mesh.scale.y = val >= 10 ? 1.0 : 1.7;
+                        }
+                    } else if (obj.type === 'soilIonB') {
+                        obj.mesh.material.color.setHex(actionTriggered ? 0xeab308 : 0xf43f5e);
+                        obj.mesh.position.x += obj.vx;
+                        obj.mesh.position.y += obj.vy;
+                        if (obj.mesh.position.x < 1.1 || obj.mesh.position.x > 6.1) obj.vx *= -1;
+                        if (obj.mesh.position.y < -2.9 || obj.mesh.position.y > -0.2) obj.vy *= -1;
+                    }
+                });
+            } else if (mod.id === 'arsenic') {
+                const ph = val;
+                dynamicObjects.forEach(obj => {
+                    if (actionTriggered) {
+                        // Adsorbed onto FeOOH grain surfaces
+                        obj.angle += 0.02;
+                        obj.mesh.position.x = THREE.MathUtils.lerp(obj.mesh.position.x, obj.host.x + Math.cos(obj.angle) * 1.1, 0.05);
+                        obj.mesh.position.y = THREE.MathUtils.lerp(obj.mesh.position.y, obj.host.y + Math.sin(obj.angle) * 1.1, 0.05);
+                        obj.mesh.material.color.setHex(0xfb923c);
+                    } else if (ph >= 8.0) {
+                        // High pH (>8) mobilizes As(V) into groundwater!
+                        obj.mesh.material.color.setHex(0xef4444);
+                        obj.mesh.position.add(obj.vel);
+                        if (Math.abs(obj.mesh.position.x) > 5.5) obj.vel.x *= -1;
+                        if (Math.abs(obj.mesh.position.y) > 3.2) obj.vel.y *= -1;
+                        if (Math.abs(obj.mesh.position.z) > 2.8) obj.vel.z *= -1;
+                    } else {
+                        // Naturally sorbed at pH < 7.5
+                        obj.mesh.position.x = THREE.MathUtils.lerp(obj.mesh.position.x, obj.host.x + 1.0, 0.03);
+                    }
+                });
+            } else if (mod.id === 'conv_train') {
+                dynamicObjects.forEach(obj => {
+                    obj.mesh.position.x += obj.speed;
+                    if (obj.mesh.position.x > 7.5) obj.mesh.position.x = -7.5;
+
+                    const x = obj.mesh.position.x;
+                    if (actionTriggered && val >= 20) {
+                        if (x < -1.8) {
+                            obj.mesh.material.color.setHex(0xd97706); // Turbid
+                            obj.mesh.scale.setScalar(1.0);
+                        } else if (x < 1.5) {
+                            obj.mesh.material.color.setHex(0xfbbf24); // Flocs settling
+                            obj.mesh.scale.setScalar(1.45);
+                            obj.mesh.position.y = THREE.MathUtils.lerp(obj.mesh.position.y, -1.8, 0.04);
+                        } else {
+                            obj.mesh.material.color.setHex(0x38bdf8); // Pure clarified & disinfected water
+                            obj.mesh.scale.setScalar(0.8);
+                            obj.mesh.position.y = THREE.MathUtils.lerp(obj.mesh.position.y, obj.yBase, 0.05);
+                        }
+                    } else {
+                        obj.mesh.material.color.setHex(0xd97706);
+                        obj.mesh.scale.setScalar(1.0);
+                    }
+                });
+            } else if (mod.id === 'chlorination') {
+                const ph = val;
+                const hoclRatio = 1 / (1 + Math.pow(10, ph - 7.5)); // Henderson-Hasselbalch!
+                dynamicObjects.forEach((obj, idx) => {
+                    if (obj.type === 'chlorineSpecies') {
+                        obj.mesh.visible = actionTriggered;
+                        const isHOCl = (idx / 32) < hoclRatio;
+                        obj.mesh.material.color.setHex(isHOCl ? 0x38bdf8 : 0xf97316);
+                        obj.mesh.position.add(obj.vel);
+                        if (Math.abs(obj.mesh.position.x) > 5.2) obj.vel.x *= -1;
+                        if (Math.abs(obj.mesh.position.y) > 2.8) obj.vel.y *= -1;
+                        if (Math.abs(obj.mesh.position.z) > 2.8) obj.vel.z *= -1;
+                    } else if (obj.type === 'pathogen3D') {
+                        if (actionTriggered && hoclRatio > 0.35) {
+                            obj.mesh.material.color.setHex(0x64748b);
+                            obj.mesh.position.y = Math.max(-3.6, obj.mesh.position.y - 0.015 * hoclRatio);
+                        } else {
+                            obj.mesh.material.color.setHex(0x4ade80);
+                            obj.mesh.position.add(obj.vel);
+                            obj.mesh.rotation.x += 0.02;
+                            if (Math.abs(obj.mesh.position.x) > 4.8) obj.vel.x *= -1;
+                            if (Math.abs(obj.mesh.position.y) > 2.6) obj.vel.y *= -1;
+                            if (Math.abs(obj.mesh.position.z) > 2.6) obj.vel.z *= -1;
+                        }
+                    }
+                });
+            } else if (mod.id === 'membranes') {
+                const pressure = val;
+                const speedMult = actionTriggered ? (pressure / 20) : 0.4;
+                dynamicObjects.forEach(obj => {
+                    obj.mesh.position.x += obj.speed * speedMult;
+                    // RO requires pressure >= 15 bar to push H2O across
+                    const limitX = (obj.kind === 4 && (!actionTriggered || pressure < 15)) ? 4.2 : obj.maxX;
+                    if (obj.mesh.position.x >= limitX) {
+                        obj.mesh.position.x = -7.2;
+                    }
+                });
+            } else if (mod.id === 'specific_ions') {
+                const mode = Math.round(val);
+                const colors = [0xf97316, 0xeab308, 0xec4899, 0xfacc15];
+                dynamicObjects.forEach(obj => {
+                    obj.mesh.position.x += obj.speed;
+                    if (obj.mesh.position.x > 6.8) {
+                        obj.mesh.position.x = -6.8;
+                        obj.swapped = false;
+                    }
+                    if (actionTriggered && obj.mesh.position.x > 1.0 && !obj.swapped) {
+                        obj.swapped = true;
+                    }
+                    if (obj.swapped) {
+                        obj.mesh.material.color.setHex(0x2dd4bf); // Exchanged Cl- / Clean water
+                    } else {
+                        obj.mesh.material.color.setHex(colors[mode - 1]);
+                    }
+                });
+            } else if (mod.id === 'wastewater') {
+                const activeCount = actionTriggered ? 5 : Math.round(val);
+                dynamicObjects.forEach(obj => {
+                    if (obj.type === 'whoBarrier') {
+                        obj.mesh.visible = obj.index <= activeCount;
+                    } else if (obj.type === 'riskPacket') {
+                        obj.mesh.position.x += obj.speed;
+                        const stopX = -5.2 + (activeCount - 1) * 2.5;
+                        if (activeCount > 0 && obj.mesh.position.x >= stopX) {
+                            obj.mesh.position.x = -7.8;
+                        } else if (obj.mesh.position.x > 7.2) {
+                            obj.mesh.position.x = -7.8;
+                        }
+                    }
+                });
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // ============================================================================
+        // UI NAVIGATION, SLIDER FEEDBACK & LAB CALCULATOR
+        // ============================================================================
+        function renderModuleList() {
+            moduleListEl.innerHTML = '';
+            LECTURE_MODULES.forEach((mod, idx) => {
+                if (currentFilter !== 'all' && mod.section !== currentFilter) return;
+                const active = idx === currentModuleIdx;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${
+                    active
+                    ? 'bg-sky-500/15 border-sky-500/60 text-white shadow-md shadow-sky-950/50'
+                    : 'bg-slate-950/70 border-slate-800/80 text-slate-300 hover:bg-slate-800/80 hover:border-slate-700'
+                }`;
+                btn.innerHTML = `
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider ${active ? 'text-sky-400' : 'text-slate-500'}">Sec ${mod.section}</span>
+                        <div class="text-xs font-semibold truncate ${active ? 'text-white' : 'text-slate-200'}">${mod.title}</div>
+                    </div>
+                    <i class="ph-bold ph-cube text-sm shrink-0 ${active ? 'text-sky-400' : 'text-slate-600'}"></i>
+                `;
+                btn.addEventListener('click', () => selectModule(idx));
+                moduleListEl.appendChild(btn);
+            });
+        }
+
+        function selectModule(idx) {
+            currentModuleIdx = idx;
+            const mod = LECTURE_MODULES[idx];
+            renderModuleList();
+
+            sceneSectionBadgeEl.textContent = mod.badge;
+            sceneTitleEl.textContent = mod.title;
+            sceneSubtitleEl.textContent = mod.subtitle;
+            btnActionTextEl.textContent = mod.actionLabel;
+            sceneEquationEl.textContent = mod.equation;
+            sceneExplanationEl.textContent = mod.explanation;
+
+            // Configure Slider
+            sliderLabelEl.textContent = mod.sliderLabel;
+            paramSliderEl.min = mod.sliderMin;
+            paramSliderEl.max = mod.sliderMax;
+            paramSliderEl.step = mod.sliderStep || 1;
+            paramSliderEl.value = mod.sliderVal;
+
+            // Render Legend
+            sceneLegendEl.innerHTML = mod.legend.map(item => `
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color}"></span>
+                    <span>${item.label}</span>
+                </div>
+            `).join('');
+
+            buildScene(idx);
+        }
+
+        function updateSliderFeedback() {
+            const mod = LECTURE_MODULES[currentModuleIdx];
+            const val = parseFloat(paramSliderEl.value);
+
+            if (mod.id === 'polarity') {
+                sliderValueEl.textContent = `${val.toFixed(1)}`;
+                liveMetricPillEl.textContent = val > 50 ? 'High Polarity: Strong Hydration Shells' : 'Low Dielectric: Ions Stay Bound';
+            } else if (mod.id === 'carbonate') {
+                sliderValueEl.textContent = `pH ${val.toFixed(1)}`;
+                if (val < 6.35) liveMetricPillEl.textContent = 'Dominant: H₂CO₃* / CO₂(aq)';
+                else if (val <= 10.33) liveMetricPillEl.textContent = 'Dominant: HCO₃⁻ (Natural Water Band)';
+                else liveMetricPillEl.textContent = 'Dominant: CO₃²⁻ (Sodic / Scaling Risk)';
+            } else if (mod.id === 'tubewell') {
+                sliderValueEl.textContent = `SAR ${val}`;
+                liveMetricPillEl.textContent = actionTriggered
+                    ? 'Gypsum Applied: Ca²⁺ Flocculating Soil'
+                    : (val >= 10 ? 'Severe Infiltration & Sodicity Hazard' : 'Safe Irrigation Range');
+            } else if (mod.id === 'arsenic') {
+                sliderValueEl.textContent = `pH ${val.toFixed(1)}`;
+                liveMetricPillEl.textContent = actionTriggered
+                    ? 'Adsorbed onto FeOOH Media (<10 µg/L)'
+                    : (val >= 8.0 ? 'High pH Desorption: As(V) Mobilized!' : 'As(V) Sorbed to Iron Oxides');
+            } else if (mod.id === 'conv_train') {
+                const alkUsed = (val * 0.45).toFixed(1);
+                sliderValueEl.textContent = `${val} mg/L`;
+                liveMetricPillEl.textContent = `Alkalinity Consumed: ${alkUsed} mg/L CaCO₃`;
+            } else if (mod.id === 'chlorination') {
+                const pctHOCl = Math.round((1 / (1 + Math.pow(10, val - 7.5))) * 100);
+                sliderValueEl.textContent = `pH ${val.toFixed(1)}`;
+                liveMetricPillEl.textContent = `Active HOCl: ${pctHOCl}% | Weak OCl⁻: ${100 - pctHOCl}%`;
+            } else if (mod.id === 'membranes') {
+                sliderValueEl.textContent = `${val} bar`;
+                liveMetricPillEl.textContent = val >= 15 ? 'P > Δπ: RO Desalination Active' : 'Low Pressure: MF/UF/NF Only';
+            } else if (mod.id === 'specific_ions') {
+                const labels = ['1: Nitrate (NO₃⁻)', '2: Fluoride (F⁻)', '3: Heavy Metals', '4: PFAS (C–F)'];
+                sliderValueEl.textContent = labels[Math.round(val) - 1];
+                liveMetricPillEl.textContent = actionTriggered ? 'Column Media Capturing Target' : 'Click Action to Run Column';
+            } else if (mod.id === 'wastewater') {
+                const count = actionTriggered ? 5 : Math.round(val);
+                sliderValueEl.textContent = `${count} / 5`;
+                liveMetricPillEl.textContent = count >= 4 ? 'WHO Multi-Barrier Safe Reuse' : 'Warning: Residual Pathogen Risk';
+            }
+        }
+
+        // Quick Lab Calculator Logic (SAR, RSC, TDS, Irrigation Classification)
+        function updateCalculator() {
+            const na = parseFloat(document.getElementById('calcNa').value) || 0;
+            const camg = Math.max(0.01, parseFloat(document.getElementById('calcCaMg').value) || 0.01);
+            const alk = parseFloat(document.getElementById('calcAlk').value) || 0;
+            const ec = parseFloat(document.getElementById('calcEC').value) || 0;
+
+            const sar = na / Math.sqrt(camg / 2);
+            const rsc = alk - camg;
+            const tds = Math.round(ec * 720);
+
+            const rscStatus = rsc < 1.25 ? 'Safe' : (rsc <= 2.5 ? 'Marginal' : 'Unsuitable (Gypsum Needed)');
+            const ecStatus = ec < 0.7 ? 'None' : (ec <= 3.0 ? 'Slight–Mod' : 'Severe Salinity');
+
+            document.getElementById('calcOutput').innerHTML = `
+                <div class="flex justify-between"><span>SAR: <strong class="text-sky-300">${sar.toFixed(1)}</strong></span><span>TDS: <strong class="text-sky-300">~${tds} mg/L</strong></span></div>
+                <div class="mt-1">RSC: <strong class="${rsc > 2.5 ? 'text-rose-400' : 'text-emerald-400'}">${rsc.toFixed(2)} meq/L</strong> (${rscStatus})</div>
+                <div class="mt-0.5 text-slate-400">FAO Salinity Restriction: <span class="text-amber-300">${ecStatus}</span></div>
+            `;
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition cursor-pointer';
+                });
+                btn.className = 'filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 transition cursor-pointer';
+                currentFilter = btn.dataset.filter;
+                renderModuleList();
+            });
+        });
+
+        btnActionEl.addEventListener('click', () => {
+            actionTriggered = !actionTriggered;
+            hudTextEl.textContent = actionTriggered
+                ? 'Reaction Active! Adjust parameter slider or drag 3D view to inspect.'
+                : 'Reaction Paused / Reset. Click button to activate mechanism.';
+            updateSliderFeedback();
+        });
+
+        btnResetCameraEl.addEventListener('click', () => {
+            spherical = { radius: 16, theta: 0.45, phi: 1.15 };
+            updateCameraPosition();
+            buildScene(currentModuleIdx);
+        });
+
+        btnToggleSpinEl.addEventListener('click', () => {
+            autoOrbit = !autoOrbit;
+            btnToggleSpinEl.classList.toggle('text-sky-400', autoOrbit);
+            btnToggleSpinEl.classList.toggle('text-slate-500', !autoOrbit);
+        });
+
+        paramSliderEl.addEventListener('input', updateSliderFeedback);
+
+        ['calcNa', 'calcCaMg', 'calcAlk', 'calcEC'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateCalculator);
+        });
+
+        document.getElementById('btnLoadFarmB').addEventListener('click', () => {
+            document.getElementById('calcNa').value = 22.5;
+            document.getElementById('calcCaMg').value = 4.5;
+            document.getElementById('calcAlk').value = 9.0;
+            document.getElementById('calcEC').value = 3.1;
+            updateCalculator();
+        });
+
+        // Boot Everything on Window Load
+        window.onload = function () {
+            initThree();
+            selectModule(0);
+            updateCalculator();
+            animate3D();
+        };
+    </script>
+</body>
+</html>
