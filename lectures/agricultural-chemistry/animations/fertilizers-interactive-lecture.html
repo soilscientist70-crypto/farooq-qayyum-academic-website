@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SS-311 Interactive 2D & 3D Lecture: Fertilizers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1410;
+      color: #f1f5f9;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .glass-card {
+      background: rgba(17, 34, 27, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+    }
+    .nav-pill-active {
+      background: linear-gradient(135deg, #15803d 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(21, 128, 61, 0.4);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <nav aria-label="Course navigation" class="px-4 py-2 text-sm bg-slate-950 text-emerald-300"><a class="underline" href="../index.html?lesson=fertilizers">Back to Fertilizers chapter</a> <span aria-hidden="true"> · </span><a class="underline" href="../index.html">Course dashboard</a></nav>
+  <!-- Sticky Course Header -->
+  <header class="sticky top-0 z-50 glass-card border-b border-emerald-900/50 px-4 py-3 sm:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-display font-bold text-white text-lg shadow-lg">
+          311
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold text-emerald-300">
+            SS-311 Interactive Lab: Fertilizers &amp; Soil Chemistry
+          </h1>
+          <p class="text-xs text-slate-400">2D Soil Reaction Physics &amp; 3D Molecular / Clay Models</p>
+        </div>
+      </div>
+
+      <!-- Module Selector -->
+      <nav class="flex flex-wrap justify-center gap-1.5" id="module-tabs">
+        <button onclick="selectModule(0)" class="tab-btn nav-pill-active px-3 py-1.5 rounded-lg text-xs font-semibold transition">1. N:P Balance &amp; Grades</button>
+        <button onclick="selectModule(1)" class="tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">2. Haber–Bosch (3D)</button>
+        <button onclick="selectModule(2)" class="tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">3. Urea in Soil (2D)</button>
+        <button onclick="selectModule(3)" class="tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">4. P, K, Zn &amp; Fe (3D)</button>
+        <button onclick="selectModule(4)" class="tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">5. Cd Load &amp; Cascade</button>
+        <button onclick="selectModule(5)" class="tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition">6. Amendments (3D)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Column: Lecture Narrative & Interactive Sliders/Controls -->
+    <div class="lg:col-span-5 space-y-5">
+      <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <span id="mod-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Module 1 of 6 • 2D Calculator
+          </span>
+          <span id="mod-engine" class="text-xs font-semibold text-amber-400">
+            ● Live 2D Simulation
+          </span>
+        </div>
+
+        <h2 id="mod-title" class="text-2xl sm:text-3xl font-bold text-white mb-3">
+          Pakistan&#39;s Lopsided Nutrient Diet
+        </h2>
+
+        <div id="mod-theory" class="space-y-3 text-sm text-slate-300 leading-relaxed"></div>
+
+        <!-- Interactive Lab Controls -->
+        <div id="mod-controls" class="mt-5 pt-5 border-t border-emerald-900/60 space-y-4"></div>
+      </div>
+
+      <!-- Takeaway Box -->
+      <div class="bg-amber-950/30 border border-amber-500/30 rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+          Agronomic &amp; Exam Takeaway
+        </h3>
+        <p id="mod-takeaway" class="text-sm text-slate-200"></p>
+      </div>
+    </div>
+
+    <!-- Right Column: 2D Canvas / 3D WebGL Viewport -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+      <div class="glass-card rounded-2xl p-4 shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <span id="view-label" class="text-sm font-semibold text-emerald-200">
+            2D Interactive Nutrient Ratio &amp; Bag Arithmetic
+          </span>
+          <span id="view-hint" class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">
+            Adjust sliders on the left
+          </span>
+        </div>
+
+        <div id="stage-box" class="relative w-full h-[400px] sm:h-[470px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+          <canvas id="canvas-2d"></canvas>
+          <div id="canvas-3d" class="w-full h-full hidden"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-4 pt-2">
+          <button id="btn-prev" onclick="prevMod()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-sm font-semibold border border-slate-700 disabled:opacity-40">
+            ← Previous
+          </button>
+          <div id="step-dots" class="flex gap-1.5"></div>
+          <button id="btn-next" onclick="nextMod()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg">
+            Next Module →
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Interactive Self-Check & Website Embed Section -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div class="glass-card rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-bold text-white">Chapter 5 Quick Self-Check &amp; Share</h2>
+          <p class="text-xs text-slate-400">Test your mastery of SS-311 calculations or copy this page for your course site.</p>
+        </div>
+        <button onclick="copyPageHTML()" id="copy-html-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+          Copy Standalone HTML for Website
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="quiz-grid"></div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================
+    // COURSE MODULES DATA (SS-311 CHAPTER 5: FERTILIZERS)
+    // =========================================================
+    const lectureModules = [
+      {
+        badge: "Module 1 of 6 • 5.1 Grades & Case Study 5.0",
+        engine: "● 2D Nutrient Balance Lab",
+        title: "Nutrient Grades & Pakistan's 4.3 : 1 Ratio",
+        viewLabel: "2D Interactive Fertilizer Blend & N : P₂O₅ Balance Visualizer",
+        hint: "Adjust Urea, DAP, and MOP bags/ha to balance N : P",
+        theory: `
+          <p>A fertilizer grade (e.g., <strong>DAP 18–46–0</strong>) lists guaranteed percentages by weight of <strong>N – P₂O₅ – K₂O</strong>. Elemental values require oxide conversion: <strong>P = 0.436 × P₂O₅</strong> and <strong>K = 0.830 × K₂O</strong>.</p>
+          <p>In 2025–26, Pakistan used <strong>3.04M t N</strong> vs. <strong>0.71M t P</strong> (a <strong>4.3 : 1</strong> ratio), far above the agronomic optimum of <strong>2–3 : 1</strong>. Remember: DAP also contributes <strong>18% N</strong> toward your total nitrogen target!</p>
+        `,
+        takeaway: "To apply 120–60–60 kg/ha: 130.4 kg DAP supplies 60 kg P₂O₅ + 23.5 kg N, so you only need 209.8 kg Urea (96.5 kg N) + 100 kg MOP.",
+        controls: `
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>Urea (46–0–0) Rate:</span><span id="lbl-urea" class="text-amber-400">260 kg/ha</span></div>
+              <input type="range" id="in-urea" min="50" max="400" value="260" oninput="updateGradeSim()" class="w-full accent-amber-500">
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>DAP (18–46–0) Rate:</span><span id="lbl-dap" class="text-emerald-400">65 kg/ha</span></div>
+              <input type="range" id="in-dap" min="0" max="250" value="65" oninput="updateGradeSim()" class="w-full accent-emerald-500">
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>MOP (0–0–60) Rate:</span><span id="lbl-mop" class="text-sky-400">0 kg/ha</span></div>
+              <input type="range" id="in-mop" min="0" max="150" value="0" oninput="updateGradeSim()" class="w-full accent-sky-500">
+            </div>
+          </div>
+        `,
+        mode: "2d-grades"
+      },
+      {
+        badge: "Module 2 of 6 • 5.1.2 Industrial Synthesis",
+        engine: "● 3D Molecular Reactor",
+        title: "Haber–Bosch & Bosch–Meiser Urea Synthesis",
+        viewLabel: "3D Molecular Model: N₂ + 3H₂ ⇌ 2NH₃ → Urea CO(NH₂)₂",
+        hint: "Drag to rotate 3D molecules • Toggle Biuret overheating",
+        theory: `
+          <p><strong>Step 1 (Haber–Bosch):</strong> Atmospheric N₂ and natural-gas H₂ combine over an <strong>Fe catalyst</strong> at <strong>400–500 °C</strong> and <strong>150–300 bar</strong> (ΔH = −92 kJ/mol). High pressure favours forward ammonia yield.</p>
+          <p><strong>Step 2 (Bosch–Meiser):</strong> Ammonia reacts with CO₂ via ammonium carbamate to form <strong>Urea (46% N)</strong>. Excess heat condenses two urea molecules into <strong>biuret</strong> (NH₂CONHCONH₂), which is toxic to foliage and seedlings above ~1%.</p>
+        `,
+        takeaway: "Ammonia synthesis consumes 1–2% of global energy; Pakistan's domestic urea relies directly on natural-gas allocation.",
+        controls: `
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setReactorMode('urea')" id="btn-urea-3d" class="py-2 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs">
+              Normal Urea Prill (46% N)
+            </button>
+            <button onclick="setReactorMode('biuret')" id="btn-biuret-3d" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs">
+              Overheated Biuret Dimer
+            </button>
+          </div>
+        `,
+        mode: "3d-reactor"
+      },
+      {
+        badge: "Module 3 of 6 • 5.2.1 Nitrogen in Soil",
+        engine: "● 2D Calcareous Soil Physics",
+        title: "Urea Reactions in Calcareous Soil",
+        viewLabel: "2D Soil Profile: Hydrolysis, NH₃ Loss, Nitrification & Leaching",
+        hint: "Test Incorporation, NBPT Inhibitor & Flood Irrigation",
+        theory: `
+          <p>Soil <strong>urease</strong> hydrolyses urea within 2–4 days, consuming H⁺ and spiking local pH to <strong>8.5–9</strong>. In warm calcareous soils, <strong>20–40% of surface-applied N</strong> escapes as <strong>NH₃ gas</strong>.</p>
+          <p><strong>Nitrification</strong> oxidizes NH₄⁺ to NO₃⁻, releasing <strong>2 H⁺ per NH₄⁺</strong> (neutralized by CaCO₃ in Indus soils). Mobile NO₃⁻ can leach or denitrify into <strong>N₂O</strong> (273× CO₂ potency) under waterlogging.</p>
+        `,
+        takeaway: "Incorporating urea with irrigation or adding the urease inhibitor NBPT cuts ammonia volatilization by half or more.",
+        controls: `
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="toggleSoilOpt('incorporated')" id="btn-incorp" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-semibold border border-slate-700">
+              Placement: Surface Broadcast
+            </button>
+            <button onclick="toggleSoilOpt('nbpt')" id="btn-nbpt" class="py-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-semibold border border-slate-700">
+              NBPT Inhibitor: OFF
+            </button>
+            <button onclick="toggleSoilOpt('flood')" id="btn-flood" class="col-span-2 py-2 px-3 rounded-xl bg-sky-900/60 text-sky-200 font-semibold border border-sky-700/50">
+              Moisture: Normal Field Capacity (Click for Flood / Waterlogged)
+            </button>
+          </div>
+        `,
+        mode: "2d-soil-n"
+      },
+      {
+        badge: "Module 4 of 6 • 5.2.2–5.2.5 P, K & Micros",
+        engine: "● 3D Crystal & Clay Model",
+        title: "P Fixation, K Trapping & Zn/Fe pH Crash",
+        viewLabel: "3D Soil Chemistry: Apatite Precipitation, Illite K⁺ & Chelates",
+        hint: "Drag to rotate • Switch between P, K, and Zn/Fe modes",
+        theory: `
+          <p><strong>Phosphorus Fixation:</strong> In calcareous soil, soluble H₂PO₄⁻ converts via DCPD and OCP into insoluble <strong>apatite</strong>; only <strong>10–25%</strong> is absorbed by the first crop.</p>
+          <p><strong>Potassium & Micronutrients:</strong> K⁺ gets trapped between drying <strong>illite clay</strong> layers. Meanwhile, Zn²⁺ solubility drops <strong>100×</strong> and Fe³⁺ drops <strong>1,000×</strong> per unit pH rise—requiring <strong>Fe-EDDHA</strong> chelates or foliar sprays.</p>
+        `,
+        takeaway: "Band P near roots with organic matter (never broadcast), and use Fe-EDDHA rather than Fe-EDTA above pH 7.",
+        controls: `
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <button onclick="setMineral3D('p-fix')" id="btn-m-p" class="py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold">
+              P → Apatite
+            </button>
+            <button onclick="setMineral3D('k-trap')" id="btn-m-k" class="py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">
+              Illite K⁺ Trap
+            </button>
+            <button onclick="setMineral3D('zn-fe')" id="btn-m-zn" class="py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">
+              Fe-EDDHA Shield
+            </button>
+          </div>
+        `,
+        mode: "3d-minerals"
+      },
+      {
+        badge: "Module 5 of 6 • 5.3 Contaminants & Cascade",
+        engine: "● 2D Cumulative Risk Chart",
+        title: "Cadmium Soil Loading & Nitrogen Cascade",
+        viewLabel: "2D 50-Year Topsoil Cadmium Accumulation & EU 60 mg/kg Benchmark",
+        hint: "Adjust P₂O₅ rate & rock Cd content to model 50-year buildup",
+        theory: `
+          <p>Sedimentary phosphate rock carries trace <strong>Cadmium (Cd)</strong>, As, U, and F into DAP/MAP. While annual inputs seem tiny (e.g., <strong>1.8 g Cd/ha/yr</strong>), Cd is nearly irreversible and accumulates in topsoil over decades.</p>
+          <p>Simultaneously, lost N triggers the <strong>Nitrogen Cascade</strong>: NH₃ forms PM₂.₅ smog, N₂O warms climate, and NO₃⁻ causes eutrophication and >50 mg/L drinking-water risk.</p>
+        `,
+        takeaway: "At 60 kg P₂O₅/ha with 30 mg Cd/kg, 50 years adds 90 g Cd/ha (+0.045 mg/kg in 2,000 t/ha topsoil). EU limits Cd to 60 mg/kg P₂O₅.",
+        controls: `
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>Annual P₂O₅ Rate:</span><span id="lbl-p-rate" class="text-emerald-400">60 kg/ha/yr</span></div>
+              <input type="range" id="in-p-rate" min="20" max="150" value="60" oninput="drawCdSim()" class="w-full accent-emerald-500">
+            </div>
+            <div>
+              <div class="flex justify-between font-semibold mb-1"><span>Fertilizer Cd Content (EU Limit = 60):</span><span id="lbl-cd-conc" class="text-amber-400">30 mg Cd/kg P₂O₅</span></div>
+              <input type="range" id="in-cd-conc" min="5" max="120" value="30" oninput="drawCdSim()" class="w-full accent-amber-500">
+            </div>
+          </div>
+        `,
+        mode: "2d-cd-cascade"
+      },
+      {
+        badge: "Module 6 of 6 • 5.5 Soil Amendments",
+        engine: "● 3D Clay Reclamation Model",
+        title: "Soil Amendments: Gypsum, Lime, S° & Biochar",
+        viewLabel: "3D Clay Platelets: Ca²⁺ Displacing Na⁺ & Flocculating Sodic Soil",
+        hint: "Drag to rotate 3D clay platelets • Switch amendment chemistry",
+        theory: `
+          <p><strong>Amendments</strong> fix soil chemistry and structure rather than just supplying NPK. Diagnosis must come first:</p>
+          <p>• <strong>Sodic Soil (High ESP):</strong> <strong>Gypsum (CaSO₄·2H₂O)</strong> supplies Ca²⁺ to replace Na⁺ on clay, leaching Na₂SO₄.<br>
+          • <strong>Acidic Soil:</strong> <strong>Lime (CaCO₃)</strong> neutralizes H⁺ and precipitates toxic Al³⁺.<br>
+          • <strong>Calcareous / Sandy Soil:</strong> Banded <strong>S°</strong> oxidizes to H₂SO₄; porous <strong>Biochar</strong> boosts CEC.</p>
+        `,
+        takeaway: "1 kg elemental S stoichiometrically neutralizes 3.1 kg CaCO₃, while pure CaO has a CCE neutralizing value of 179%.",
+        controls: `
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <button onclick="setAmend3D('sodic')" id="btn-am-sodic" class="py-2 px-2 rounded-xl bg-amber-600 text-white font-semibold">
+              Dispersed Na⁺ Clay
+            </button>
+            <button onclick="setAmend3D('gypsum')" id="btn-am-gyp" class="py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">
+              Apply Gypsum (Ca²⁺)
+            </button>
+            <button onclick="setAmend3D('biochar')" id="btn-am-bio" class="py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">
+              Porous Biochar CEC
+            </button>
+          </div>
+        `,
+        mode: "3d-amendments"
+      }
+    ];
+
+    let activeIndex = 0;
+
+    // =========================================================
+    // 2D CANVAS SIMULATIONS (MODULES 1, 3, 5)
+    // =========================================================
+    const c2d = document.getElementById('canvas-2d');
+    const ctx = c2d.getContext('2d');
+    let anim2dFrame = null;
+
+    // Soil particles for Module 3
+    let soilParticles = [];
+    let soilOpts = { incorporated: false, nbpt: false, flood: false };
+
+    function resize2DCanvas() {
+      const box = document.getElementById('stage-box');
+      c2d.width = box.clientWidth;
+      c2d.height = box.clientHeight;
+    }
+
+    // --- MODULE 1: 2D N:P BALANCE & GRADE CALCULATOR ---
+    function updateGradeSim() {
+      if (lectureModules[activeIndex].mode !== '2d-grades') return;
+      resize2DCanvas();
+      const urea = Number(document.getElementById('in-urea').value);
+      const dap = Number(document.getElementById('in-dap').value);
+      const mop = Number(document.getElementById('in-mop').value);
+
+      document.getElementById('lbl-urea').textContent = `${urea} kg/ha`;
+      document.getElementById('lbl-dap').textContent = `${dap} kg/ha`;
+      document.getElementById('lbl-mop').textContent = `${mop} kg/ha`;
+
+      const nFromUrea = urea * 0.46;
+      const nFromDap = dap * 0.18;
+      const totalN = nFromUrea + nFromDap;
+      const totalP2O5 = dap * 0.46;
+      const totalK2O = mop * 0.60;
+
+      const elemP = totalP2O5 * 0.436;
+      const elemK = totalK2O * 0.830;
+      const ratio = totalP2O5 > 0 ? (totalN / totalP2O5) : 99;
+
+      const w = c2d.width, h = c2d.height;
+      ctx.fillStyle = '#09110e';
+      ctx.fillRect(0, 0, w, h);
+
+      // Header bar
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 16px Space Grotesk';
+      ctx.fillText('Applied Nutrients (kg/ha) & Elemental Conversion', 24, 36);
+
+      // Bars for N, P2O5, K2O
+      const items = [
+        { label: `Total N (Urea ${nFromUrea.toFixed(1)} + DAP ${nFromDap.toFixed(1)} kg)`, val: totalN, max: 220, color: '#f59e0b' },
+        { label: `Phosphate: ${totalP2O5.toFixed(1)} kg P₂O₅  →  Elemental P = ${elemP.toFixed(1)} kg`, val: totalP2O5, max: 220, color: '#10b981' },
+        { label: `Potash: ${totalK2O.toFixed(1)} kg K₂O  →  Elemental K = ${elemK.toFixed(1)} kg`, val: totalK2O, max: 220, color: '#38bdf8' }
+      ];
+
+      items.forEach((it, idx) => {
+        const y = 72 + idx * 74;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 13px Inter';
+        ctx.fillText(it.label, 24, y);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(24, y + 10, w - 48, 24);
+
+        const barW = Math.min(w - 48, (it.val / it.max) * (w - 48));
+        ctx.fillStyle = it.color;
+        ctx.fillRect(24, y + 10, barW, 24);
+      });
+
+      // N : P2O5 Ratio Diagnostic Card
+      const isBalanced = ratio >= 1.8 && ratio <= 3.1;
+      ctx.fillStyle = isBalanced ? 'rgba(16, 185, 129, 0.16)' : 'rgba(234, 88, 12, 0.18)';
+      ctx.fillRect(24, h - 125, w - 48, 100);
+      ctx.strokeStyle = isBalanced ? '#10b981' : '#ea580c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, h - 125, w - 48, 100);
+
+      ctx.fillStyle = isBalanced ? '#34d399' : '#fb923c';
+      ctx.font = '700 22px Space Grotesk';
+      const ratioText = totalP2O5 === 0 ? '∞ : 1 (Zero P!)' : `${ratio.toFixed(2)} : 1`;
+      ctx.fillText(`Resulting N : P₂O₅ Ratio = ${ratioText}`, 42, h - 84);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 13px Inter';
+      const statusMsg = isBalanced
+        ? 'Optimal agronomic balance (2–3 : 1)! High nitrogen-use efficiency and grain quality.'
+        : 'Lopsided nutrient diet! Excess N is wasted via volatilization/leaching while P limits yield.';
+      ctx.fillText(statusMsg, 42, h - 52);
+    }
+
+    // --- MODULE 3: 2D CALCAREOUS SOIL NITROGEN SIMULATOR ---
+    function initSoilN() {
+      resize2DCanvas();
+      soilParticles = [];
+      const w = c2d.width, h = c2d.height;
+      const surfaceY = h * 0.28;
+
+      for (let i = 0; i < 45; i++) {
+        soilParticles.push({
+          x: 50 + Math.random() * (w - 100),
+          y: soilOpts.incorporated ? surfaceY + 45 + Math.random() * 50 : surfaceY - 4,
+          state: 'urea', // urea -> nh4 -> nh3_gas | no3 -> n2o_gas | leached
+          timer: Math.random() * 120,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: 0
+        });
+      }
+    }
+
+    function toggleSoilOpt(key) {
+      soilOpts[key] = !soilOpts[key];
+      document.getElementById('btn-incorp').textContent = soilOpts.incorporated
+        ? 'Placement: Deep Incorporated (5 cm)' : 'Placement: Surface Broadcast';
+      document.getElementById('btn-incorp').className = soilOpts.incorporated
+        ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white font-semibold'
+        : 'py-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-semibold border border-slate-700';
+
+      document.getElementById('btn-nbpt').textContent = soilOpts.nbpt
+        ? 'NBPT Urease Inhibitor: ON' : 'NBPT Inhibitor: OFF';
+      document.getElementById('btn-nbpt').className = soilOpts.nbpt
+        ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white font-semibold'
+        : 'py-2 px-3 rounded-xl bg-slate-800 text-slate-200 font-semibold border border-slate-700';
+
+      document.getElementById('btn-flood').textContent = soilOpts.flood
+        ? 'Moisture: Waterlogged / Flooded (Denitrification Active!)'
+        : 'Moisture: Normal Field Capacity (Click for Flood)';
+      initSoilN();
+    }
+
+    function animateSoilN() {
+      if (lectureModules[activeIndex].mode !== '2d-soil-n') return;
+      const w = c2d.width, h = c2d.height;
+      const surfaceY = h * 0.28;
+
+      // Sky / Atmosphere
+      ctx.fillStyle = '#0c1926';
+      ctx.fillRect(0, 0, w, surfaceY);
+
+      // Calcareous Topsoil & Subsoil
+      ctx.fillStyle = soilOpts.flood ? '#292218' : '#3b2d1f';
+      ctx.fillRect(0, surfaceY, w, h - surfaceY);
+
+      // CaCO3 specks in calcareous soil
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      for (let x = 20; x < w; x += 55) {
+        for (let y = surfaceY + 25; y < h - 45; y += 45) {
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+
+      // Labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 12px Inter';
+      ctx.fillText('ATMOSPHERE (NH₃ Volatilization & N₂O Greenhouse Gas)', 16, 22);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillText('CALCAREOUS SOIL (pH 8.2 • CaCO₃ buffers 2 H⁺ from nitrification)', 16, surfaceY + 20);
+
+      // Update & draw N species
+      soilParticles.forEach(p => {
+        p.timer += soilOpts.nbpt ? 0.35 : 1.0;
+
+        if (p.state === 'urea' && p.timer > 90) {
+          // Hydrolysis to NH4+ (local pH spikes to 8.8)
+          const volChance = (!soilOpts.incorporated && !soilOpts.nbpt) ? 0.42 : (soilOpts.nbpt ? 0.12 : 0.08);
+          p.state = Math.random() < volChance ? 'nh3_gas' : 'nh4';
+          p.timer = 0;
+        } else if (p.state === 'nh4') {
+          p.y += 0.15;
+          if (p.timer > 130) {
+            p.state = 'no3';
+            p.timer = 0;
+          }
+        } else if (p.state === 'nh3_gas') {
+          p.y -= 1.1;
+          p.x += Math.sin(p.y * 0.05) * 0.6;
+          if (p.y < 10) { p.y = surfaceY; p.state = 'urea'; p.timer = 0; }
+        } else if (p.state === 'no3') {
+          if (soilOpts.flood && Math.random() < 0.015) {
+            p.state = 'n2o_gas';
+          } else {
+            p.y += soilOpts.flood ? 0.9 : 0.45; // Leaching downward
+            if (p.y > h - 42) {
+              p.y = soilOpts.incorporated ? surfaceY + 50 : surfaceY - 4;
+              p.state = 'urea';
+              p.timer = 0;
+            }
+          }
+        } else if (p.state === 'n2o_gas') {
+          p.y -= 1.2;
+          if (p.y < 10) { p.y = surfaceY + 40; p.state = 'urea'; p.timer = 0; }
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        if (p.state === 'urea') ctx.fillStyle = '#ffffff';
+        if (p.state === 'nh4') ctx.fillStyle = '#34d399';
+        if (p.state === 'nh3_gas') ctx.fillStyle = '#fb923c';
+        if (p.state === 'no3') ctx.fillStyle = '#38bdf8';
+        if (p.state === 'n2o_gas') ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+      });
+
+      // Legend Bar
+      ctx.fillStyle = 'rgba(9, 17, 14, 0.9)';
+      ctx.fillRect(0, h - 36, w, 36);
+      ctx.font = '600 11px Inter';
+      ctx.fillStyle = '#ffffff'; ctx.fillText('● Urea', 16, h - 14);
+      ctx.fillStyle = '#34d399'; ctx.fillText('● NH₄⁺ (Held)', 85, h - 14);
+      ctx.fillStyle = '#fb923c'; ctx.fillText('● NH₃ Gas Loss', 180, h - 14);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText('● NO₃⁻ (Leaches)', 295, h - 14);
+      ctx.fillStyle = '#f43f5e'; ctx.fillText('● N₂O (273× GHG)', 415, h - 14);
+
+      anim2dFrame = requestAnimationFrame(animateSoilN);
+    }
+
+    // --- MODULE 5: 2D CADMIUM LOADING & NITROGEN CASCADE ---
+    function drawCdSim() {
+      if (lectureModules[activeIndex].mode !== '2d-cd-cascade') return;
+      resize2DCanvas();
+      const pRate = Number(document.getElementById('in-p-rate').value);
+      const cdConc = Number(document.getElementById('in-cd-conc').value);
+
+      document.getElementById('lbl-p-rate').textContent = `${pRate} kg P₂O₅/ha/yr`;
+      document.getElementById('lbl-cd-conc').textContent = `${cdConc} mg Cd/kg P₂O₅`;
+
+      const annualGrams = (pRate * cdConc) / 1000; // g Cd/ha/yr
+      const total50YrGrams = annualGrams * 50;
+      // 2,000 t/ha topsoil (2,000,000 kg)
+      const deltaSoilMgKg = total50YrGrams / 2000;
+
+      const w = c2d.width, h = c2d.height;
+      ctx.fillStyle = '#09110e';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 16px Space Grotesk';
+      ctx.fillText('50-Year Topsoil Cadmium Accumulation Curve (0–15 cm = 2,000 t/ha)', 24, 34);
+
+      // Draw Axes
+      const padL = 64, padB = 95, padT = 60, padR = 30;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Plot 50-year cumulative line (Max Y = 0.25 mg/kg)
+      const maxY = 0.25;
+      ctx.strokeStyle = cdConc > 60 ? '#f43f5e' : '#f59e0b';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let yr = 0; yr <= 50; yr += 5) {
+        const val = ((annualGrams * yr) / 2000);
+        const px = padL + (yr / 50) * plotW;
+        const py = padT + plotH - Math.min(1, val / maxY) * plotH;
+        if (yr === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 12px Inter';
+      ctx.fillText('Year 0', padL, padT + plotH + 20);
+      ctx.fillText('Year 25', padL + plotW * 0.48, padT + plotH + 20);
+      ctx.fillText('Year 50', padL + plotW - 42, padT + plotH + 20);
+      ctx.fillText('+0.25 mg/kg', 6, padT + 10);
+      ctx.fillText('0.00', 28, padT + plotH);
+
+      // Summary Readout Box
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+      ctx.fillRect(24, h - 62, w - 48, 46);
+      ctx.fillStyle = cdConc > 60 ? '#fb7185' : '#34d399';
+      ctx.font = '700 14px Space Grotesk';
+      ctx.fillText(
+        `Annual Load: ${annualGrams.toFixed(2)} g Cd/ha  |  50-Yr Increase: +${deltaSoilMgKg.toFixed(4)} mg/kg  (${cdConc > 60 ? 'Exceeds EU 60 mg/kg Limit!' : 'Within EU 60 mg/kg Limit'})`,
+        38, h - 34
+      );
+    }
+
+    // =========================================================
+    // 3D THREE.JS ENGINE (MODULES 2, 4, 6)
+    // =========================================================
+    const c3d = document.getElementById('canvas-3d');
+    let scene, camera, renderer, group3D;
+    let dragging = false, lastMouse = { x: 0, y: 0 };
+
+    function initThreeJS() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x09110e);
+
+      const w = c3d.clientWidth || 640;
+      const h = c3d.clientHeight || 440;
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+      camera.position.set(0, 2, 14);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      c3d.innerHTML = '';
+      c3d.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+      const d1 = new THREE.DirectionalLight(0xffffff, 0.9);
+      d1.position.set(8, 12, 10);
+      scene.add(d1);
+
+      group3D = new THREE.Group();
+      scene.add(group3D);
+
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', e => { dragging = true; lastMouse = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mouseup', () => dragging = false);
+      window.addEventListener('mousemove', e => {
+        if (!dragging || !group3D) return;
+        group3D.rotation.y += (e.clientX - lastMouse.x) * 0.01;
+        group3D.rotation.x += (e.clientY - lastMouse.y) * 0.01;
+        lastMouse = { x: e.clientX, y: e.clientY };
+      });
+    }
+
+    function clear3D() {
+      while (group3D.children.length > 0) group3D.remove(group3D.children[0]);
+      group3D.rotation.set(0.18, -0.25, 0);
+    }
+
+    function sphere3D(x, y, z, r, hex) {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 20, 20),
+        new THREE.MeshStandardMaterial({ color: hex, roughness: 0.3 })
+      );
+      m.position.set(x, y, z);
+      group3D.add(m);
+      return m;
+    }
+
+    function cyl3D(p1, p2, r, hex) {
+      const v1 = new THREE.Vector3(...p1), v2 = new THREE.Vector3(...p2);
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r, v1.distanceTo(v2), 12),
+        new THREE.MeshStandardMaterial({ color: hex })
+      );
+      m.position.copy(v1).add(v2).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+      group3D.add(m);
+    }
+
+    // 3D Model 2: Urea vs Biuret
+    function setReactorMode(type) {
+      clear3D();
+      document.getElementById('btn-urea-3d').className = type === 'urea'
+        ? 'py-2 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs'
+        : 'py-2 px-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs';
+      document.getElementById('btn-biuret-3d').className = type === 'biuret'
+        ? 'py-2 px-3 rounded-xl bg-amber-600 text-white font-semibold text-xs'
+        : 'py-2 px-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-xs';
+
+      // Build Urea CO(NH2)2
+      sphere3D(-2.2, 0, 0, 0.65, 0x475569); // C
+      sphere3D(-2.2, 1.5, 0, 0.58, 0xef4444); // =O
+      cyl3D([-2.2, 0, 0], [-2.2, 1.5, 0], 0.14, 0xef4444);
+
+      sphere3D(-3.6, -0.8, 0, 0.55, 0x3b82f6); // NH2
+      cyl3D([-2.2, 0, 0], [-3.6, -0.8, 0], 0.13, 0x94a3b8);
+
+      if (type === 'urea') {
+        sphere3D(-0.8, -0.8, 0, 0.55, 0x3b82f6); // NH2
+        cyl3D([-2.2, 0, 0], [-0.8, -0.8, 0], 0.13, 0x94a3b8);
+      } else {
+        // Biuret: NH2-CO-NH-CO-NH2 (Linked by central -NH- bridge)
+        sphere3D(0, -0.8, 0, 0.55, 0xf59e0b); // Central NH bridge
+        cyl3D([-2.2, 0, 0], [0, -0.8, 0], 0.14, 0xf59e0b);
+        sphere3D(2.2, 0, 0, 0.65, 0x475569); // C2
+        cyl3D([0, -0.8, 0], [2.2, 0, 0], 0.14, 0xf59e0b);
+        sphere3D(2.2, 1.5, 0, 0.58, 0xef4444); // =O2
+        cyl3D([2.2, 0, 0], [2.2, 1.5, 0], 0.14, 0xef4444);
+        sphere3D(3.6, -0.8, 0, 0.55, 0x3b82f6); // NH2
+        cyl3D([2.2, 0, 0], [3.6, -0.8, 0], 0.13, 0x94a3b8);
+      }
+    }
+
+    // 3D Model 4: P Fixation, Illite K+ Trap, Fe-EDDHA Chelate
+    function setMineral3D(mode) {
+      clear3D();
+      ['btn-m-p', 'btn-m-k', 'btn-m-zn'].forEach(id => {
+        document.getElementById(id).className = 'py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold';
+      });
+      if (mode === 'p-fix') {
+        document.getElementById('btn-m-p').className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold';
+        // CaCO3 crystal lattice locking PO4
+        for (let x = -3; x <= 3; x += 2) {
+          for (let y = -2; y <= 2; y += 2) {
+            sphere3D(x, y, 0, 0.55, 0xe2e8f0); // Ca2+
+            sphere3D(x + 1, y + 1, 0.5, 0xf59e0b); // Fixed PO4
+            cyl3D([x, y, 0], [x + 1, y + 1, 0.5], 0.1, 0x94a3b8);
+          }
+        }
+      } else if (mode === 'k-trap') {
+        document.getElementById('btn-m-k').className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold';
+        // Two illite clay sheets trapping purple K+ ions
+        const sheetGeo = new THREE.BoxGeometry(8, 0.35, 4);
+        const sheetMat = new THREE.MeshStandardMaterial({ color: 0x78716c });
+        const top = new THREE.Mesh(sheetGeo, sheetMat); top.position.y = 1.2;
+        const bot = new THREE.Mesh(sheetGeo, sheetMat); bot.position.y = -1.2;
+        group3D.add(top); group3D.add(bot);
+        for (let x = -2.5; x <= 2.5; x += 1.6) {
+          sphere3D(x, 0, 0, 0.55, 0xa855f7); // Trapped K+
+        }
+      } else {
+        document.getElementById('btn-m-zn').className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold';
+        // Central Fe3+ protected by 6-claw EDDHA ring
+        sphere3D(0, 0, 0, 0.75, 0xea580c);
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          const cx = Math.cos(ang) * 2.4, cy = Math.sin(ang) * 2.4;
+          sphere3D(cx, cy, 0, 0.42, 0x10b981);
+          cyl3D([0, 0, 0], [cx, cy, 0], 0.1, 0x34d399);
+        }
+      }
+    }
+
+    // 3D Model 6: Soil Amendments (Dispersed Na+ Clay vs Gypsum Ca2+ Flocculation vs Biochar)
+    function setAmend3D(mode) {
+      clear3D();
+      ['btn-am-sodic', 'btn-am-gyp', 'btn-am-bio'].forEach(id => {
+        document.getElementById(id).className = 'py-2 px-2 rounded-xl bg-slate-800 text-slate-300 font-semibold';
+      });
+      if (mode === 'sodic') {
+        document.getElementById('btn-am-sodic').className = 'py-2 px-2 rounded-xl bg-amber-600 text-white font-semibold';
+        // Repelling dispersed clay plates coated with large hydrated Na+
+        [-2.5, 0, 2.5].forEach((y, idx) => {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 3.5), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+          plate.position.set((idx - 1) * 0.8, y, 0);
+          plate.rotation.z = (idx - 1) * 0.14;
+          group3D.add(plate);
+          sphere3D(-1.5, y + 0.55, 0, 0.45, 0xfbbf24); // Na+
+          sphere3D(1.5, y + 0.55, 0, 0.45, 0xfbbf24); // Na+
+        });
+      } else if (mode === 'gypsum') {
+        document.getElementById('btn-am-gyp').className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold';
+        // Flocculated compact clay stack bridged by divalent Ca2+
+        [-1.1, 0, 1.1].forEach(y => {
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 3.5), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+          plate.position.y = y;
+          group3D.add(plate);
+        });
+        sphere3D(-1.6, 0.55, 0, 0.42, 0x38bdf8); // Ca2+ bridge
+        sphere3D(1.6, -0.55, 0, 0.42, 0x38bdf8); // Ca2+ bridge
+      } else {
+        document.getElementById('btn-am-bio').className = 'py-2 px-2 rounded-xl bg-emerald-600 text-white font-semibold';
+        // Porous aromatic carbon cage retaining nutrients
+        const cage = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(2.6, 1),
+          new THREE.MeshStandardMaterial({ color: 0x334155, wireframe: true })
+        );
+        group3D.add(cage);
+        sphere3D(0.6, 0.4, 0.3, 0.45, 0x34d399);
+        sphere3D(-0.8, -0.5, 0.4, 0.45, 0xf59e0b);
+        sphere3D(0.1, -0.7, -0.6, 0.45, 0x38bdf8);
+      }
+    }
+
+    function animateThreeJS() {
+      requestAnimationFrame(animateThreeJS);
+      if (!renderer || c3d.classList.contains('hidden')) return;
+      if (!dragging && group3D) group3D.rotation.y += 0.005;
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================
+    // NAVIGATION & QUIZ CONTROLLER
+    // =========================================================
+    function selectModule(idx) {
+      activeIndex = idx;
+      const m = lectureModules[idx];
+
+      document.getElementById('mod-badge').textContent = m.badge;
+      document.getElementById('mod-engine').textContent = m.engine;
+      document.getElementById('mod-title').textContent = m.title;
+      document.getElementById('mod-theory').innerHTML = m.theory;
+      document.getElementById('mod-controls').innerHTML = m.controls;
+      document.getElementById('mod-takeaway').textContent = m.takeaway;
+      document.getElementById('view-label').textContent = m.viewLabel;
+      document.getElementById('view-hint').textContent = m.hint;
+
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.className = i === idx
+          ? 'tab-btn nav-pill-active px-3 py-1.5 rounded-lg text-xs font-semibold transition'
+          : 'tab-btn bg-slate-900/90 hover:bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition';
+      });
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      document.getElementById('btn-next').textContent = idx === lectureModules.length - 1 ? 'Restart Lab ↺' : 'Next Module →';
+      document.getElementById('step-dots').innerHTML = lectureModules.map((_, i) =>
+        `<span class="h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-emerald-400' : 'w-2 bg-slate-700'}"></span>`
+      ).join('');
+
+      cancelAnimationFrame(anim2dFrame);
+
+      if (m.mode.startsWith('2d')) {
+        c2d.classList.remove('hidden');
+        c3d.classList.add('hidden');
+        if (m.mode === '2d-grades') updateGradeSim();
+        if (m.mode === '2d-soil-n') { initSoilN(); animateSoilN(); }
+        if (m.mode === '2d-cd-cascade') drawCdSim();
+      } else {
+        c2d.classList.add('hidden');
+        c3d.classList.remove('hidden');
+        if (!renderer) initThreeJS();
+        const box = document.getElementById('stage-box');
+        camera.aspect = box.clientWidth / box.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(box.clientWidth, box.clientHeight);
+
+        if (m.mode === '3d-reactor') setReactorMode('urea');
+        if (m.mode === '3d-minerals') setMineral3D('p-fix');
+        if (m.mode === '3d-amendments') setAmend3D('sodic');
+      }
+    }
+
+    function prevMod() { if (activeIndex > 0) selectModule(activeIndex - 1); }
+    function nextMod() { selectModule(activeIndex < lectureModules.length - 1 ? activeIndex + 1 : 0); }
+
+    // Self-check questions from Chapter 5
+    const quizItems = [
+      {
+        q: "1. How much elemental P is in 60 kg of P₂O₅?",
+        a: "26.2 kg elemental P (60 × 0.436). For K₂O, multiply by 0.830."
+      },
+      {
+        q: "2. Why does nitrification of 1 mol NH₄⁺ acidify soil?",
+        a: "It releases 2 mol H⁺. In calcareous soils, CaCO₃ neutralizes this acid."
+      },
+      {
+        q: "3. Which amendment reclaims sodic soil (high ESP)?",
+        a: "Gypsum (CaSO₄·2H₂O) supplies Ca²⁺ to replace Na⁺ without raising pH."
+      }
+    ];
+
+    document.getElementById('quiz-grid').innerHTML = quizItems.map((item, i) => `
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2">
+        <p class="text-sm font-bold text-emerald-300">${item.q}</p>
+        <p id="ans-${i}" class="hidden text-xs text-slate-300 leading-relaxed">${item.a}</p>
+        <button onclick="document.getElementById('ans-${i}').classList.toggle('hidden')" class="text-xs font-semibold text-amber-400 hover:underline">
+          Show / Hide Answer
+        </button>
+      </div>
+    `).join('');
+
+    function copyPageHTML() {
+      const code = document.documentElement.outerHTML;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copy-html-btn');
+      btn.textContent = 'Copied Complete HTML!';
+      setTimeout(() => { btn.textContent = 'Copy Standalone HTML for Website'; }, 2500);
+    }
+
+    window.addEventListener('resize', () => selectModule(activeIndex));
+    window.onload = () => {
+      initThreeJS();
+      animateThreeJS();
+      selectModule(0);
+    };
+  </script>
+</body>
+</html>
