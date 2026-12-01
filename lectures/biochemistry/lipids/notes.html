@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Notes: Biochemistry of Lipids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff; }
+            .shadow-sm, .shadow-md { box-shadow: none !important; border: 1px solid #e2e8f0; }
+        }
+
+    @media screen {
+      html { color-scheme:dark; }
+      body { background:#080e16; color:#dce7f3; }
+      [class*="text-slate-900"], [class*="text-slate-800"], [class*="text-blue-900"] { color:#f1f5f9!important; }
+      [class*="text-slate-700"], [class*="text-slate-600"], [class*="text-slate-500"] { color:#cbd5e1!important; }
+      [class*="text-slate-400"] { color:#a9bdd2!important; }
+      [class~="bg-white"], [class~="bg-slate-50"], [class~="bg-blue-50"] { background:#101d2b!important; }
+      [class~="bg-amber-50"], [class~="bg-amber-100"] { background:#352a17!important; }
+      [class*="text-blue-600"] { color:#7dd3fc!important; }
+      [class*="text-amber-600"] { color:#fbbf24!important; }
+      [class*="border-slate-200"], [class*="border-blue-200"], [class*="divide-slate-200"] > *, [class*="border-slate-200"] { border-color:#314258!important; }
+      p, li { line-height:1.75; }
+      a:focus-visible, button:focus-visible { outline:3px solid #7dd3fc; outline-offset:3px; }
+      #lecture-article { padding-top:1.7rem; padding-bottom:2rem; }
+      h1 { font-size:clamp(1.6rem,5vw,3rem)!important; }
+      .no-print .max-w-4xl { gap:.5rem; }
+    }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Top Publication Bar -->
+    <div class="no-print bg-slate-900 text-slate-200 px-4 py-3 text-sm border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <span class="font-semibold text-amber-400">📚 Biochemistry Lecture Series • Study Guide</span>
+            <div class="flex gap-2">
+                <button onclick="copyNotesHTML()" id="copy-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs transition border border-slate-700">
+                    📋 Copy notes HTML
+                </button>
+                <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+                    🖨️ Print / Save PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Lecture Article Container -->
+    <article id="lecture-article" class="max-w-4xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
+
+        <!-- Lecture Header -->
+        <header class="border-b border-slate-200 pb-8 mb-10">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 mb-3">
+                <span class="bg-amber-100 px-2.5 py-1 rounded-md">Biochemistry Core Series</span>
+                <span>•</span>
+                <span>Chapter 6: Lipids</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+                Lipids: Fuel, Membranes, and Cellular Messengers
+            </h1>
+            <p class="text-lg text-slate-600 leading-relaxed">
+                A clear, accessible guide to the structure, chemistry, and biological roles of fatty acids, triglycerides, phospholipids, glycolipids, and steroids.
+            </p>
+        </header>
+
+        <!-- Table of Contents -->
+        <nav class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 mb-10">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">In This Lecture</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm font-medium text-blue-600">
+                <li><a href="#intro" class="hover:underline">1. What Are Lipids? (Polarity & Solubility)</a></li>
+                <li><a href="#fatty-acids" class="hover:underline">2. Fatty Acids: Saturated vs. Unsaturated</a></li>
+                <li><a href="#triglycerides" class="hover:underline">3. Triglycerides: Long-Term Energy Storage</a></li>
+                <li><a href="#membrane-lipids" class="hover:underline">4. Membrane Lipids: Phospholipids & Glycolipids</a></li>
+                <li><a href="#steroids" class="hover:underline">5. Steroids, Cholesterol & Membrane Anchors</a></li>
+                <li><a href="#glossary" class="hover:underline">6. Key Vocabulary & Self-Check Quiz</a></li>
+            </ul>
+        </nav>
+
+        <!-- Section 1 -->
+        <section id="intro" class="mb-12 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-extrabold">1</span>
+                What Are Lipids?
+            </h2>
+            <p class="text-slate-700 leading-relaxed">
+                <strong>Lipids</strong> are a diverse class of organic molecules defined by a simple physical property: <strong>they do not dissolve in water (insoluble)</strong>, but they dissolve easily in <strong>nonpolar organic solvents</strong> such as ether, chloroform, or benzene. Unlike carbohydrates, proteins, and nucleic acids, lipids do not form long repeating polymers; instead, they group together through noncovalent interactions.
+            </p>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-r-xl my-4">
+                <h3 class="font-bold text-blue-900 text-sm mb-1">💡 Why Don't Oil and Water Mix?</h3>
+                <p class="text-sm text-blue-800 leading-relaxed">
+                    <strong>Water (H₂O) is a polar molecule:</strong> oxygen pulls electrons away from hydrogen, creating positive and negative poles like a tiny magnet. Water molecules attract each other strongly. <strong>Lipids are nonpolar:</strong> their carbon and hydrogen atoms share electrons equally, leaving no electrical charge. Water molecules stick to one another and push nonpolar lipids out.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="fatty-acids" class="mb-12 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-extrabold">2</span>
+                Fatty Acids: Main Source of Fuel
+            </h2>
+            <p class="text-slate-700 leading-relaxed">
+                <strong>Fatty acids</strong> are the simplest lipids. Each consists of a long, unbranched hydrocarbon chain (typically an even number of 12 to 24 carbon atoms) ending with an acidic <strong>carboxyl group (-COOH)</strong>. At physiological pH, this group ionizes to <strong>-COO⁻</strong> (e.g., <em>palmitic acid</em> becomes <em>palmitate</em>).
+            </p>
+            <p class="text-slate-700 leading-relaxed">
+                Because fatty acid carbons are bonded mostly to hydrogen rather than oxygen, they are more chemically reduced than carbohydrates—meaning they release <strong>more than twice as much energy per gram</strong> when burned for fuel.
+            </p>
+
+            <!-- Comparison Table -->
+            <div class="overflow-x-auto my-6 rounded-xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse bg-white text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-800">
+                            <th class="p-3.5 font-bold">Feature</th>
+                            <th class="p-3.5 font-bold">Saturated Fatty Acids</th>
+                            <th class="p-3.5 font-bold">Unsaturated Fatty Acids</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                            <td class="p-3.5 font-semibold">Carbon Bonds</td>
+                            <td class="p-3.5">Only <strong>single bonds</strong> (full of hydrogen)</td>
+                            <td class="p-3.5">One or more <strong>double bonds</strong> (fewer hydrogens)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3.5 font-semibold">3D Shape</td>
+                            <td class="p-3.5"><strong>Straight chains</strong> that stack neatly together</td>
+                            <td class="p-3.5"><strong>Kinked (bent) chains</strong> caused by <em>cis</em> double bonds</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3.5 font-semibold">Room Temp State</td>
+                            <td class="p-3.5"><strong>Solid</strong> (high melting point, e.g., Stearate 69.6°C)</td>
+                            <td class="p-3.5"><strong>Liquid oil</strong> (low melting point, e.g., Oleate 13.4°C)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3.5 font-semibold">Common Sources</td>
+                            <td class="p-3.5">Animal fats (butter, beef, bacon), coconut oil</td>
+                            <td class="p-3.5">Plant oils (olive oil), cold-water fish (ω-3 fatty acids)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-slate-600">
+                <strong>Health Note:</strong> Diets high in saturated and artificial <em>trans</em>-unsaturated fats (made via industrial hydrogenation) raise blood cholesterol and heart disease risk, whereas <em>cis</em>-polyunsaturated <strong>omega-3 (ω-3) fatty acids</strong> (like EPA and DHA in fish) help protect cardiovascular health.
+            </p>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="triglycerides" class="mb-12 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-extrabold">3</span>
+                Triglycerides (Triacylglycerols): Energy Storage
+            </h2>
+            <p class="text-slate-700 leading-relaxed">
+                High levels of free fatty acids would disrupt the body's pH balance. To store them safely, cells link <strong>three fatty acid chains</strong> to a single 3-carbon <strong>glycerol</strong> molecule via <strong>ester bonds</strong> (a condensation reaction called <em>esterification</em>).
+            </p>
+            <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                <li><strong>6x More Efficient Than Carbs:</strong> Because triglycerides are hydrophobic, they are stored in a nearly water-free (anhydrous) state inside fat cells (<strong>adipocytes</strong>). By contrast, 1 gram of glycogen binds 2 grams of heavy water. As a result, 1 gram of fat stores over <strong>six times more energy</strong> than 1 gram of hydrated glycogen.</li>
+                <li><strong>Thermal Insulation & Migration:</strong> Subcutaneous adipose tissue insulates Arctic animals like polar bears and fuels non-stop ocean flights in migratory birds like the ruby-throated hummingbird.</li>
+                <li><strong>Soap Making (Saponification):</strong> Treating triglycerides with a strong base splits the ester bonds and produces sodium or potassium salts of fatty acids—better known as common soap!</li>
+            </ul>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="membrane-lipids" class="mb-12 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-extrabold">4</span>
+                Membrane Lipids: Phospholipids & Glycolipids
+            </h2>
+            <p class="text-slate-700 leading-relaxed">
+                Every living cell relies on a flexible boundary to hold its contents inside and control what enters or exits. Membrane lipids are <strong>amphipathic</strong>—meaning every molecule has both a <strong>hydrophilic (water-loving) polar head</strong> and <strong>hydrophobic (water-hating) nonpolar tails</strong>.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-2">A. Phospholipids</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Built on either a <strong>glycerol</strong> backbone (<em>phosphoglycerides</em> like phosphatidylcholine) or a nitrogen-containing <strong>sphingosine</strong> backbone (<em>sphingomyelin</em>, abundant in nerve cell myelin sheaths). They carry two fatty acid tails and a negatively charged phosphate head.
+                    </p>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-2">B. Glycolipids</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Sugar-containing lipids derived from sphingosine. Instead of a phosphate group, one sugar (<em>cerebrosides</em>) or a branched chain of up to seven sugars (<em>gangliosides</em>) attaches to the head. They always face outward on cell surfaces to aid cell-to-cell recognition.
+                    </p>
+                </div>
+            </div>
+
+            <p class="text-slate-700 leading-relaxed">
+                <strong>The Phospholipid Bilayer & Liposomes:</strong> In water, phospholipids naturally form a double-layered sheet called a <strong>bilayer</strong>, where polar heads face the watery interior and exterior of the cell, and nonpolar tails hide safely in the middle. Scientists also create hollow spheres of phospholipid bilayers called <strong>liposomes</strong> to deliver medicines directly into cells.
+            </p>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="steroids" class="mb-12 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm font-extrabold">5</span>
+                Steroids, Cholesterol & Protein Anchors
+            </h2>
+            <p class="text-slate-700 leading-relaxed">
+                <strong>Steroids</strong> look completely different from linear fatty acids. All steroids share a <strong>steroid nucleus</strong> consisting of <strong>four fused carbon rings</strong> (three 6-carbon cyclohexane rings and one 5-carbon cyclopentane ring).
+            </p>
+            <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                <li><strong>Cholesterol:</strong> The most abundant steroid in animals. It inserts between phospholipids in animal membranes to regulate <strong>membrane fluidity</strong>. While essential for life, excess cholesterol in the bloodstream can form plaques that block blood vessels.</li>
+                <li><strong>Steroid Hormones:</strong> Because steroids are nonpolar, hormones made from cholesterol (such as <em>testosterone</em> and <em>estradiol</em>) slip easily through cell membranes to deliver chemical messages inside cells.</li>
+                <li><strong>Lipid Anchors on Proteins:</strong> Cells attach hydrophobic lipid groups (like <em>palmitoyl</em>, <em>farnesyl</em>, or <em>GPI anchors</em>) onto specific proteins to tether them securely to cell membranes.</li>
+            </ul>
+        </section>
+
+        <!-- Section 6: Glossary & Quick Check -->
+        <section id="glossary" class="bg-slate-900 text-slate-200 rounded-2xl p-6 sm:p-8 shadow-md">
+            <h2 class="text-xl font-bold text-amber-400 mb-4">Key Vocabulary Review</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                <div>
+                    <dt class="font-bold text-white">Amphipathic</dt>
+                    <dd class="text-slate-400">A molecule having both a hydrophilic (water-loving) region and a hydrophobic (water-hating) region.</dd>
+                </div>
+                <div>
+                    <dt class="font-bold text-white">Adipocyte</dt>
+                    <dd class="text-slate-400">A specialized fat cell that stores large droplets of energy-rich triglycerides.</dd>
+                </div>
+                <div>
+                    <dt class="font-bold text-white">Hydrolysis vs. Condensation</dt>
+                    <dd class="text-slate-400">Condensation joins molecules by releasing water; hydrolysis splits molecules by adding water.</dd>
+                </div>
+                <div>
+                    <dt class="font-bold text-white">Steroid Nucleus</dt>
+                    <dd class="text-slate-400">The characteristic four-fused-ring carbon skeleton found in cholesterol and steroid hormones.</dd>
+                </div>
+            </dl>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-xs text-slate-500">
+            Compiled from <em>The Basics of Biochemistry</em> (Rosen Publishing) &amp; <em>Biochemistry: Lipids</em> (Chapter 11). Ready for educational web publication.
+        </footer>
+
+    </article>
+
+    <script>
+        function copyNotesHTML() {
+            const articleHTML = document.getElementById('lecture-article').outerHTML;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = articleHTML;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            const btn = document.getElementById('copy-btn');
+            const originalText = btn.textContent;
+            btn.textContent = "✅ Copied Article HTML!";
+            setTimeout(() => { btn.textContent = originalText; }, 2500);
+        }
+    </script>
+</body>
+</html>
