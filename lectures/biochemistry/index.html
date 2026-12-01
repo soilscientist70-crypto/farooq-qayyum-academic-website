@@ -91,6 +91,17 @@
     #protein-2d-panel svg text { font-family: Inter, Arial, sans-serif; }
     .protein-learning-check { padding: 1rem; background: #101d2b; border: 1px solid #314258; border-radius: 1rem; }
     @media (max-width: 767px) { #protein-2d-panel { inset: 115px 8px 185px; } #protein-2d-panel svg { min-width: 700px; min-height: 390px; } }
+
+    #lipids-lesson-panel { position:absolute; inset:0; display:flex; flex-direction:column; background:#05080d; }
+    #lipids-lesson-panel[hidden], #lipids-lesson-panel iframe[hidden] { display:none; }
+    #lipids-lesson-panel iframe { width:100%; flex:1; min-height:0; border:0; background:#05080d; }
+    .lipids-resource-tabs { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; padding:.7rem; border-bottom:1px solid #314258; background:#0a111b; }
+    .lipids-resource-tabs button, .lipids-resource-tabs a { font:600 .9rem Inter,Arial,sans-serif; padding:.55rem .8rem; border:1px solid #50647d; border-radius:.6rem; background:#101d2b; color:#edf4fa; }
+    .lipids-resource-tabs button[aria-pressed="true"] { background:#075985; border-color:#7dd3fc; }
+    .lipids-resource-tabs a { margin-left:auto; text-decoration:underline; }
+    #lecture-content-scroll.lipid-notes-active { display:flex; flex-direction:column; overflow:hidden; padding:0; gap:0; }
+    #lecture-content-scroll.lipid-notes-active iframe { flex:1; width:100%; min-height:0; border:0; }
+    #lecture-content-scroll.lipid-notes-active .lipid-reading-link { margin:0; padding:.65rem 1rem; font-size:.9rem; border-bottom:1px solid #314258; }
   </style>
 </head>
 <body class="flex flex-col w-screen h-screen overflow-hidden select-none">
@@ -125,7 +136,7 @@
       </button>
       <button type="button" id="btn-music" onclick="toggleMusic()" aria-pressed="false" title="Play soft ambient sound" class="glass-panel rounded-xl px-3 py-2 text-xs font-bold text-white">Sound: Off</button>
     </div>
-    <div role="group" aria-label="Animation view" class="animation-view-switch flex items-center gap-1">
+    <div id="animation-view-options" role="group" aria-label="Animation view" class="animation-view-switch flex items-center gap-1">
       <button id="choose-2d" type="button" onclick="chooseAnimationView('2d')" aria-pressed="false">2D</button>
       <button id="choose-3d" type="button" onclick="chooseAnimationView('3d')" aria-pressed="true">3D</button>
     </div>
@@ -142,6 +153,15 @@
       <!-- ======================================================================
            UNIFIED 3D WEBGL STAGE (Chapters 1: Carbs, 2: Metabolism, 4: Proteins)
            ====================================================================== -->
+      <section id="lipids-lesson-panel" hidden aria-label="Lipids learning workspace">
+        <nav class="lipids-resource-tabs" aria-label="Lipids resources">
+          <button id="lipids-interactive-tab" type="button" aria-pressed="true" onclick="setLipidsResource('interactive')">Interactive lecture</button>
+          <button id="lipids-notes-tab" type="button" aria-pressed="false" onclick="setLipidsResource('notes')">Lecture notes</button>
+          <a id="lipids-full-page" href="lipids/interactive.html" target="_blank" rel="noopener">Open full page</a>
+        </nav>
+        <iframe id="lipids-interactive-frame" title="Lipids: interactive 2D and 3D lecture" data-src="lipids/interactive.html"></iframe>
+        <iframe id="lipids-reading-frame" title="Lipids: complete lecture notes" data-src="lipids/notes.html" hidden></iframe>
+      </section>
       <p id="animation-unavailable" role="status" class="hidden">This chapter's 3D animation requires WebGL. The theory notes are available alongside it.</p>
       <div id="view-3d-stage" class="w-full h-full relative">
         <div id="webgl-3d-wrapper">
@@ -396,9 +416,9 @@
         ]
       },
       lipids: {
-        shortLabel: "6. Lipids (3D)",
-        fullTitle: "Chapter 6: Lipids & β-Oxidation (3D Models)",
-        subtitle: "3D Fatty Acids, Fluid Mosaic Bilayer, Lipoproteins & Mitochondrial β-Oxidation",
+        shortLabel: "6. Lipids",
+        fullTitle: "Chapter 6: Lipids - Interactive Lecture & Notes",
+        subtitle: "Oil and water, fatty acids, triglycerides, membranes and steroids in 2D and 3D",
         icon: "fa-droplet",
         accent: "#EC4899",
         accentText: "#FAF9F6",
@@ -2826,6 +2846,8 @@
     }
 
     function renderLectureNotes(moduleKey) {
+      document.getElementById('lecture-content-scroll').classList.toggle('lipid-notes-active', moduleKey === 'lipids');
+      if (moduleKey === 'lipids') { renderLipidsNotes(); return; }
       const data = LECTURE_NOTES_DATA[moduleKey];
       if (!data) return;
       document.getElementById('drawer-module-tag').textContent = data.tag;
@@ -2901,6 +2923,17 @@
     }
 
     function showAnimationView(previousTopic) {
+      const lipidMode = activeModule === 'lipids';
+      document.getElementById('lipids-lesson-panel').hidden = !lipidMode;
+      document.getElementById('animation-view-options').classList.toggle('hidden', lipidMode);
+      notifyLipidsActive(lipidMode);
+      if (lipidMode) {
+        document.getElementById('view-2d-stage').classList.add('hidden');
+        document.getElementById('view-3d-stage').classList.add('hidden');
+        document.getElementById('animation-unavailable').classList.add('hidden');
+        if (sim2DTour) toggle2DTour();
+        setLipidsResource(lipidsResource); return;
+      }
       const topics2D = twoDTopics[activeModule];
       currentView = topics2D && (preferredView === '2d' || !webglAvailable) ? '2d' : '3d';
       const unavailable = currentView === '3d' && !webglAvailable;
@@ -4077,6 +4110,7 @@ function renderProteinDiagram() {
     }
 
     function readNotes(index) {
+      if (activeModule === 'lipids') { readLipidsNotes(); return; }
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         noteStatus('Read-aloud is unavailable in this browser.');
         return;
@@ -4150,10 +4184,12 @@ function renderProteinDiagram() {
       try { initUnified3DScene(); }
       catch (error) { webglAvailable = false; console.warn('3D animation unavailable', error); }
       if (window.matchMedia('(max-width: 767px)').matches) toggleLectureDrawer();
-      switchCourseModule('carbohydrates');
+      const initialModule = location.hash.slice(1);
+      switchCourseModule(MODULE_ORDER.includes(initialModule) ? initialModule : 'carbohydrates');
       requestAnimationFrame(render3DLoop);
       requestAnimationFrame(render2DLoop);
     };
   </script>
+  <script src="lipids-integration.js"></script>
 </body>
 </html>
