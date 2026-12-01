@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 2D & 3D Lecture: The World of Lipids</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75rem;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+      body { background:#05080d; }
+      @media (min-width:780px) and (max-width:1023px) {
+        main { grid-template-columns:repeat(12,minmax(0,1fr))!important; gap:1rem!important; padding:1rem!important; }
+        main > div:first-child { grid-column:span 5/span 5; }
+        main > div:nth-child(2) { grid-column:span 7/span 7; }
+      }
+      #webgl-message { padding:1rem; margin:1rem 0; background:#241d11; color:#fde68a; border:1px solid #a16207; border-radius:.75rem; }
+      button:focus-visible { outline:3px solid #7dd3fc; outline-offset:3px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800 px-4 py-3 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-bold text-slate-950 text-xl shadow-lg">
+                    L
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-yellow-400 to-orange-400">
+                        Biochemistry Interactive: Lipids
+                    </h1>
+                    <p class="text-xs text-slate-400">2D Molecular Physics & 3D Structural Visualization</p>
+                </div>
+            </div>
+
+            <!-- Lecture Module Navigation -->
+            <nav class="flex flex-wrap justify-center gap-2" id="module-nav">
+                <button onclick="switchModule(0)" class="nav-btn tab-active px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">1. Oil & Water</button>
+                <button onclick="switchModule(1)" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">2. Fatty Acids</button>
+                <button onclick="switchModule(2)" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">3. Triglycerides</button>
+                <button onclick="switchModule(3)" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">4. Cell Membranes</button>
+                <button onclick="switchModule(4)" class="nav-btn bg-slate-800/80 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">5. Steroids & More</button>
+            </nav>
+        </div>
+    </header>
+
+    <p class="max-w-7xl mx-auto px-4 pt-3 text-xs text-slate-400">Teaching models are schematic and are not atomically accurate molecular structures.</p>
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Interactive Explanation & Controls (5 cols on lg) -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="glass-panel rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="module-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                        Module 1 of 5
+                    </span>
+                    <span id="mode-indicator" class="text-xs font-medium text-emerald-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        2D Simulation Active
+                    </span>
+                </div>
+
+                <h2 id="lecture-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-4">
+                    Why Oil and Water Don't Mix
+                </h2>
+
+                <div id="lecture-body" class="space-y-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+                    <!-- Dynamic content injected here -->
+                </div>
+
+                <!-- Interactive Controls Box -->
+                <div id="controls-container" class="mt-6 pt-6 border-t border-slate-700/80 space-y-4">
+                    <!-- Dynamic controls injected here -->
+                </div>
+            </div>
+
+            <!-- Key Takeaway Card -->
+            <div class="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-2xl p-5">
+                <h3 class="text-amber-400 font-bold text-sm uppercase tracking-wider mb-1 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Quick Summary
+                </h3>
+                <p id="key-takeaway" class="text-sm text-slate-200">
+                    Lipids are nonpolar molecules (no electrical poles). Because water is polar (acts like tiny magnets), water molecules stick to each other and push lipids away!
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: 2D & 3D Visualization Viewport (7 cols on lg) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 shadow-2xl relative">
+                <!-- Viewport Header -->
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3 px-2">
+                    <span id="viewport-title" class="text-sm font-semibold text-slate-300">
+                        2D Molecular Polarity Simulator
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span id="interaction-hint" class="text-xs text-slate-400 bg-slate-800/90 px-2.5 py-1 rounded-md border border-slate-700">
+                            Click & drag to interact
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Dual Canvas Container (Switches between 2D Canvas and 3D WebGL) -->
+                <div class="relative w-full h-[380px] sm:h-[460px] bg-slate-950 rounded-xl overflow-hidden border border-slate-800" id="canvas-wrapper">
+                    <canvas id="sim-2d"></canvas>
+                    <div id="sim-3d" class="w-full h-full hidden"></div>
+                </div>
+
+                <!-- Bottom Navigation Buttons -->
+                <div class="flex justify-between items-center mt-4 pt-2">
+                    <button id="prev-btn" onclick="prevModule()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2">
+                        ← Previous
+                    </button>
+                    <div class="flex gap-1.5" id="dots-indicator">
+                        <!-- Dots injected via JS -->
+                    </div>
+                    <button id="next-btn" onclick="nextModule()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2">
+                        Next Lesson →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // LECTURE DATA & CONTENT (SIMPLE LANGUAGE)
+        // ==========================================
+        const modules = [
+            {
+                badge: "Module 1 of 5 • 2D Physics",
+                mode: "2D Simulation Active",
+                title: "Why Oil and Water Don't Mix",
+                viewportTitle: "2D Simulation: Polar Water vs. Nonpolar Lipid Droplets",
+                hint: "Click 'Shake Mixture' to test solubility!",
+                body: `
+                    <p><strong>Lipids</strong> are a diverse group of biological molecules—including fats, oils, waxes, and steroids—that share one major trait: <strong>they do not dissolve in water</strong>.</p>
+                    <p>Why? Because <strong>water is polar</strong>. In a water molecule (H₂O), oxygen pulls electrons closer than hydrogen, creating a negative pole and positive poles—just like tiny magnets.</p>
+                    <p><strong>Lipids are nonpolar</strong>. Their carbon and hydrogen atoms share electrons equally, leaving no electrical charge. Water molecules attract each other strongly and squeeze the neutral lipid droplets out!</p>
+                `,
+                takeaway: "Like dissolves like! Polar water attracts polar molecules, while nonpolar lipids only dissolve in nonpolar organic solvents (like ether or benzene).",
+                controls: `
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="shakeWaterOil()" class="flex-1 py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-sm transition shadow-lg">
+                            🌊 Shake Oil & Water
+                        </button>
+                        <button onclick="toggleSolvent()" id="solvent-btn" class="flex-1 py-2.5 px-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl text-sm transition">
+                            Switch to Nonpolar Solvent
+                        </button>
+                    </div>
+                `,
+                renderType: "2d-oil-water"
+            },
+            {
+                badge: "Module 2 of 5 • 3D Structure",
+                mode: "3D Interactive Model",
+                title: "Fatty Acids: Saturated vs. Unsaturated",
+                viewportTitle: "3D Model: Hydrocarbon Chain & Carboxyl Head",
+                hint: "Drag to rotate 3D molecule • Scroll to zoom",
+                body: `
+                    <p><strong>Fatty acids</strong> are the simplest lipids and a major fuel for your body. They consist of a long chain of carbon and hydrogen atoms (a <em>hydrocarbon tail</em>) with an acidic <strong>carboxyl group (-COOH)</strong> at one end.</p>
+                    <p><strong>Saturated Fatty Acids (e.g., Palmitic Acid):</strong> Every carbon has single bonds and is "full" of hydrogen. The chain is <strong>straight</strong>, allowing molecules to pack tightly into solids at room temperature (like butter or beef fat).</p>
+                    <p><strong>Unsaturated Fatty Acids (e.g., Oleic Acid):</strong> Have one or more <strong>double bonds</strong>. A <em>cis</em> double bond creates a permanent <strong>kink (bend)</strong>! The bent chains cannot pack tightly, making them liquid oils (like olive oil).</p>
+                `,
+                takeaway: "Straight saturated chains pack tightly into solids. Bent (kinked) unsaturated chains stay loose and liquid at room temperature.",
+                controls: `
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold uppercase text-slate-400 block">Select Fatty Acid Type:</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setFattyAcidType('saturated')" id="btn-sat" class="py-2.5 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs sm:text-sm transition">
+                                Saturated (Straight)
+                            </button>
+                            <button onclick="setFattyAcidType('unsaturated')" id="btn-unsat" class="py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition">
+                                Unsaturated (Kinked)
+                            </button>
+                        </div>
+                    </div>
+                `,
+                renderType: "3d-fatty-acid"
+            },
+            {
+                badge: "Module 3 of 5 • 3D Assembly",
+                mode: "3D Interactive Model",
+                title: "Triglycerides: Energy Reservoirs",
+                viewportTitle: "3D Model: Glycerol Backbone + 3 Fatty Acid Tails",
+                hint: "Drag to rotate • Click button to animate Ester Bonds",
+                body: `
+                    <p>Free fatty acids are too acidic to float freely in your blood in large amounts. Instead, your body stores them safely as <strong>triglycerides (triacylglycerols)</strong> inside specialized fat cells called <strong>adipocytes</strong>.</p>
+                    <p>A triglyceride is built by linking <strong>three fatty acid chains</strong> to a 3-carbon <strong>glycerol backbone</strong> using <strong>ester bonds</strong> (which releases 3 water molecules).</p>
+                    <p><strong>Why fat beats sugar for storage:</strong> Fats store over <strong>6 times more energy per gram</strong> than hydrated glycogen because fats repel water and pack tightly without heavy water weight!</p>
+                `,
+                takeaway: "1 Glycerol + 3 Fatty Acids = 1 Triglyceride. They provide long-term energy storage and thermal insulation (like a polar bear's blubber).",
+                controls: `
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="toggleTriglycerideBond()" id="trig-btn" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition shadow-lg">
+                            ⚡ Demonstrate Esterification (Split / Join)
+                        </button>
+                    </div>
+                `,
+                renderType: "3d-triglyceride"
+            },
+            {
+                badge: "Module 4 of 5 • 3D & 2D Membrane",
+                mode: "3D Interactive Bilayer",
+                title: "Phospholipids & The Cell Membrane",
+                viewportTitle: "3D Model: Amphipathic Phospholipid Bilayer",
+                hint: "Drag to inspect the 3D bilayer • Toggle Liposome view",
+                body: `
+                    <p>Replace one fatty acid on a triglyceride with a negatively charged <strong>phosphate group</strong>, and you get a <strong>phospholipid</strong>—the building block of all cell membranes!</p>
+                    <p>Phospholipids are <strong>amphipathic</strong> (two-faced):<br>
+                    • <strong>Hydrophilic Head (Water-Loving):</strong> The polar phosphate head faces outward toward water.<br>
+                    • <strong>Hydrophobic Tails (Water-Hating):</strong> The two nonpolar fatty acid tails hide inward, away from water.</p>
+                    <p>In water, they automatically self-assemble into a double-layered sheet called a <strong>phospholipid bilayer</strong> or hollow drug-delivering spheres called <strong>liposomes</strong>.</p>
+                `,
+                takeaway: "The phospholipid bilayer acts as a flexible, semipermeable barrier that keeps cell contents safe while letting water and small nonpolar molecules pass.",
+                controls: `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setMembraneMode('bilayer')" id="btn-bilayer" class="py-2.5 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs sm:text-sm transition">
+                            3D Cell Bilayer
+                        </button>
+                        <button onclick="setMembraneMode('liposome')" id="btn-liposome" class="py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition">
+                            3D Spherical Liposome
+                        </button>
+                    </div>
+                `,
+                renderType: "3d-membrane"
+            },
+            {
+                badge: "Module 5 of 5 • 3D Steroid Nucleus",
+                mode: "3D Interactive Model",
+                title: "Steroids, Cholesterol & Glycolipids",
+                viewportTitle: "3D Model: Four Fused Carbon Rings (Steroid Nucleus)",
+                hint: "Drag to inspect the 4 fused rings of Cholesterol",
+                body: `
+                    <p>Not all lipids have long fatty acid tails! <strong>Steroids</strong> are built from a rigid <strong>steroid nucleus</strong>: <strong>four fused carbon rings</strong> (three 6-carbon rings and one 5-carbon ring).</p>
+                    <p><strong>Cholesterol</strong> is the most common steroid in animals. It wedges inside cell membranes to keep them properly fluid—not too stiff in the cold, not too runny in the heat. Your body also uses cholesterol to make steroid hormones like <strong>testosterone</strong> and <strong>estradiol</strong>.</p>
+                    <p><strong>Other Specialized Lipids:</strong> <em>Glycolipids</em> carry sugar chains on cell surfaces for cell-to-cell recognition, while <em>waxes</em> form waterproof coatings on leaves and honeycombs.</p>
+                `,
+                takeaway: "Steroids have 4 fused carbon rings instead of fatty acid tails. Because they are nonpolar, steroid hormones easily slip right through cell membranes!",
+                controls: `
+                    <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 text-xs text-slate-300 flex items-center justify-between">
+                        <span><strong>Ring Structure:</strong> 3 Cyclohexane + 1 Cyclopentane</span>
+                        <span class="px-2 py-1 bg-amber-500/20 text-amber-300 rounded font-semibold">4 Fused Rings</span>
+                    </div>
+                `,
+                renderType: "3d-steroid"
+            }
+        ];
+
+        let currentModule = 0;
+
+        // ==========================================
+        // 2D SIMULATION ENGINE (OIL & WATER)
+        // ==========================================
+        const canvas2d = document.getElementById('sim-2d');
+        const ctx = canvas2d.getContext('2d');
+        let particles = [];
+        let isNonpolarSolvent = false;
+        let anim2dId = null;
+
+        function resize2D() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            canvas2d.width = wrapper.clientWidth;
+            canvas2d.height = wrapper.clientHeight;
+        }
+
+        function initOilWater() {
+            resize2D();
+            particles = [];
+            const w = canvas2d.width;
+            const h = canvas2d.height;
+
+            // Create Water/Solvent particles
+            for (let i = 0; i < 95; i++) {
+                particles.push({
+                    type: 'solvent',
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    r: 6
+                });
+            }
+            // Create Lipid droplets
+            for (let i = 0; i < 28; i++) {
+                particles.push({
+                    type: 'lipid',
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2,
+                    r: 13
+                });
+            }
+        }
+
+        function shakeWaterOil() {
+            particles.forEach(p => {
+                p.vx = (Math.random() - 0.5) * 18;
+                p.vy = (Math.random() - 0.5) * 18;
+            });
+        }
+
+        function toggleSolvent() {
+            isNonpolarSolvent = !isNonpolarSolvent;
+            const btn = document.getElementById('solvent-btn');
+            if (isNonpolarSolvent) {
+                btn.textContent = "Switch Back to Polar Water";
+                btn.classList.replace('bg-slate-700', 'bg-purple-600');
+            } else {
+                btn.textContent = "Switch to Nonpolar Solvent";
+                btn.classList.replace('bg-purple-600', 'bg-slate-700');
+            }
+            shakeWaterOil();
+        }
+
+        function animate2D() {
+            if (modules[currentModule].renderType !== '2d-oil-water') return;
+            
+            const w = canvas2d.width;
+            const h = canvas2d.height;
+            ctx.fillStyle = '#090d16';
+            ctx.fillRect(0, 0, w, h);
+
+            // Draw subtle background grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+            for (let y = 0; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+            // Physics update
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+
+                if (!isNonpolarSolvent) {
+                    // Polar water environment: lipids rise & clump together
+                    if (p.type === 'lipid') {
+                        p.vy -= 0.06; // Buoyancy (oil floats on water)
+                    } else {
+                        p.vy += 0.02;
+                    }
+                } else {
+                    // Nonpolar organic solvent: random Brownian motion (dissolved!)
+                    p.vx += (Math.random() - 0.5) * 0.4;
+                    p.vy += (Math.random() - 0.5) * 0.4;
+                }
+
+                // Particle interactions
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    let dx = p2.x - p.x;
+                    let dy = p2.y - p.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                    let minDist = p.r + p2.r + 2;
+
+                    if (dist < minDist) {
+                        let force = (minDist - dist) * 0.08;
+                        let fx = (dx / dist) * force;
+                        let fy = (dy / dist) * force;
+                        p.vx -= fx;
+                        p.vy -= fy;
+                        p2.vx += fx;
+                        p2.vy += fy;
+                    } else if (!isNonpolarSolvent && p.type === 'lipid' && p2.type === 'lipid' && dist < 90) {
+                        // Hydrophobic effect: lipids cluster together away from water
+                        p.vx += (dx / dist) * 0.04;
+                        p.vy += (dy / dist) * 0.04;
+                        p2.vx -= (dx / dist) * 0.04;
+                        p2.vy -= (dy / dist) * 0.04;
+                    }
+                }
+
+                // Friction & movement
+                p.vx *= 0.96;
+                p.vy *= 0.96;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Wall collisions
+                if (p.x < p.r) { p.x = p.r; p.vx *= -0.8; }
+                if (p.x > w - p.r) { p.x = w - p.r; p.vx *= -0.8; }
+                if (p.y < p.r) { p.y = p.r; p.vy *= -0.8; }
+                if (p.y > h - p.r) { p.y = h - p.r; p.vy *= -0.8; }
+            }
+
+            // Render particles
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                if (p.type === 'lipid') {
+                    const grad = ctx.createRadialGradient(p.x - 3, p.y - 3, 2, p.x, p.y, p.r);
+                    grad.addColorStop(0, '#fde047');
+                    grad.addColorStop(1, '#d97706');
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                } else {
+                    if (isNonpolarSolvent) {
+                        ctx.fillStyle = 'rgba(168, 85, 247, 0.55)'; // Purple organic solvent
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.75)'; // Blue polar water
+                        ctx.fill();
+                        // Tiny dipole charges (+/-)
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '8px Inter';
+                        ctx.fillText('δ-', p.x - 4, p.y + 3);
+                    }
+                }
+            });
+
+            // Overlay Legend
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(14, h - 46, w - 28, 34);
+            ctx.font = '600 12px Inter';
+            ctx.fillStyle = '#facc15';
+            ctx.fillText('● Nonpolar Lipid Droplets', 24, h - 25);
+            ctx.fillStyle = isNonpolarSolvent ? '#c084fc' : '#38bdf8';
+            ctx.fillText(isNonpolarSolvent ? '● Nonpolar Organic Solvent (Dissolved!)' : '● Polar Water Molecules (H₂O)', w / 2, h - 25);
+
+            anim2dId = requestAnimationFrame(animate2D);
+        }
+
+        // ==========================================
+        // 3D VISUALIZATION ENGINE (THREE.JS)
+        // ==========================================
+        const container3d = document.getElementById('sim-3d');
+        let scene, camera, renderer, activeGroup;
+        let isDragging = false, prevMouse = { x: 0, y: 0 };
+        let fattyAcidState = 'saturated';
+        let trigSplit = false;
+        let membraneMode = 'bilayer';
+
+        function init3D() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x090d16);
+
+            const w = container3d.clientWidth || 600;
+            const h = container3d.clientHeight || 420;
+            camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+            camera.position.set(0, 2, 16);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container3d.innerHTML = '';
+            container3d.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(10, 15, 12);
+            scene.add(dirLight);
+            const backLight = new THREE.DirectionalLight(0x38bdf8, 0.4);
+            backLight.position.set(-10, -10, -10);
+            scene.add(backLight);
+
+            activeGroup = new THREE.Group();
+            scene.add(activeGroup);
+
+            // Mouse & Touch Rotation Events
+            const dom = renderer.domElement;
+            dom.addEventListener('mousedown', e => { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('mousemove', e => {
+                if (!isDragging || !activeGroup) return;
+                activeGroup.rotation.y += (e.clientX - prevMouse.x) * 0.01;
+                activeGroup.rotation.x += (e.clientY - prevMouse.y) * 0.01;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => isDragging = false);
+            window.addEventListener('touchmove', e => {
+                if (!isDragging || !activeGroup || e.touches.length !== 1) return;
+                activeGroup.rotation.y += (e.touches[0].clientX - prevMouse.x) * 0.012;
+                activeGroup.rotation.x += (e.touches[0].clientY - prevMouse.y) * 0.012;
+                prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+        }
+
+        function clear3DGroup() {
+            while (activeGroup.children.length > 0) {
+                activeGroup.remove(activeGroup.children[0]);
+            }
+            activeGroup.rotation.set(0.15, -0.3, 0);
+        }
+
+        // Helper to create spheres & bonds
+        function addAtom(parent, x, y, z, radius, color) {
+            const geo = new THREE.SphereGeometry(radius, 20, 20);
+            const mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.3, metalness: 0.1 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, y, z);
+            parent.add(mesh);
+            return mesh;
+        }
+
+        function addBond(parent, p1, p2, radius = 0.12, color = 0x94a3b8) {
+            const v1 = new THREE.Vector3(...p1);
+            const v2 = new THREE.Vector3(...p2);
+            const dist = v1.distanceTo(v2);
+            const geo = new THREE.CylinderGeometry(radius, radius, dist, 12);
+            const mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.4 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+            parent.add(mesh);
+        }
+
+        // 3D Model 1: Fatty Acid (Saturated vs Unsaturated)
+        function buildFattyAcid3D(type) {
+            clear3DGroup();
+            camera.position.set(0, 0, 15);
+            const chainGroup = new THREE.Group();
+
+            // Carboxyl Head (-COOH)
+            addAtom(chainGroup, -5.5, 0, 0, 0.55, 0xef4444); // Oxygen 1
+            addAtom(chainGroup, -4.8, 1.1, 0, 0.55, 0xef4444); // Oxygen 2
+            addAtom(chainGroup, -5.5, 1.7, 0, 0.32, 0xffffff); // H
+            addAtom(chainGroup, -4.3, 0, 0, 0.48, 0x334155); // C1
+            addBond(chainGroup, [-4.3, 0, 0], [-5.5, 0, 0], 0.14, 0xef4444);
+            addBond(chainGroup, [-4.3, 0, 0], [-4.8, 1.1, 0], 0.1, 0xef4444);
+
+            // Hydrocarbon tail (14 carbons)
+            let cx = -4.3, cy = 0;
+            let angle = 0.45;
+            for (let i = 1; i <= 13; i++) {
+                let stepAngle = (i % 2 === 1) ? angle : -angle;
+                if (type === 'unsaturated' && i >= 7) {
+                    // Introduce a 35-degree cis-double bond kink at Carbon 7!
+                    stepAngle -= 0.65;
+                }
+                let nx = cx + Math.cos(stepAngle) * 0.85;
+                let ny = cy + Math.sin(stepAngle) * 0.85;
+
+                addAtom(chainGroup, nx, ny, 0, 0.42, 0x475569); // Carbon
+                // Hydrogens
+                addAtom(chainGroup, nx, ny + 0.55, 0.45, 0.24, 0xf8fafc);
+                if (!(type === 'unsaturated' && (i === 7 || i === 8))) {
+                    addAtom(chainGroup, nx, ny - 0.55, -0.45, 0.24, 0xf8fafc);
+                }
+
+                // Bond (Double bond highlight at i===7 for unsaturated)
+                if (type === 'unsaturated' && i === 7) {
+                    addBond(chainGroup, [cx, cy + 0.12, 0], [nx, ny + 0.12, 0], 0.1, 0xf59e0b);
+                    addBond(chainGroup, [cx, cy - 0.12, 0], [nx, ny - 0.12, 0], 0.1, 0xf59e0b);
+                } else {
+                    addBond(chainGroup, [cx, cy, 0], [nx, ny, 0], 0.13, 0x94a3b8);
+                }
+                cx = nx;
+                cy = ny;
+            }
+            chainGroup.position.x = -0.5;
+            activeGroup.add(chainGroup);
+        }
+
+        function setFattyAcidType(type) {
+            fattyAcidState = type;
+            document.getElementById('btn-sat').className = type === 'saturated'
+                ? 'py-2.5 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs sm:text-sm transition'
+                : 'py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition';
+            document.getElementById('btn-unsat').className = type === 'unsaturated'
+                ? 'py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm transition'
+                : 'py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition';
+            buildFattyAcid3D(type);
+        }
+
+        // 3D Model 2: Triglyceride
+        let trigTails = [];
+        function buildTriglyceride3D() {
+            clear3DGroup();
+            camera.position.set(0, 0, 15);
+            trigTails = [];
+
+            // Glycerol Backbone (3 Carbons vertical on left)
+            const glycerolGroup = new THREE.Group();
+            const yPositions = [2.2, 0, -2.2];
+            yPositions.forEach((y, idx) => {
+                addAtom(glycerolGroup, -4.5, y, 0, 0.5, 0x3b82f6); // Glycerol C
+                addAtom(glycerolGroup, -3.5, y, 0, 0.45, 0xef4444); // Ester Oxygen
+                addBond(glycerolGroup, [-4.5, y, 0], [-3.5, y, 0], 0.13, 0x94a3b8);
+                if (idx < 2) {
+                    addBond(glycerolGroup, [-4.5, y, 0], [-4.5, yPositions[idx + 1], 0], 0.15, 0x3b82f6);
+                }
+            });
+            activeGroup.add(glycerolGroup);
+
+            // 3 Fatty Acid Chains
+            yPositions.forEach((y, idx) => {
+                const tail = new THREE.Group();
+                let cx = -2.5, cy = y;
+                for (let c = 0; c < 10; c++) {
+                    let nx = cx + 0.85;
+                    let ny = cy + ((c % 2 === 0) ? 0.3 : -0.3);
+                    // Make the bottom chain unsaturated (kinked) for realism!
+                    if (idx === 2 && c >= 4) ny -= 0.45;
+
+                    addAtom(tail, nx, ny, 0, 0.38, 0xf59e0b);
+                    if (c > 0) addBond(tail, [cx, cy, 0], [nx, ny, 0], 0.12, 0xfde047);
+                    cx = nx;
+                    cy = ny;
+                }
+                activeGroup.add(tail);
+                trigTails.push(tail);
+            });
+        }
+
+        function toggleTriglycerideBond() {
+            trigSplit = !trigSplit;
+            const btn = document.getElementById('trig-btn');
+            btn.textContent = trigSplit ? "🔗 Re-form Ester Bonds (Condensation)" : "⚡ Split via Hydrolysis (Add Water)";
+        }
+
+        // 3D Model 3: Phospholipid Bilayer & Liposome
+        function buildMembrane3D(mode) {
+            clear3DGroup();
+            camera.position.set(0, 2, 16);
+
+            if (mode === 'bilayer') {
+                // Build a 3D grid patch of phospholipid bilayer
+                for (let x = -4.5; x <= 4.5; x += 1.1) {
+                    for (let z = -2.2; z <= 2.2; z += 1.1) {
+                        // Top layer (Head up, tails down)
+                        addAtom(activeGroup, x, 2.3, z, 0.45, 0x0ea5e9);
+                        addBond(activeGroup, [x - 0.15, 2.0, z], [x - 0.15, 0.2, z], 0.08, 0xfde047);
+                        addBond(activeGroup, [x + 0.15, 2.0, z], [x + 0.25, 0.2, z], 0.08, 0xfde047);
+
+                        // Bottom layer (Head down, tails up)
+                        addAtom(activeGroup, x, -2.3, z, 0.45, 0x0ea5e9);
+                        addBond(activeGroup, [x - 0.15, -2.0, z], [x - 0.15, -0.2, z], 0.08, 0xfde047);
+                        addBond(activeGroup, [x + 0.15, -2.0, z], [x + 0.25, -0.2, z], 0.08, 0xfde047);
+                    }
+                }
+            } else {
+                // Spherical Liposome cross-section
+                const count = 28;
+                for (let i = 0; i < count; i++) {
+                    const theta = (i / count) * Math.PI * 2;
+                    // Outer ring heads
+                    const ox = Math.cos(theta) * 4.5;
+                    const oy = Math.sin(theta) * 4.5;
+                    addAtom(activeGroup, ox, oy, 0, 0.36, 0x0ea5e9);
+
+                    // Inner ring heads
+                    const ix = Math.cos(theta) * 2.2;
+                    const iy = Math.sin(theta) * 2.2;
+                    addAtom(activeGroup, ix, iy, 0, 0.32, 0x38bdf8);
+
+                    // Hydrophobic tails in middle
+                    addBond(activeGroup, [ox * 0.92, oy * 0.92, 0], [ix * 1.12, iy * 1.12, 0], 0.08, 0xfacc15);
+                }
+            }
+        }
+
+        function setMembraneMode(mode) {
+            membraneMode = mode;
+            document.getElementById('btn-bilayer').className = mode === 'bilayer'
+                ? 'py-2.5 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs sm:text-sm transition'
+                : 'py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition';
+            document.getElementById('btn-liposome').className = mode === 'liposome'
+                ? 'py-2.5 px-3 rounded-xl bg-blue-600 text-white font-semibold text-xs sm:text-sm transition'
+                : 'py-2.5 px-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-semibold text-xs sm:text-sm transition';
+            buildMembrane3D(mode);
+        }
+
+        // 3D Model 4: Steroid Nucleus (4 Fused Rings)
+        function buildSteroid3D() {
+            clear3DGroup();
+            camera.position.set(0, 0, 13);
+
+            // Coordinates for 4 fused steroid rings (A, B, C = 6-membered; D = 5-membered)
+            const r = 1.1;
+            const ringCenters = [
+                { x: -2.6, y: -0.8, sides: 6 }, // Ring A
+                { x: -0.9, y: -0.8, sides: 6 }, // Ring B
+                { x: 0.7,  y: 0.2,  sides: 6 }, // Ring C
+                { x: 2.2,  y: 0.2,  sides: 5 }  // Ring D (cyclopentane)
+            ];
+
+            ringCenters.forEach((rc, rIdx) => {
+                const pts = [];
+                for (let s = 0; s < rc.sides; s++) {
+                    const ang = (s / rc.sides) * Math.PI * 2 + (Math.PI / 6);
+                    const px = rc.x + Math.cos(ang) * r;
+                    const py = rc.y + Math.sin(ang) * r;
+                    const pz = (s % 2 === 0) ? 0.15 : -0.15; // Slight chair puckering
+                    pts.push([px, py, pz]);
+                    addAtom(activeGroup, px, py, pz, 0.34, 0x10b981);
+                }
+                for (let s = 0; s < rc.sides; s++) {
+                    addBond(activeGroup, pts[s], pts[(s + 1) % rc.sides], 0.12, 0x6ee7b7);
+                }
+            });
+
+            // Polar -OH group on Ring A
+            addAtom(activeGroup, -4.2, -1.4, 0, 0.45, 0xef4444);
+            addBond(activeGroup, [-3.5, -1.2, 0], [-4.2, -1.4, 0], 0.12, 0xef4444);
+
+            // Hydrocarbon tail on Ring D
+            let tx = 3.1, ty = 0.7;
+            for (let t = 0; t < 5; t++) {
+                let ntx = tx + 0.75;
+                let nty = ty + ((t % 2 === 0) ? 0.4 : -0.4);
+                addAtom(activeGroup, ntx, nty, 0, 0.3, 0xf59e0b);
+                addBond(activeGroup, [tx, ty, 0], [ntx, nty, 0], 0.1, 0xfde047);
+                tx = ntx; ty = nty;
+            }
+        }
+
+        let embeddedActive = true;
+        window.addEventListener('message', event => {
+            if(event.source !== parent || event.origin !== location.origin || event.data?.type !== 'lipids-active') return;
+            embeddedActive = event.data.active === true;
+        });
+        function showWebGLMessage() {
+            let message=document.getElementById('webgl-message');
+            if(!message){message=document.createElement('p');message.id='webgl-message';message.setAttribute('role','status');document.getElementById('canvas-wrapper').before(message);}
+            message.textContent='3D models need WebGL in your browser. You can still read every lesson and use the Oil & Water 2D simulation.';
+        }
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!embeddedActive || document.hidden || !renderer || modules[currentModule].renderType === '2d-oil-water') return;
+
+            if (!isDragging && activeGroup) {
+                activeGroup.rotation.y += 0.005;
+            }
+
+            // Smooth split animation for Triglyceride Hydrolysis
+            if (modules[currentModule].renderType === '3d-triglyceride' && trigTails.length === 3) {
+                const targetX = trigSplit ? 2.2 : 0;
+                trigTails.forEach(tail => {
+                    tail.position.x += (targetX - tail.position.x) * 0.1;
+                });
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // ==========================================
+        // NAVIGATION & UI CONTROLLER
+        // ==========================================
+        function switchModule(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= modules.length) return;
+            currentModule = index;
+            const mod = modules[index];
+
+            // Update Text Content
+            document.getElementById('module-badge').textContent = mod.badge;
+            document.getElementById('mode-indicator').innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ${mod.mode}`;
+            document.getElementById('lecture-title').textContent = mod.title;
+            document.getElementById('lecture-body').innerHTML = mod.body;
+            document.getElementById('key-takeaway').textContent = mod.takeaway;
+            document.getElementById('viewport-title').textContent = mod.viewportTitle;
+            document.getElementById('interaction-hint').textContent = mod.hint;
+            document.getElementById('controls-container').innerHTML = mod.controls;
+
+            // Update Navigation Tabs
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('bg-slate-800/80', 'text-slate-300');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('bg-slate-800/80', 'text-slate-300');
+                }
+            });
+
+            // Update Prev/Next Buttons & Dots
+            document.getElementById('prev-btn').disabled = (index === 0);
+            document.getElementById('next-btn').textContent = (index === modules.length - 1) ? "Restart Lecture ↺" : "Next Lesson →";
+
+            const dotsContainer = document.getElementById('dots-indicator');
+            dotsContainer.innerHTML = modules.map((_, i) =>
+                `<span class="w-2.5 h-2.5 rounded-full transition-all ${i === index ? 'bg-blue-500 w-6' : 'bg-slate-700'}"></span>`
+            ).join('');
+
+            // Switch Canvas Mode (2D vs 3D)
+            if (mod.renderType === '2d-oil-water') {
+                canvas2d.classList.remove('hidden');
+                container3d.classList.add('hidden');
+                cancelAnimationFrame(anim2dId);
+                initOilWater();
+                animate2D();
+            } else {
+                canvas2d.classList.add('hidden');
+                container3d.classList.remove('hidden');
+                if (!renderer) { try { init3D(); } catch(error) { showWebGLMessage(); return; } }
+                onWindowResize();
+
+                if (mod.renderType === '3d-fatty-acid') buildFattyAcid3D(fattyAcidState);
+                if (mod.renderType === '3d-triglyceride') { trigSplit = false; buildTriglyceride3D(); }
+                if (mod.renderType === '3d-membrane') buildMembrane3D(membraneMode);
+                if (mod.renderType === '3d-steroid') buildSteroid3D();
+            }
+        }
+
+        function prevModule() {
+            if (currentModule > 0) switchModule(currentModule - 1);
+        }
+
+        function nextModule() {
+            if (currentModule < modules.length - 1) {
+                switchModule(currentModule + 1);
+            } else {
+                switchModule(0);
+            }
+        }
+
+        function onWindowResize() {
+            resize2D();
+            if (renderer && camera && !container3d.classList.contains('hidden')) {
+                const w = container3d.clientWidth;
+                const h = container3d.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+        }
+
+        window.addEventListener('resize', onWindowResize);
+
+        // Initialize Application on Window Load
+        window.onload = function () {
+            try { init3D(); } catch(error) { showWebGLMessage(); }
+            animate3D();
+            switchModule(0);
+        };
+    </script>
+</body>
+</html>
