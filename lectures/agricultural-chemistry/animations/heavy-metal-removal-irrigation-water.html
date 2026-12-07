@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SS-311 | Removal of Heavy Metals from Irrigation Water by Amendments</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'orbit': 'orbit 0.8s linear infinite',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'drip': 'drip 1.6s ease-in infinite',
+            'centrifuge': 'spin 0.35s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            orbit: {
+              '0%': { transform: 'rotate(0deg) translateX(6px) rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg) translateX(6px) rotate(-360deg)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            drip: {
+              '0%': { transform: 'translateY(0) scale(1)', opacity: '1' },
+              '80%': { transform: 'translateY(28px) scale(0.85)', opacity: '0.9' },
+              '100%': { transform: 'translateY(34px) scale(0.4)', opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & refined transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.12s; }
+    .stagger-3 { animation-delay: 0.19s; }
+    .stagger-4 { animation-delay: 0.26s; }
+    .stagger-5 { animation-delay: 0.33s; }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-emerald-500 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Sticky Lecture Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 glass-card">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Course Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-mono font-bold text-sm shadow-md shadow-emerald-500/20 shrink-0">
+            SS-311
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate text-slate-900 dark:text-white">
+              Heavy Metal Removal from Irrigation Water
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              Interactive Practical Lecture &amp; Batch Adsorption Simulator
+            </p>
+          </div>
+        </div>
+
+        <!-- Lecture Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Slide Counter Pill -->
+          <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-mono font-medium text-slate-600 dark:text-slate-300">
+            <span id="header-slide-num" class="text-emerald-600 dark:text-emerald-400 font-bold">01</span>
+            <span>/</span>
+            <span>08</span>
+          </div>
+
+          <!-- Presenter Auto-Tour Toggle -->
+          <button id="btn-autotour" onclick="toggleAutoTour()" title="Auto-advance slides every 12 seconds"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span id="autotour-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span class="hidden sm:inline">Auto-Lecture</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" aria-label="Toggle dark mode"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-600 dark:text-slate-300">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Module Stepper Tabs -->
+      <nav aria-label="Lecture Modules" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar">
+        <button onclick="goToSlide(0)" data-tab="0" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">1. Objective &amp; FAO</button>
+        <button onclick="goToSlide(1)" data-tab="1" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">2. Mechanisms (Live)</button>
+        <button onclick="goToSlide(2)" data-tab="2" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">3. Amendments</button>
+        <button onclick="goToSlide(3)" data-tab="3" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">4. Batch Lab Bench</button>
+        <button onclick="goToSlide(4)" data-tab="4" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">5. Optimization Sim</button>
+        <button onclick="goToSlide(5)" data-tab="5" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">6. Calculations &amp; Table</button>
+        <button onclick="goToSlide(6)" data-tab="6" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">7. Results &amp; Field</button>
+        <button onclick="goToSlide(7)" data-tab="7" class="slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">8. Safety &amp; Viva</button>
+      </nav>
+    </div>
+
+    <!-- Animated Progress Line -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="lecture-progress" class="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 transition-all duration-500" style="width: 12.5%"></div>
+    </div>
+  </header>
+
+  <!-- Main Lecture Viewport -->
+  <main id="lecture-viewport" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 min-h-[calc(100vh-148px)]">
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 1: OBJECTIVE & FAO PERMISSIBLE LIMITS                           -->
+    <!-- ===================================================================== -->
+    <section id="slide-0" class="lecture-slide space-y-6">
+      <!-- Hero Objective Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-6 sm:p-10 shadow-xl border border-slate-700/60 animate-slide-up">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-mono font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              PRACTICAL MODULE • SOIL &amp; WATER CHEMISTRY
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Removal of Heavy Metals from Irrigation Water by Amendments
+            </h2>
+            <div class="space-y-2.5 text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                <span><strong class="text-white">Compare Amendments:</strong> Evaluate rice husk biochar, activated carbon, and natural zeolite for removing dissolved heavy metals from irrigation water.</span>
+              </p>
+              <p class="flex items-start gap-2.5">
+                <span class="mt-1 w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                <span><strong class="text-white">Meet FAO Thresholds:</strong> Reduce equilibrium metal concentration ($C_e$) below <span class="text-emerald-300 font-semibold">FAO long-term irrigation permissible limits</span> to protect soil health and crop food safety.</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Animated Visual Diagram: Polluted Water -> Amendment Filter -> Safe Irrigation -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="w-full max-w-sm rounded-2xl bg-slate-900/80 border border-slate-700/80 p-5 shadow-inner">
+              <div class="text-xs font-mono text-slate-400 mb-3 flex justify-between">
+                <span>REMEDIATION FLOW</span>
+                <span class="text-emerald-400">FAO COMPLIANT</span>
+              </div>
+              <svg viewBox="0 0 320 180" class="w-full h-auto">
+                <!-- Contaminated Inlet -->
+                <rect x="10" y="25" width="85" height="130" rx="14" fill="#1e293b" stroke="#f43f5e" stroke-width="1.5" />
+                <text x="52" y="46" text-anchor="middle" fill="#fda4af" font-size="10" font-family="monospace" font-weight="bold">RAW WATER</text>
+                <text x="52" y="60" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="monospace">High C₀ (mg/L)</text>
+                <!-- Floating Toxic Ions -->
+                <circle cx="35" cy="90" r="9" fill="#f43f5e" opacity="0.9">
+                  <animate attributeName="cy" values="85;98;85" dur="2.5s" repeatCount="indefinite" />
+                </circle>
+                <text x="35" y="93" text-anchor="middle" fill="#fff" font-size="7" font-family="monospace" font-weight="bold">Cd²⁺</text>
+
+                <circle cx="68" cy="115" r="10" fill="#fb923c" opacity="0.9">
+                  <animate attributeName="cy" values="120;106;120" dur="3s" repeatCount="indefinite" />
+                </circle>
+                <text x="68" y="118" text-anchor="middle" fill="#fff" font-size="7" font-family="monospace" font-weight="bold">Pb²⁺</text>
+
+                <circle cx="42" cy="136" r="8" fill="#a855f7" opacity="0.9">
+                  <animate attributeName="cx" values="38;48;38" dur="2.8s" repeatCount="indefinite" />
+                </circle>
+                <text x="42" y="139" text-anchor="middle" fill="#fff" font-size="6.5" font-family="monospace" font-weight="bold">Cr⁶⁺</text>
+
+                <!-- Arrow 1 -->
+                <path d="M100 90 L118 90" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3">
+                  <animate attributeName="stroke-dashoffset" from="12" to="0" dur="1s" repeatCount="indefinite" />
+                </path>
+
+                <!-- Amendment Media Column -->
+                <rect x="122" y="18" width="76" height="144" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+                <text x="160" y="38" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-family="monospace" font-weight="bold">AMENDMENT</text>
+                <text x="160" y="50" text-anchor="middle" fill="#a7f3d0" font-size="7.5" font-family="monospace">Biochar / Zeolite</text>
+                <!-- Porous Granules -->
+                <circle cx="145" cy="75" r="11" fill="#047857" stroke="#34d399" stroke-width="1" />
+                <circle cx="174" cy="82" r="12" fill="#065f46" stroke="#34d399" stroke-width="1" />
+                <circle cx="148" cy="108" r="12" fill="#065f46" stroke="#34d399" stroke-width="1" />
+                <circle cx="173" cy="116" r="10" fill="#047857" stroke="#34d399" stroke-width="1" />
+                <circle cx="158" cy="140" r="11" fill="#047857" stroke="#34d399" stroke-width="1" />
+                <!-- Trapped Ions -->
+                <circle cx="145" cy="75" r="3.5" fill="#fb923c" />
+                <circle cx="174" cy="82" r="3.5" fill="#f43f5e" />
+                <circle cx="148" cy="108" r="3.5" fill="#a855f7" />
+
+                <!-- Arrow 2 -->
+                <path d="M202 90 L220 90" stroke="#34d399" stroke-width="2" stroke-dasharray="3 3">
+                  <animate attributeName="stroke-dashoffset" from="12" to="0" dur="1s" repeatCount="indefinite" />
+                </path>
+
+                <!-- Clean Effluent -->
+                <rect x="225" y="25" width="85" height="130" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                <text x="267" y="46" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="monospace" font-weight="bold">SAFE WATER</text>
+                <text x="267" y="60" text-anchor="middle" fill="#34d399" font-size="8" font-family="monospace">Cₑ ≤ FAO Limit</text>
+                <!-- Clean Water Waves -->
+                <path d="M240 95 Q253 88 267 95 T295 95" fill="none" stroke="#38bdf8" stroke-width="2" />
+                <path d="M240 112 Q253 105 267 112 T295 112" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.7" />
+                <path d="M240 129 Q253 122 267 129 T295 129" fill="none" stroke="#34d399" stroke-width="2" opacity="0.85" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive FAO Long-Term Limits Explorer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up stagger-2">
+        <!-- FAO Table -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">FAO Long-Term Irrigation Limits</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click any metal row to inspect its toxicity and test a sample concentration.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-mono font-semibold">
+              Unit: mg/L (ppm)
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-mono uppercase text-slate-500 dark:text-slate-400">
+                  <th class="py-2.5 px-3">Metal</th>
+                  <th class="py-2.5 px-3">Symbol</th>
+                  <th class="py-2.5 px-3">FAO Limit (mg/L)</th>
+                  <th class="py-2.5 px-3">Relative Stringency</th>
+                </tr>
+              </thead>
+              <tbody id="fao-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive FAO Compliance Tester -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white">Interactive Limit Checker</h3>
+              <span id="fao-badge-status" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                EXCEEDS LIMIT
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Select a target heavy metal and adjust measured water concentration ($C_e$) to see if irrigation water is safe for long-term crop use.
+            </p>
+
+            <div>
+              <label for="fao-metal-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Selected Metal
+              </label>
+              <select id="fao-metal-select" onchange="updateFaoChecker()"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Measured Water Conc. ($C_e$):</span>
+                <span id="fao-test-val" class="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400">0.50 mg/L</span>
+              </div>
+              <input id="fao-test-slider" type="range" min="0" max="10" step="0.01" value="0.50" oninput="updateFaoChecker()"
+                class="w-full bg-slate-200 dark:bg-slate-700" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                <span>0.00 mg/L</span>
+                <span id="fao-limit-marker" class="text-amber-500 font-semibold">Limit: 0.01 mg/L</span>
+                <span>10.0 mg/L</span>
+              </div>
+            </div>
+
+            <div id="fao-diagnostic-box" class="p-4 rounded-xl border text-xs leading-relaxed">
+              <!-- Dynamic guidance -->
+            </div>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+            <span>Notice: <strong>Cd (0.01 mg/L)</strong> is 500× stricter than Pb/Fe (5.0 mg/L).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 2: PRINCIPLE & MOLECULAR MECHANISMS (LIVE CANVAS ANIMATION)     -->
+    <!-- ===================================================================== -->
+    <section id="slide-1" class="lecture-slide hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 animate-slide-up">
+        <div>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Section 2 • Reaction Chemistry</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Principles &amp; Removal Mechanisms
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-3xl">
+            Dissolved heavy metals transfer from irrigation water onto solid amendments through five distinct physicochemical pathways. Select a mechanism below to animate the molecular interaction.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mechanism Selector Buttons -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 animate-slide-up stagger-1">
+        <button onclick="setMechanism('adsorption')" data-mech="adsorption"
+          class="mech-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1">
+          <span class="text-xs font-mono font-bold text-emerald-500">01</span>
+          <span class="font-bold text-sm">Adsorption</span>
+          <span class="text-[11px] opacity-75">–COOH / –OH binding</span>
+        </button>
+
+        <button onclick="setMechanism('precipitation')" data-mech="precipitation"
+          class="mech-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1">
+          <span class="text-xs font-mono font-bold text-amber-500">02</span>
+          <span class="font-bold text-sm">Precipitation</span>
+          <span class="text-[11px] opacity-75">Hydroxides / Carbonates</span>
+        </button>
+
+        <button onclick="setMechanism('complexation')" data-mech="complexation"
+          class="mech-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1">
+          <span class="text-xs font-mono font-bold text-purple-500">03</span>
+          <span class="font-bold text-sm">Complexation</span>
+          <span class="text-[11px] opacity-75">Organic chelation</span>
+        </button>
+
+        <button onclick="setMechanism('ion_exchange')" data-mech="ion_exchange"
+          class="mech-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1">
+          <span class="text-xs font-mono font-bold text-cyan-500">04</span>
+          <span class="font-bold text-sm">Ion Exchange</span>
+          <span class="text-[11px] opacity-75">Ca²⁺/Na⁺ swap (Zeolite)</span>
+        </button>
+
+        <button onclick="setMechanism('redox')" data-mech="redox"
+          class="mech-btn p-3 rounded-2xl border text-left transition flex flex-col justify-between gap-1 col-span-2 sm:col-span-1">
+          <span class="text-xs font-mono font-bold text-rose-500">05</span>
+          <span class="font-bold text-sm">Redox Reduction</span>
+          <span class="text-[11px] opacity-75">Cr(VI) → Cr(III)</span>
+        </button>
+      </div>
+
+      <!-- Interactive Canvas Simulation + Explanation Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up stagger-2">
+        <!-- Canvas Viewport -->
+        <div class="lg:col-span-7 bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-lg flex flex-col">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="mech-canvas-title" class="text-xs font-mono font-bold text-slate-200 uppercase">
+                LIVE SIMULATION: SURFACE ADSORPTION
+              </span>
+            </div>
+            <button onclick="resetMechanismSim()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono transition">
+              Replay Ions
+            </button>
+          </div>
+          <div id="mech-canvas-wrapper" class="relative w-full h-72 sm:h-80 rounded-xl overflow-hidden bg-slate-950 border border-slate-800/90">
+            <canvas id="mechanism-canvas" class="block w-full h-full"></canvas>
+          </div>
+          <div id="mech-legend" class="mt-3 flex flex-wrap gap-3 text-xs font-mono text-slate-300 px-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Detailed Mechanism Breakdown -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div id="mech-detail-content" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+            <div class="text-xs font-mono font-bold uppercase text-slate-500 dark:text-slate-400 mb-1">
+              Practical Clues in the Lab
+            </div>
+            <p id="mech-lab-clue" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              <!-- Populated dynamically -->
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 3: COMMON AMENDMENTS MATRIX                                     -->
+    <!-- ===================================================================== -->
+    <section id="slide-2" class="lecture-slide hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 animate-slide-up">
+        <div>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Section 3 • Sorbent Selection</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Common Amendments for Heavy Metal Removal
+          </h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Compare mechanisms, target metals, and critical practical cautions across 10 agricultural and mineral amendments.
+          </p>
+        </div>
+
+        <!-- Search & Category Filter -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="amendment-search" type="text" placeholder="Search metal (e.g. Pb, As) or material..." oninput="filterAmendments()"
+            class="px-3.5 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 w-60" />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="flex flex-wrap gap-2 animate-slide-up stagger-1">
+        <button onclick="setAmendmentCategory('all')" data-acat="all" class="acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition">All Amendments (10)</button>
+        <button onclick="setAmendmentCategory('carbon')" data-acat="carbon" class="acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition">Biochar &amp; Carbon</button>
+        <button onclick="setAmendmentCategory('mineral')" data-acat="mineral" class="acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition">Minerals &amp; Clays</button>
+        <button onclick="setAmendmentCategory('chemical')" data-acat="chemical" class="acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition">Precipitants &amp; Oxides</button>
+        <button onclick="setAmendmentCategory('organic')" data-acat="organic" class="acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition">Organics &amp; Agro-Wastes</button>
+      </div>
+
+      <!-- Amendments Grid -->
+      <div id="amendments-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-slide-up stagger-2">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 4: MATERIALS, APPARATUS & ANIMATED BATCH PROCEDURE              -->
+    <!-- ===================================================================== -->
+    <section id="slide-3" class="lecture-slide hidden space-y-6">
+      <div class="animate-slide-up">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sections 4 &amp; 5 • Laboratory Protocol</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Materials, Apparatus &amp; Batch Experiment Procedure
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Follow the 6-step standardized batch equilibrium workflow using a <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">1:100 solid:solution ratio</span> (0.5 g amendment in 50 mL solution).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up stagger-1">
+        <!-- Left: Interactive 6-Step Procedure Timeline -->
+        <div class="lg:col-span-5 space-y-2.5">
+          <div class="text-xs font-mono font-bold uppercase text-slate-400 mb-2">Click Each Step to Animate Apparatus</div>
+          <div id="procedure-steps-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Animated Virtual Lab Bench Stage -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div>
+              <span id="lab-step-badge" class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">STEP 01 OF 06</span>
+              <h3 id="lab-step-title" class="text-lg font-bold text-slate-900 dark:text-white">Characterize the Amendment</h3>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="prevLabStep()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Prev</button>
+              <button onclick="nextLabStep()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">Next Step</button>
+            </div>
+          </div>
+
+          <!-- Animated Apparatus Graphic Stage -->
+          <div id="lab-animation-stage" class="rounded-2xl bg-slate-950 border border-slate-800 p-5 min-h-[240px] flex items-center justify-center relative overflow-hidden">
+            <!-- Dynamic SVG animation injected here -->
+          </div>
+
+          <!-- Step Instructions & Required Apparatus -->
+          <div class="space-y-3">
+            <p id="lab-step-desc" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+              <span class="text-[11px] font-mono font-bold uppercase text-slate-400 block mb-1.5">Apparatus &amp; Reagents Needed:</span>
+              <div id="lab-step-gear" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete Materials & Apparatus Checklist -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm animate-slide-up stagger-2">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+          Section 4 • Complete Apparatus &amp; Reagent Checklist
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Stock Solutions (1000 mg/L):</strong> Cd, Pb, Cr, Ni from nitrate/chloride salts or certified standards.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Prepared Amendments:</strong> Dried, ground, and uniformly sieved (e.g., <strong>0.5 mm</strong> mesh).</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Reaction &amp; Agitation:</strong> Conical flasks or centrifuge tubes (50–100 mL), orbital shaker (150 rpm), pH &amp; EC meters.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Solid-Liquid Separation:</strong> Centrifuge + Whatman 42 filter paper or <strong>0.45 µm syringe filters</strong>.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Elemental Analysis:</strong> AAS or ICP-OES/MS with <strong>2% HNO₃</strong> for filtrate preservation.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-start gap-2.5">
+            <span class="text-emerald-500 font-bold">✓</span>
+            <span><strong>Precision Measuring:</strong> Analytical balance (0.001 g) and Class-A volumetric glassware.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 5: PARAMETERS TO OPTIMIZE & VIRTUAL BATCH SIMULATOR             -->
+    <!-- ===================================================================== -->
+    <section id="slide-4" class="lecture-slide hidden space-y-6">
+      <div class="animate-slide-up">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Section 6 • One-Factor-At-A-Time Optimization</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Optimization Parameters &amp; Virtual Batch Simulator
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Vary one experimental factor at a time while keeping others constant. Test how pH, dose, time, and competing ions affect removal efficiency ($R\%$) and capacity ($q_e$).
+        </p>
+      </div>
+
+      <!-- 6 Optimization Factor Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 animate-slide-up stagger-1">
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">1. Solution pH</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">pH 2 – 9</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Cationic metals ($Pb^{2+}, Cd^{2+}$) adsorb better above <strong>pH 5</strong> (watch for hydroxide precipitation). Oxyanions ($Cr(VI), As$) prefer <strong>low pH</strong>.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">2. Amendment Dose</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">0.1 – 10 g/L</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Higher dose increases total binding sites and Removal %, though adsorption capacity per gram ($q_e$) decreases due to unsaturated sites.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">3. Contact Time</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400">5 min – 24 h</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Rapid initial surface uptake followed by slower pore diffusion until reaching equilibrium time ($t_e$).</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">4. Initial Concentration ($C_0$)</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">5 – 100 mg/L</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Provides equilibrium isotherm data (Langmuir / Freundlich) to determine maximum monolayer capacity ($q_{max}$).</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">5. Temperature</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400">15 – 45 °C</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Determines thermodynamic parameters ($\Delta G^\circ, \Delta H^\circ, \Delta S^\circ$) to identify endothermic vs. exothermic sorption.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div class="flex justify-between items-center mb-1">
+            <span class="font-bold text-sm text-slate-900 dark:text-white">6. Competing Ions</span>
+            <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-500/10 text-slate-600 dark:text-slate-300">Ca²⁺, Mg²⁺, Na⁺, Cl⁻</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Simulates real irrigation water salinity/hardness. Competing cations occupy exchange sites and lower metal removal.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Virtual Batch Experiment Simulator -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm animate-slide-up stagger-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Interactive Batch Experiment Simulator</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Volume $V = 50\text{ mL}$ ($0.05\text{ L}$). Adjust conditions and log runs directly into your Observation Table.</p>
+          </div>
+          <button onclick="logSimToObservationTable()"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>+ Record in Observation Table</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Controls -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Amendment</label>
+                <select id="sim-amendment" onchange="runBatchSim()"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">
+                  <option value="control">Control (No Amendment)</option>
+                  <option value="biochar" selected>Rice Husk Biochar (600 °C)</option>
+                  <option value="zeolite">Natural Zeolite (Clinoptilolite)</option>
+                  <option value="activated_carbon">Activated Carbon (Benchmark)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Target Metal</label>
+                <select id="sim-metal" onchange="runBatchSim()"
+                  class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">
+                  <option value="Pb" selected>Lead — Pb²⁺ (FAO: 5.0 mg/L)</option>
+                  <option value="Cd">Cadmium — Cd²⁺ (FAO: 0.01 mg/L)</option>
+                  <option value="Cu">Copper — Cu²⁺ (FAO: 0.20 mg/L)</option>
+                  <option value="Cr">Chromium — Cr(VI) (FAO: 0.10 mg/L)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600 dark:text-slate-300">Initial Concentration ($C_0$)</span>
+                <span id="sim-c0-label" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">25.0 mg/L</span>
+              </div>
+              <input id="sim-c0" type="range" min="1" max="100" step="1" value="25" oninput="runBatchSim()" class="w-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600 dark:text-slate-300">Initial Solution pH</span>
+                <span id="sim-ph-label" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">pH 6.0</span>
+              </div>
+              <input id="sim-ph" type="range" min="2" max="9" step="0.5" value="6.0" oninput="runBatchSim()" class="w-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600 dark:text-slate-300">Amendment Dose (g/L)</span>
+                <span id="sim-dose-label" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">10.0 g/L (0.50 g / 50 mL)</span>
+              </div>
+              <input id="sim-dose" type="range" min="0.5" max="10" step="0.5" value="10" oninput="runBatchSim()" class="w-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600 dark:text-slate-300">Contact Time</span>
+                <span id="sim-time-label" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">120 min (2 h)</span>
+              </div>
+              <input id="sim-time" type="range" min="5" max="1440" step="5" value="120" oninput="runBatchSim()" class="w-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+              <div>
+                <div class="text-xs font-bold text-slate-800 dark:text-slate-200">Water Matrix</div>
+                <div class="text-[11px] text-slate-500">Toggle competing Ca²⁺, Mg²⁺, Na⁺, HCO₃⁻</div>
+              </div>
+              <select id="sim-matrix" onchange="runBatchSim()"
+                class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold">
+                <option value="pure">Pure Lab Solution</option>
+                <option value="field">Real Alkaline Irrigation Water</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Results & Kinetic Chart -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+            <!-- KPI Readout Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="text-[11px] font-mono text-slate-400">EQUILIBRIUM ($C_e$)</div>
+                <div id="sim-res-ce" class="text-lg font-mono font-extrabold text-slate-900 dark:text-white mt-0.5">2.15 mg/L</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="text-[11px] font-mono text-slate-400">REMOVAL ($R$)</div>
+                <div id="sim-res-r" class="text-lg font-mono font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">91.4%</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="text-[11px] font-mono text-slate-400">CAPACITY ($q_e$)</div>
+                <div id="sim-res-qe" class="text-lg font-mono font-extrabold text-cyan-600 dark:text-cyan-400 mt-0.5">2.29 mg/g</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                <div class="text-[11px] font-mono text-slate-400">pH SHIFT</div>
+                <div id="sim-res-ph" class="text-sm font-mono font-bold text-slate-800 dark:text-slate-200 mt-1">6.0 → 7.4</div>
+              </div>
+            </div>
+
+            <!-- Kinetic Curve SVG Visualization -->
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+              <div class="flex justify-between items-center text-xs font-mono text-slate-400 mb-2">
+                <span>KINETIC UPTAKE CURVE: $C_t$ (mg/L) vs. TIME</span>
+                <span id="sim-fao-verdict" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400">
+                  PASSES FAO LIMIT
+                </span>
+              </div>
+              <svg id="sim-kinetic-svg" viewBox="0 0 460 175" class="w-full h-44"></svg>
+            </div>
+
+            <p id="sim-interpretation-note" class="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200/60 dark:border-slate-800">
+              <!-- Dynamic scientific feedback -->
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 6: CALCULATIONS & INTERACTIVE OBSERVATION TABLE                 -->
+    <!-- ===================================================================== -->
+    <section id="slide-5" class="lecture-slide hidden space-y-6">
+      <div class="animate-slide-up">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sections 7 &amp; 8 • Data Reduction</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Calculations &amp; Practical Observation Table
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Compute percentage removal ($R$) and equilibrium adsorption capacity ($q_e$) from your AAS/ICP-OES analytical readings.
+        </p>
+      </div>
+
+      <!-- Equations Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-slide-up stagger-1">
+        <!-- Removal Efficiency Formula -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">Formula 01 • Removal Efficiency (%)</span>
+            <span class="text-xs text-slate-400">Dimensionless %</span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <div class="flex items-center gap-3">
+              <span class="text-emerald-600 dark:text-emerald-400">R (%)</span>
+              <span>=</span>
+              <div class="inline-flex flex-col items-center">
+                <span class="border-b-2 border-slate-400 dark:border-slate-600 px-2 pb-1">C₀ − Cₑ</span>
+                <span class="pt-1">C₀</span>
+              </div>
+              <span>× 100</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">
+            Where <strong>C₀</strong> = initial metal concentration (mg/L) and <strong>Cₑ</strong> = equilibrium residual concentration (mg/L).
+          </p>
+        </div>
+
+        <!-- Adsorption Capacity Formula -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono font-bold uppercase text-cyan-600 dark:text-cyan-400">Formula 02 • Adsorption Capacity (mg/g)</span>
+            <span class="text-xs text-slate-400">Mass uptake</span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <div class="flex items-center gap-3">
+              <span class="text-cyan-600 dark:text-cyan-400">qₑ</span>
+              <span>=</span>
+              <div class="inline-flex flex-col items-center">
+                <span class="border-b-2 border-slate-400 dark:border-slate-600 px-2 pb-1">(C₀ − Cₑ) × V</span>
+                <span class="pt-1">m</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">
+            Where <strong>V</strong> = solution volume in <strong>Liters</strong> (e.g., 50 mL = 0.05 L) and <strong>m</strong> = dry mass of amendment in <strong>grams</strong> (e.g., 0.5 g).
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Editable Observation Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm animate-slide-up stagger-2">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Section 8 • Interactive Observation Table</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Edit any input cell ($Dose$, $C_0$, $C_e$) and Removal (%) &amp; $q_e$ (mg/g) update automatically ($V = 0.05\text{ L}$).
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="addObservationRow()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              + Add Row
+            </button>
+            <button onclick="copyObservationTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Copy CSV
+            </button>
+            <button onclick="resetObservationTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition">
+              Reset Sample Data
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="obs-table" class="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-mono uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50">
+                <th class="py-3 px-3 rounded-tl-xl">Amendment</th>
+                <th class="py-3 px-3">Dose (g/L)</th>
+                <th class="py-3 px-3">pH initial → final</th>
+                <th class="py-3 px-3">C₀ (mg/L)</th>
+                <th class="py-3 px-3">Cₑ (mg/L)</th>
+                <th class="py-3 px-3 text-emerald-600 dark:text-emerald-400">Removal (%)</th>
+                <th class="py-3 px-3 text-cyan-600 dark:text-cyan-400">qₑ (mg/g)</th>
+                <th class="py-3 px-2 rounded-tr-xl text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="obs-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm font-mono">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 7: INTERPRETING RESULTS & FIELD RELEVANCE                       -->
+    <!-- ===================================================================== -->
+    <section id="slide-6" class="lecture-slide hidden space-y-6">
+      <div class="animate-slide-up">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sections 9 &amp; 11 • Critical Analysis &amp; Scale-Up</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Interpreting Results &amp; Field Scale Relevance
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Translate laboratory batch numbers into mechanistic insights and realistic agricultural water treatment designs.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up stagger-1">
+        <!-- Left: 5 Result Interpretation Pillars -->
+        <div class="lg:col-span-7 space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Section 9 • Five Keys to Interpreting Your Lab Data
+          </h3>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">01</div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">FAO Permissible Limit Compliance</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">High removal % alone is not enough—verify whether residual <strong>Cₑ</strong> actually drops below the strict FAO threshold (e.g., ≤ 0.01 mg/L for Cd).</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">02</div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Final pH Rise Signals Precipitation</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">A noticeable rise in final pH indicates alkaline mineral dissolution (ash, lime, high-pH biochar) causing <strong>hydroxide/carbonate precipitation</strong> alongside surface adsorption.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">03</div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">qₑ Plateau &amp; Langmuir Monolayer Fit</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">When <strong>qₑ</strong> plateaus at higher $C_0$, all active binding sites are saturated. A strong fit to the <strong>Langmuir isotherm</strong> indicates homogeneous monolayer surface sorption.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">04</div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Watch for Secondary Pollution</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Check treated water for excessive release of <strong>Na⁺, Ca²⁺, Phosphate (P)</strong>, dissolved organic carbon (<strong>DOC</strong>), or background trace metals leached from ash/compost.</p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex gap-3.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center font-mono font-bold text-xs shrink-0">05</div>
+            <div>
+              <h4 class="font-bold text-sm text-slate-900 dark:text-white">Practicality, Cost &amp; Regeneration</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Evaluate local agricultural availability, material cost per m³ treated, safe disposal of metal-loaded spent sorbent, and acid/salt regeneration potential.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Langmuir Isotherm Interactive Curve + Field Relevance -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Langmuir Saturation Visualizer -->
+          <div class="bg-slate-900 text-white rounded-2xl border border-slate-800 p-5 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono font-bold text-cyan-400 uppercase">Langmuir Isotherm Visual</span>
+              <span class="text-[11px] font-mono text-slate-400">qₑ = (qₘₐₓ·Kₗ·Cₑ)/(1 + Kₗ·Cₑ)</span>
+            </div>
+            <svg viewBox="0 0 360 165" class="w-full h-40">
+              <!-- Axes -->
+              <line x1="40" y1="135" x2="340" y2="135" stroke="#475569" stroke-width="1.5" />
+              <line x1="40" y1="15" x2="40" y2="135" stroke="#475569" stroke-width="1.5" />
+              <!-- Plateau Dashed Line -->
+              <line x1="40" y1="32" x2="340" y2="32" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="335" y="26" text-anchor="end" fill="#fbbf24" font-size="9" font-family="monospace">qₘₐₓ (Monolayer Saturation)</text>
+              <!-- Langmuir Curve -->
+              <path d="M 40 135 Q 95 40, 335 34" fill="none" stroke="#22d3ee" stroke-width="3" />
+              <!-- Data Points -->
+              <circle cx="65" cy="95" r="4" fill="#10b981" />
+              <circle cx="105" cy="64" r="4" fill="#10b981" />
+              <circle cx="165" cy="46" r="4" fill="#10b981" />
+              <circle cx="240" cy="38" r="4" fill="#10b981" />
+              <circle cx="315" cy="35" r="4" fill="#10b981" />
+              <!-- Axis Labels -->
+              <text x="190" y="155" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">Equilibrium Concentration Cₑ (mg/L)</text>
+              <text x="14" y="78" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace" transform="rotate(-90 14 78)">qₑ (mg/g)</text>
+            </svg>
+          </div>
+
+          <!-- Section 11: Relevance to Field Conditions -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <span class="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">Section 11 • Lab vs. Field Reality</span>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Relevance to Real Irrigation Conditions</h3>
+            <div class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                <strong class="text-amber-700 dark:text-amber-300">Why Lab Tests Overestimate Field Removal:</strong>
+                Real irrigation water is typically alkaline and rich in <strong>Ca²⁺, Mg²⁺, HCO₃⁻, and Cl⁻</strong>. These background ions compete for sorption sites and alter metal speciation—always validate using real canal/tubewell water or synthetic matching water.
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                  <div class="font-bold text-slate-900 dark:text-white mb-1">Farm-Scale Channels</div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Low-cost <strong>biochar, zeolite, lime, and ash</strong> fit permeable filter beds or settling channels.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                  <div class="font-bold text-slate-900 dark:text-white mb-1">High-Value Systems</div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Activated carbon &amp; nZVI</strong> suit compact, high-value greenhouse or drip cartridges.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SLIDE 8: LABORATORY PRECAUTIONS & INTERACTIVE VIVA QUIZ               -->
+    <!-- ===================================================================== -->
+    <section id="slide-7" class="lecture-slide hidden space-y-6">
+      <div class="animate-slide-up">
+        <span class="text-xs font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Section 10 • EHS &amp; Quality Control</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">
+          Laboratory Precautions &amp; Practical Viva Check
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          Mandatory chemical safety, trace-metal contamination control, and quality assurance protocols.
+        </p>
+      </div>
+      <!-- 5 Safety & QA Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 animate-slide-up stagger-1">
+        <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">01 • TOXICITY &amp; PPE</div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gloves, Coat &amp; Goggles</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300"><strong>Cd, Cr(VI), and As</strong> are acutely toxic or carcinogenic. Never handle stock salts without full PPE.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">02 • ACID WASHING</div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Dilute HNO₃ Rinse</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Soak/wash all glassware with <strong>dilute HNO₃</strong> and triple-rinse with deionized water to prevent trace memory.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">03 • BLANKS &amp; CONTROLS</div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Mandatory Reference</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Always run amendment blanks (leachable metals) and metal-only controls (wall sorption check).</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">04 • PRECISION QA</div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">RSD &lt; 5–10%</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Calibrate AAS/ICP with certified standards and keep triplicate relative standard deviation <strong>&lt; 5–10%</strong>.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25 space-y-1.5">
+          <div class="text-xs font-mono font-bold text-purple-600 dark:text-purple-400">05 • HAZARDOUS WASTE</div>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Labeled Containers</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Collect heavy-metal filtrates and spent amendments in <strong>labeled waste containers</strong>—never down the drain.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Practical Viva Quiz -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm animate-slide-up stagger-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">SS-311 Practical Viva Self-Assessment</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Test your understanding of calculations, FAO limits, mechanisms, and lab protocols.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-xs font-bold">
+              Score: 0 / 6
+            </span>
+            <button onclick="resetQuiz()" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white underline">
+              Reset Quiz
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Slide Navigation Bar -->
+  <footer class="sticky bottom-0 z-30 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 glass-card">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <button id="btn-prev-slide" onclick="prevSlide()"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition">
+        <span>← Previous</span>
+      </button>
+
+      <div class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+        Use <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">←</kbd>
+        <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[10px]">→</kbd>
+        arrow keys or swipe to navigate slides
+      </div>
+
+      <button id="btn-next-slide" onclick="nextSlide()"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm disabled:opacity-40 disabled:pointer-events-none transition">
+        <span>Next Module →</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC & INTERACTIVE SIMULATIONS                             -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. DATA REPOSITORY (100% faithful to SS-311 Practical Notes)
+    // -------------------------------------------------------------------------
+    const FAO_LIMITS = [
+      { symbol: 'Cd', name: 'Cadmium', limit: 0.01, note: 'Extremely toxic & bioaccumulative in grains/leafy crops; strictest FAO limit.' },
+      { symbol: 'Cr', name: 'Chromium', limit: 0.10, note: 'Cr(VI) is highly mobile and carcinogenic; reduction to Cr(III) immobilizes it.' },
+      { symbol: 'As', name: 'Arsenic', limit: 0.10, note: 'Exists as oxyanions (arsenate/arsenite); best removed by Fe/Mn oxides.' },
+      { symbol: 'Cu', name: 'Copper', limit: 0.20, note: 'Essential micronutrient at trace levels, phytotoxic to roots above 0.20 mg/L.' },
+      { symbol: 'Ni', name: 'Nickel', limit: 0.20, note: 'Toxic to sensitive crops at elevated concentrations in neutral-to-acid soils.' },
+      { symbol: 'Mn', name: 'Manganese', limit: 0.20, note: 'Can become toxic in poorly drained or acidic irrigated soils.' },
+      { symbol: 'Zn', name: 'Zinc', limit: 2.00, note: 'Higher crop tolerance (2.0 mg/L), though excessive Zn induces Fe deficiency.' },
+      { symbol: 'Pb', name: 'Lead', limit: 5.00, note: 'Strongly bound by phosphates (pyromorphite), biochar, and clinoptilolite zeolite.' },
+      { symbol: 'Fe', name: 'Iron', limit: 5.00, note: 'High levels cause drip emitter clogging and soil acidification upon oxidation.' }
+    ];
+
+    const MECHANISMS_DATA = {
+      adsorption: {
+        title: 'LIVE SIMULATION: SURFACE ADSORPTION',
+        heading: '1. Surface Adsorption (Electrostatic & Functional Binding)',
+        summary: 'Dissolved metal cations (e.g., Pb²⁺, Cd²⁺, Cu²⁺) migrate from bulk water to the porous surface of biochar or activated carbon, binding to negatively charged oxygen functional groups (–COO⁻ and –O⁻) and aromatic π-electrons.',
+        equations: [
+          'Surface–COOH + M²⁺  ⇌  Surface–COOM⁺ + H⁺',
+          'Surface–OH + M²⁺    ⇌  Surface–OM⁺ + H⁺'
+        ],
+        clue: 'Favored above pH 5 when surface –COOH and –OH groups deprotonate (become negatively charged). Low-temperature biochars retain more oxygen functional groups.',
+        legend: [
+          { color: '#f43f5e', label: 'Metal Cation (Cd²⁺ / Pb²⁺)' },
+          { color: '#10b981', label: 'Biochar Surface (–COO⁻ / –O⁻ sites)' },
+          { color: '#38bdf8', label: 'Bound Surface Complex' }
+        ]
+      },
+      precipitation: {
+        title: 'LIVE SIMULATION: CHEMICAL PRECIPITATION',
+        heading: '2. Chemical Precipitation (Hydroxides, Carbonates & Phosphates)',
+        summary: 'Alkaline amendments (lime, CaCO₃, ash, or high-pH biochar) raise solution pH or release CO₃²⁻ / PO₄³⁻ anions, reacting with dissolved metals to form insoluble solid mineral precipitates.',
+        equations: [
+          'M²⁺ + 2OH⁻  →  M(OH)₂(s) ↓',
+          '5Pb²⁺ + 3PO₄³⁻ + Cl⁻  →  Pb₅(PO₄)₃Cl(s) ↓ (Pyromorphite)'
+        ],
+        clue: 'A marked increase in final equilibrium pH (e.g., pH 5.5 → 8.2) is a classic diagnostic sign that precipitation contributed significantly alongside adsorption.',
+        legend: [
+          { color: '#fb923c', label: 'Dissolved Metal (Pb²⁺ / Zn²⁺)' },
+          { color: '#facc15', label: 'OH⁻ / CO₃²⁻ / PO₄³⁻ Anions' },
+          { color: '#e2e8f0', label: 'Insoluble Precipitate Floc ↓' }
+        ]
+      },
+      complexation: {
+        title: 'LIVE SIMULATION: ORGANIC COMPLEXATION',
+        heading: '3. Surface Complexation & Chelation',
+        summary: 'Multi-dentate organic ligands (humic acid, compost, peat, and oxidized biochar surfaces) donate electron pairs to form stable ring-structured inner-sphere coordination complexes with heavy metals.',
+        equations: [
+          'Humic–(COO⁻)₂ + Cu²⁺  →  [Humic–(COO)₂Cu] (Stable Chelate)'
+        ],
+        clue: 'Very strong for Cu²⁺ and Pb²⁺. Caution: Soluble dissolved organic carbon (DOC) released into water can keep metals mobile in the filtrate!',
+        legend: [
+          { color: '#a855f7', label: 'Cu²⁺ / Pb²⁺ Ion' },
+          { color: '#34d399', label: 'Organic Ligand Ring (Humic/Compost)' }
+        ]
+      },
+      ion_exchange: {
+        title: 'LIVE SIMULATION: ION EXCHANGE (ZEOLITE)',
+        heading: '4. Ion Exchange (Stoichiometric Cation Swap)',
+        summary: 'Aluminosilicate minerals (natural clinoptilolite zeolite, bentonite clay) carry structural negative charges balanced by exchangeable Ca²⁺, Mg²⁺, and Na⁺ ions, which swap stoichiometrically with heavy metals.',
+        equations: [
+          'Zeolite–Ca²⁺ + Pb²⁺(aq)  ⇌  Zeolite–Pb²⁺ + Ca²⁺(aq)',
+          'Zeolite–2Na⁺ + Cd²⁺(aq)  ⇌  Zeolite–Cd²⁺ + 2Na⁺(aq)'
+        ],
+        clue: 'Measurable increase in dissolved Ca²⁺, Mg²⁺, or Na⁺ (and slight EC rise) in the treated filtrate confirms ion exchange.',
+        legend: [
+          { color: '#c084fc', label: 'Incoming Heavy Metal (Pb²⁺)' },
+          { color: '#22d3ee', label: 'Exchangeable Native Cation (Ca²⁺ / Na⁺)' },
+          { color: '#475569', label: 'Zeolite Framework Channel' }
+        ]
+      },
+      redox: {
+        title: 'LIVE SIMULATION: REDOX TRANSFORMATION',
+        heading: '5. Redox Reduction / Oxidation (Speciation Change)',
+        summary: 'Electron-donating amendments like nano zero-valent iron (nZVI) or biochar reduce mobile, carcinogenic hexavalent chromium Cr(VI) into less toxic, immobile trivalent Cr(III), which readily precipitates.',
+        equations: [
+          'Cr₂O₇²⁻ (Cr VI) + 3Fe⁰ + 14H⁺  →  2Cr³⁺ (Cr III) + 3Fe²⁺ + 7H₂O',
+          'As(III) + MnO₂  →  As(V) (Strongly adsorbed onto Fe/Mn oxides)'
+        ],
+        clue: 'Cr(VI) oxyanions adsorb best at acidic pH (pH 2–4), whereas reduced Cr(III) precipitates as Cr(OH)₃ as pH rises.',
+        legend: [
+          { color: '#f97316', label: 'Toxic Mobile Cr(VI) Oxyanion' },
+          { color: '#38bdf8', label: 'Electron Donor (Fe⁰ / Biochar)' },
+          { color: '#10b981', label: 'Reduced Immobilized Cr(III)' }
+        ]
+      }
+    };
+
+    const AMENDMENTS_LIST = [
+      {
+        name: 'Biochar (wood, straw, sludge, manure)',
+        category: 'carbon',
+        mechanism: 'Adsorption, precipitation, complexation',
+        bestFor: 'Cd, Pb, Cu, Zn',
+        notes: 'High-pH, ash-rich biochars (500–700 °C) precipitate metals. Low-temperature biochars have more surface functional groups.'
+      },
+      {
+        name: 'Activated carbon',
+        category: 'carbon',
+        mechanism: 'Physical adsorption (high microporosity)',
+        bestFor: 'Broad range of metals',
+        notes: 'Very effective due to massive surface area, but costly. Used as a laboratory benchmark.'
+      },
+      {
+        name: 'Zeolite (Natural clinoptilolite)',
+        category: 'mineral',
+        mechanism: 'Ion exchange',
+        bestFor: 'Pb, Cd, Zn, NH₄⁺',
+        notes: 'Natural clinoptilolite is cheap, abundant, and highly selective for Pb²⁺.'
+      },
+      {
+        name: 'Bentonite / clay',
+        category: 'mineral',
+        mechanism: 'Cation exchange, surface adsorption',
+        bestFor: 'Pb, Cd, Cu',
+        notes: 'Swells upon wetting, so it can clog flow-through columns. Often mixed with sand.'
+      },
+      {
+        name: 'Fly ash / rice husk ash',
+        category: 'mineral',
+        mechanism: 'Adsorption, alkaline precipitation',
+        bestFor: 'Pb, Cu, Zn',
+        notes: 'Always check ash with a deionized water blank for its own leachable trace metals.'
+      },
+      {
+        name: 'Lime / CaCO₃ / gypsum',
+        category: 'chemical',
+        mechanism: 'Precipitation at raised pH',
+        bestFor: 'Pb, Cu, Zn, Cd',
+        notes: 'Not effective for oxyanions such as As or Cr(VI) which remain soluble at high pH.'
+      },
+      {
+        name: 'Phosphate sources (rock phosphate, hydroxyapatite, DAP)',
+        category: 'chemical',
+        mechanism: 'Metal-phosphate precipitation',
+        bestFor: 'Pb (pyromorphite), Cd',
+        notes: 'Forms ultra-stable lead pyromorphite, but watch for excess Phosphorus (P) release into water.'
+      },
+      {
+        name: 'Fe/Mn oxides, nZVI',
+        category: 'chemical',
+        mechanism: 'Adsorption, redox reduction/oxidation',
+        bestFor: 'As, Cr(VI), Pb',
+        notes: 'Excellent for oxyanions. Nano-forms (nZVI) are costly and require careful anoxic/safety handling.'
+      },
+      {
+        name: 'Compost, humic acid, peat',
+        category: 'organic',
+        mechanism: 'Complexation / chelation',
+        bestFor: 'Cu, Pb, Cd',
+        notes: 'Can release dissolved organic carbon (DOC), which forms soluble complexes and keeps metals mobile.'
+      },
+      {
+        name: 'Agro-wastes (sawdust, bagasse, eggshell, banana peel)',
+        category: 'organic',
+        mechanism: 'Surface adsorption / biosorption',
+        bestFor: 'Low-cost screening trials',
+        notes: 'Often need washing (to remove soluble color/DOC) or chemical/thermal modification.'
+      }
+    ];
+
+    const LAB_STEPS = [
+      {
+        num: 'STEP 01 OF 06',
+        title: 'Characterize the Amendment & Run Blank',
+        desc: 'Measure baseline amendment properties: pH, electrical conductivity (EC), cation exchange capacity (CEC), surface area (if available), ash content, and elemental composition. Run a deionized water blank to verify background leachable metals.',
+        gear: ['0.5 mm Sieve', 'pH & EC Meters', 'DI Water Blank', 'Analytical Balance'],
+        svgType: 'characterize'
+      },
+      {
+        num: 'STEP 02 OF 06',
+        title: 'Prepare Working Metal Solutions & Adjust pH',
+        desc: 'Dilute the 1000 mg/L stock metal standard using volumetric flasks to required working concentrations (e.g., 5, 10, 25, 50, 100 mg/L). Carefully adjust initial solution pH using 0.1 M HCl or 0.1 M NaOH.',
+        gear: ['1000 mg/L Stock', 'Volumetric Flasks', '0.1 M HCl / NaOH', 'Calibrated pH Meter'],
+        svgType: 'dilute'
+      },
+      {
+        num: 'STEP 03 OF 06',
+        title: 'Set Up Batch Flasks (1:100 Solid:Solution Ratio)',
+        desc: 'Weigh a fixed mass of sieved amendment (0.500 g) into 50 mL of metal working solution inside conical flasks or centrifuge tubes (1:100 ratio = 10 g/L). Always include amendment-free Controls and run three replicates (n = 3).',
+        gear: ['50–100 mL Flasks', '0.5 g Amendment', '50 mL Solution', 'Controls + Triplicates'],
+        svgType: 'setup'
+      },
+      {
+        num: 'STEP 04 OF 06',
+        title: 'Agitate on Orbital Shaker (150 rpm)',
+        desc: 'Place all flasks securely on an orbital shaker and agitate continuously at ~150 rpm at controlled room temperature (25 ± 2 °C) for the designated contact time until sorption equilibrium is reached.',
+        gear: ['Orbital Shaker (150 rpm)', '25 ± 2 °C Thermostat', 'Digital Timer'],
+        svgType: 'shake'
+      },
+      {
+        num: 'STEP 05 OF 06',
+        title: 'Centrifuge & Filter Supernatant (0.45 µm)',
+        desc: 'Separate suspended amendment solids from the aqueous phase by centrifuging the tubes, then pass the clear supernatant through Whatman No. 42 filter paper or a 0.45 µm syringe membrane filter.',
+        gear: ['Laboratory Centrifuge', '0.45 µm Syringe Filter', 'Whatman 42 Paper', 'Clean Sample Vials'],
+        svgType: 'filter'
+      },
+      {
+        num: 'STEP 06 OF 06',
+        title: 'Acidify, Preserve & Analyze (AAS / ICP)',
+        desc: 'Record the final equilibrium pH of the filtrate. Acidify samples with 2% HNO₃ to prevent metal precipitation/wall loss, and measure residual equilibrium concentration (Cₑ) via AAS or ICP-OES/MS.',
+        gear: ['2% HNO₃ Preservative', 'AAS or ICP-OES/MS', 'pH Electrode', 'Calibration Standards'],
+        svgType: 'analyze'
+      }
+    ];
+
+    const VIVA_QUESTIONS = [
+      {
+        q: '1. Which heavy metal has the strictest FAO long-term irrigation permissible limit?',
+        options: ['Lead (Pb — 5.0 mg/L)', 'Cadmium (Cd — 0.01 mg/L)', 'Zinc (Zn — 2.0 mg/L)', 'Chromium (Cr — 0.10 mg/L)'],
+        answer: 1,
+        explanation: 'Cadmium (Cd) has an FAO limit of 0.01 mg/L due to high toxicity and crop grain accumulation.'
+      },
+      {
+        q: '2. Adding 0.5 g of biochar to 50 mL of metal solution corresponds to what solid:solution ratio and dose?',
+        options: ['1:10 ratio (100 g/L)', '1:50 ratio (20 g/L)', '1:100 ratio (10 g/L)', '1:1000 ratio (1 g/L)'],
+        answer: 2,
+        explanation: '0.5 g per 50 mL is a 1:100 weight-to-volume ratio, which equals 10 g/L (0.5 g / 0.05 L).'
+      },
+      {
+        q: '3. If C₀ = 20 mg/L and Cₑ = 2 mg/L in 50 mL (0.05 L) with 0.5 g amendment, what is qₑ?',
+        options: ['1.8 mg/g', '18.0 mg/g', '0.9 mg/g', '36.0 mg/g'],
+        answer: 0,
+        explanation: 'qₑ = (C₀ − Cₑ) × V / m = (20 − 2) × 0.05 / 0.5 = 18 × 0.1 = 1.8 mg/g.'
+      },
+      {
+        q: '4. A sharp rise in final solution pH after adding high-temperature biochar or ash suggests which mechanism?',
+        options: ['Redox oxidation of As(III)', 'Hydroxide/carbonate precipitation', 'Pure physical micropore diffusion', 'Acid dissolution'],
+        answer: 1,
+        explanation: 'Alkaline minerals in ash/high-pH biochar raise pH, triggering hydroxide or carbonate metal precipitation.'
+      },
+      {
+        q: '5. Why do pure laboratory batch solutions often overestimate field removal efficiency?',
+        options: ['Field water has lower temperature', 'Real irrigation water contains competing Ca²⁺, Mg²⁺, HCO₃⁻, and Cl⁻ ions', 'Field water has zero dissolved oxygen', 'Shaking speed is faster in rivers'],
+        answer: 1,
+        explanation: 'Alkaline field water contains competing cations (Ca²⁺, Mg²⁺, Na⁺) and complexing anions that reduce metal uptake.'
+      },
+      {
+        q: '6. Why must filtrates be acidified with 2% HNO₃ prior to AAS or ICP-OES/MS analysis?',
+        options: ['To neutralize alkaline biochar ash', 'To prevent metal precipitation and adsorption onto vial walls', 'To increase orbital shaking speed', 'To dissolve 0.45 µm syringe filters'],
+        answer: 1,
+        explanation: 'Acidification to 2% HNO₃ keeps trace metal ions dissolved in solution and prevents wall adsorption before analysis.'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. SLIDE NAVIGATION & THEME MANAGEMENT
+    // -------------------------------------------------------------------------
+    let currentSlide = 0;
+    const totalSlides = 8;
+    let autoTourTimer = null;
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+
+      document.querySelectorAll('.lecture-slide').forEach((el, idx) => {
+        if (idx === currentSlide) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      // Update Tab Styling
+      document.querySelectorAll('.slide-tab').forEach((tab, idx) => {
+        if (idx === currentSlide) {
+          tab.className = 'slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-emerald-600 text-white shadow-sm';
+          tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          tab.className = 'slide-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+
+      // Update Progress & Header
+      document.getElementById('header-slide-num').textContent = String(currentSlide + 1).padStart(2, '0');
+      document.getElementById('lecture-progress').style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+      document.getElementById('btn-prev-slide').disabled = currentSlide === 0;
+      document.getElementById('btn-next-slide').disabled = currentSlide === totalSlides - 1;
+
+      // Trigger resize on canvas if entering Slide 2
+      if (currentSlide === 1) {
+        resizeMechanismCanvas();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) goToSlide(currentSlide - 1);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleAutoTour() {
+      const dot = document.getElementById('autotour-dot');
+      if (autoTourTimer) {
+        clearInterval(autoTourTimer);
+        autoTourTimer = null;
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        showToast('Auto-Lecture paused.');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        showToast('Auto-Lecture started (advances every 12s).');
+        autoTourTimer = setInterval(() => {
+          const next = (currentSlide + 1) % totalSlides;
+          goToSlide(next);
+        }, 12000);
+      }
+    }
+
+    // Keyboard & Touch Swipe Navigation
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-medium shadow-lg border border-slate-700/60 dark:border-emerald-400/40 animate-slide-up';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. SLIDE 1: FAO LIMITS TABLE & INTERACTIVE CHECKER
+    // -------------------------------------------------------------------------
+    function initFaoSection() {
+      const tbody = document.getElementById('fao-table-body');
+      const select = document.getElementById('fao-metal-select');
+
+      tbody.innerHTML = '';
+      select.innerHTML = '';
+
+      FAO_LIMITS.forEach((item, idx) => {
+        // Bar width percentage relative to 5.0 mg/L max
+        const pct = Math.max(4, (item.limit / 5.0) * 100);
+        const barColor = item.limit <= 0.1 ? 'bg-rose-500' : item.limit <= 0.2 ? 'bg-amber-500' : 'bg-emerald-500';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer transition';
+        tr.onclick = () => {
+          select.value = idx;
+          updateFaoChecker();
+        };
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-medium text-slate-900 dark:text-white">${item.name}</td>
+          <td class="py-2.5 px-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">${item.symbol}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold">${item.limit.toFixed(2)}</td>
+          <td class="py-2.5 px-3">
+            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${item.name} (${item.symbol}) — FAO Limit: ${item.limit} mg/L`;
+        select.appendChild(opt);
+      });
+
+      updateFaoChecker();
+    }
+
+    function updateFaoChecker() {
+      const idx = parseInt(document.getElementById('fao-metal-select').value, 10);
+      const metal = FAO_LIMITS[idx];
+      const val = parseFloat(document.getElementById('fao-test-slider').value);
+
+      document.getElementById('fao-test-val').textContent = `${val.toFixed(2)} mg/L`;
+      document.getElementById('fao-limit-marker').textContent = `FAO Limit: ${metal.limit} mg/L`;
+
+      const statusBadge = document.getElementById('fao-badge-status');
+      const diagBox = document.getElementById('fao-diagnostic-box');
+
+      if (val <= metal.limit) {
+        statusBadge.textContent = 'SAFE (≤ FAO LIMIT)';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        diagBox.className = 'p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200 text-xs leading-relaxed';
+        diagBox.innerHTML = `<strong>Compliant for Long-Term Irrigation:</strong> ${metal.name} (${metal.symbol}) at <strong>${val.toFixed(2)} mg/L</strong> is within the FAO limit of <strong>${metal.limit} mg/L</strong>. ${metal.note}`;
+      } else {
+        const fold = (val / metal.limit).toFixed(1);
+        statusBadge.textContent = `EXCEEDS BY ${fold}×`;
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400';
+        diagBox.className = 'p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-900 dark:text-rose-200 text-xs leading-relaxed';
+        diagBox.innerHTML = `<strong>Treatment Required:</strong> ${metal.name} (${metal.symbol}) at <strong>${val.toFixed(2)} mg/L</strong> exceeds the FAO limit (${metal.limit} mg/L) by <strong>${fold}×</strong>. ${metal.note}`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. SLIDE 2: LIVE MOLECULAR MECHANISM CANVAS ENGINE
+    // -------------------------------------------------------------------------
+    let activeMechanism = 'adsorption';
+    let mechParticles = [];
+    let mechAnimFrame = null;
+
+    function setMechanism(mechKey) {
+      activeMechanism = mechKey;
+      const info = MECHANISMS_DATA[mechKey];
+
+      // Update active button styling
+      document.querySelectorAll('.mech-btn').forEach((btn) => {
+        if (btn.dataset.mech === mechKey) {
+          btn.className = 'mech-btn p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/15 text-left transition flex flex-col justify-between gap-1 shadow-sm';
+        } else {
+          btn.className = 'mech-btn p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-left transition flex flex-col justify-between gap-1';
+        }
+      });
+
+      document.getElementById('mech-canvas-title').textContent = info.title;
+      document.getElementById('mech-lab-clue').textContent = info.clue;
+
+      document.getElementById('mech-detail-content').innerHTML = `
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white">${info.heading}</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${info.summary}</p>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-mono font-bold uppercase text-slate-400">Representative Reaction:</div>
+          ${info.equations.map(eq => `<div class="p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-xs overflow-x-auto">${eq}</div>`).join('')}
+        </div>
+      `;
+
+      document.getElementById('mech-legend').innerHTML = info.legend.map(item => `
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${item.color}"></span>
+          <span>${item.label}</span>
+        </span>
+      `).join('');
+
+      resetMechanismSim();
+    }
+
+    function resizeMechanismCanvas() {
+      const wrapper = document.getElementById('mech-canvas-wrapper');
+      const canvas = document.getElementById('mechanism-canvas');
+      if (!wrapper || !canvas) return;
+      canvas.width = wrapper.clientWidth || 500;
+      canvas.height = wrapper.clientHeight || 300;
+      resetMechanismSim();
+    }
+
+    function resetMechanismSim() {
+      const canvas = document.getElementById('mechanism-canvas');
+      if (!canvas) return;
+      const w = canvas.width || 500;
+      const h = canvas.height || 300;
+      mechParticles = [];
+
+      for (let i = 0; i < 18; i++) {
+        mechParticles.push({
+          x: 24 + Math.random() * (w - 48),
+          y: 20 + Math.random() * (h * 0.45),
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: 0.4 + Math.random() * 0.8,
+          state: 'free', // free | bound | settled | released | reduced
+          targetX: 40 + ((i + 0.5) / 18) * (w - 80),
+          partnerX: 30 + Math.random() * (w - 60),
+          partnerY: 30 + Math.random() * (h * 0.4)
+        });
+      }
+    }
+
+    function animateMechanismCanvas() {
+      const canvas = document.getElementById('mechanism-canvas');
+      if (canvas && currentSlide === 1) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const surfaceY = h - 54;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background water gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#020617');
+        grad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw Solid Amendment Substrate at bottom
+        ctx.fillStyle = activeMechanism === 'ion_exchange' ? '#1e293b' : '#064e3b';
+        ctx.fillRect(0, surfaceY, w, 54);
+        ctx.strokeStyle = activeMechanism === 'ion_exchange' ? '#38bdf8' : '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, surfaceY);
+        ctx.lineTo(w, surfaceY);
+        ctx.stroke();
+
+        // Draw functional binding sites along surface
+        const siteCount = 9;
+        for (let s = 0; s < siteCount; s++) {
+          const sx = ((s + 0.5) / siteCount) * w;
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          if (activeMechanism === 'adsorption') {
+            ctx.fillText('–COO⁻', sx, surfaceY + 18);
+          } else if (activeMechanism === 'precipitation') {
+            ctx.fillText('CaCO₃ / OH⁻', sx, surfaceY + 18);
+          } else if (activeMechanism === 'complexation') {
+            ctx.fillText('Humic-L', sx, surfaceY + 18);
+          } else if (activeMechanism === 'ion_exchange') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('Zeolite', sx, surfaceY + 18);
+          } else if (activeMechanism === 'redox') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('Fe⁰ / e⁻', sx, surfaceY + 18);
+          }
+        }
+
+        // Update and render particles based on activeMechanism
+        mechParticles.forEach((p, idx) => {
+          if (p.state === 'free') {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 18 || p.x > w - 18) p.vx *= -1;
+
+            if (p.y >= surfaceY - 12) {
+              p.y = surfaceY - 10;
+              if (activeMechanism === 'adsorption') {
+                p.state = 'bound';
+              } else if (activeMechanism === 'precipitation') {
+                p.state = 'settled';
+              } else if (activeMechanism === 'complexation') {
+                p.state = 'bound';
+              } else if (activeMechanism === 'ion_exchange') {
+                p.state = 'bound';
+                // Spawn upward released Ca2+ / Na+
+                p.releasedY = surfaceY - 14;
+                p.releasedX = p.x;
+              } else if (activeMechanism === 'redox') {
+                p.state = 'reduced';
+              }
+            }
+          }
+
+          // Render particle according to mechanism
+          if (activeMechanism === 'adsorption') {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = p.state === 'bound' ? '#38bdf8' : '#f43f5e';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Cd²⁺', p.x, p.y + 3);
+          } else if (activeMechanism === 'precipitation') {
+            if (p.state === 'free') {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+              ctx.fillStyle = '#fb923c';
+              ctx.fill();
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 7.5px monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('Pb²⁺', p.x, p.y + 2.5);
+            } else {
+              // Mineral crystal precipitate
+              ctx.fillStyle = '#e2e8f0';
+              ctx.fillRect(p.x - 7, surfaceY - 10, 14, 10);
+              ctx.strokeStyle = '#facc15';
+              ctx.strokeRect(p.x - 7, surfaceY - 10, 14, 10);
+            }
+          } else if (activeMechanism === 'complexation') {
+            if (p.state === 'bound') {
+              // Chelate ring around metal
+              ctx.beginPath();
+              ctx.arc(p.x, p.y - 2, 12, 0, Math.PI * 2);
+              ctx.strokeStyle = '#34d399';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y - 2, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#a855f7';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Cu²⁺', p.x, p.y + 1);
+          } else if (activeMechanism === 'ion_exchange') {
+            // Metal entering zeolite
+            ctx.beginPath();
+            ctx.arc(p.x, p.state === 'bound' ? surfaceY + 34 : p.y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#c084fc';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7.5px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('Pb²⁺', p.x, (p.state === 'bound' ? surfaceY + 34 : p.y) + 2.5);
+
+            // Released Ca2+ floating upward
+            if (p.state === 'bound') {
+              if (p.releasedY > 24) p.releasedY -= 0.7;
+              ctx.beginPath();
+              ctx.arc(p.releasedX, p.releasedY, 7, 0, Math.PI * 2);
+              ctx.fillStyle = '#22d3ee';
+              ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              ctx.font = 'bold 7px monospace';
+              ctx.fillText('Ca²⁺', p.releasedX, p.releasedY + 2.5);
+            }
+          } else if (activeMechanism === 'redox') {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 8.5, 0, Math.PI * 2);
+            ctx.fillStyle = p.state === 'reduced' ? '#10b981' : '#f97316';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.state === 'reduced' ? 'Cr³⁺' : 'Cr⁶⁺', p.x, p.y + 2.5);
+          }
+        });
+      }
+      mechAnimFrame = requestAnimationFrame(animateMechanismCanvas);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. SLIDE 3: AMENDMENTS FILTERABLE MATRIX
+    // -------------------------------------------------------------------------
+    let selectedAmendmentCat = 'all';
+
+    function setAmendmentCategory(cat) {
+      selectedAmendmentCat = cat;
+      document.querySelectorAll('.acat-btn').forEach(btn => {
+        if (btn.dataset.acat === cat) {
+          btn.className = 'acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition bg-emerald-600 text-white';
+        } else {
+          btn.className = 'acat-btn px-3 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+        }
+      });
+      filterAmendments();
+    }
+
+    function filterAmendments() {
+      const query = document.getElementById('amendment-search').value.toLowerCase().trim();
+      const grid = document.getElementById('amendments-grid');
+
+      const filtered = AMENDMENTS_LIST.filter(item => {
+        const matchesCat = selectedAmendmentCat === 'all' || item.category === selectedAmendmentCat;
+        const matchesText = !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.mechanism.toLowerCase().includes(query) ||
+          item.bestFor.toLowerCase().includes(query) ||
+          item.notes.toLowerCase().includes(query);
+        return matchesCat && matchesText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-sm text-slate-500">No amendments match your search filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-500/50 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-base text-slate-900 dark:text-white">${item.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-bold shrink-0">
+                ${item.bestFor}
+              </span>
+            </div>
+            <div class="mt-1.5 text-xs font-medium text-cyan-600 dark:text-cyan-400">
+              Mechanism: <span class="text-slate-700 dark:text-slate-300">${item.mechanism}</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border border-slate-100 dark:border-slate-800">
+            <strong class="text-slate-800 dark:text-slate-200">Practical Note:</strong> ${item.notes}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. SLIDE 4: ANIMATED BATCH LAB BENCH
+    // -------------------------------------------------------------------------
+    let activeLabStep = 0;
+
+    function initLabSteps() {
+      const list = document.getElementById('procedure-steps-list');
+      list.innerHTML = LAB_STEPS.map((st, idx) => `
+        <button onclick="selectLabStep(${idx})" data-lstep="${idx}"
+          class="lstep-btn w-full p-3.5 rounded-xl border text-left transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="text-xs sm:text-sm font-bold truncate">${st.title}</span>
+        </button>
+      `).join('');
+      selectLabStep(0);
+    }
+
+    function selectLabStep(idx) {
+      activeLabStep = idx;
+      const step = LAB_STEPS[idx];
+
+      document.querySelectorAll('.lstep-btn').forEach((btn, i) => {
+        const badge = btn.querySelector('span');
+        if (i === idx) {
+          btn.className = 'lstep-btn w-full p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-500/10 text-left transition flex items-center gap-3';
+          badge.className = 'w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 bg-emerald-600 text-white';
+        } else {
+          btn.className = 'lstep-btn w-full p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-left transition flex items-center gap-3';
+          badge.className = 'w-7 h-7 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        }
+      });
+
+      document.getElementById('lab-step-badge').textContent = step.num;
+      document.getElementById('lab-step-title').textContent = step.title;
+      document.getElementById('lab-step-desc').textContent = step.desc;
+      document.getElementById('lab-step-gear').innerHTML = step.gear.map(g =>
+        `<span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-300">${g}</span>`
+      ).join('');
+
+      renderLabStageSvg(step.svgType);
+    }
+
+    function nextLabStep() {
+      selectLabStep((activeLabStep + 1) % LAB_STEPS.length);
+    }
+
+    function prevLabStep() {
+      selectLabStep((activeLabStep - 1 + LAB_STEPS.length) % LAB_STEPS.length);
+    }
+
+    function renderLabStageSvg(type) {
+      const stage = document.getElementById('lab-animation-stage');
+      if (type === 'characterize') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 360 180" class="w-full max-w-md h-auto">
+            <!-- Sieve Stack -->
+            <rect x="35" y="45" width="90" height="24" rx="4" fill="#334155" stroke="#94a3b8" />
+            <rect x="35" y="72" width="90" height="24" rx="4" fill="#1e293b" stroke="#10b981" stroke-width="1.5" />
+            <text x="80" y="88" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace">0.5 mm SIEVE</text>
+            <!-- Falling Fine Biochar Particles -->
+            <circle cx="65" cy="112" r="2.5" fill="#10b981"><animate attributeName="cy" values="102;135" dur="1.2s" repeatCount="indefinite" /></circle>
+            <circle cx="80" cy="118" r="2.5" fill="#10b981"><animate attributeName="cy" values="102;135" dur="1.5s" repeatCount="indefinite" /></circle>
+            <circle cx="95" cy="110" r="2.5" fill="#10b981"><animate attributeName="cy" values="102;135" dur="1.1s" repeatCount="indefinite" /></circle>
+            <ellipse cx="80" cy="142" rx="34" ry="8" fill="#065f46" />
+            <!-- pH / EC Meter Display -->
+            <rect x="175" y="35" width="150" height="105" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="250" y="56" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">AMENDMENT PROFILE</text>
+            <text x="190" y="78" fill="#34d399" font-size="10" font-family="monospace">pH: 8.6  | EC: 1.4 dS/m</text>
+            <text x="190" y="98" fill="#38bdf8" font-size="10" font-family="monospace">CEC: 42 cmol/kg</text>
+            <text x="190" y="118" fill="#fbbf24" font-size="10" font-family="monospace">Blank Metal: &lt;0.001 mg/L</text>
+          </svg>
+        `;
+      } else if (type === 'dilute') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 360 180" class="w-full max-w-md h-auto">
+            <!-- Burette with 0.1M HCl/NaOH -->
+            <rect x="165" y="12" width="14" height="58" rx="3" fill="#1e293b" stroke="#38bdf8" />
+            <text x="235" y="34" fill="#7dd3fc" font-size="9" font-family="monospace">0.1 M HCl / NaOH</text>
+            <text x="235" y="48" fill="#94a3b8" font-size="8" font-family="monospace">pH Adjustment</text>
+            <circle cx="172" cy="76" r="3.5" fill="#38bdf8">
+              <animate attributeName="cy" values="74;110" dur="1.3s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="1;0" dur="1.3s" repeatCount="indefinite" />
+            </circle>
+            <!-- Volumetric Beaker -->
+            <path d="M135 95 L135 152 Q135 160 143 160 L201 160 Q209 160 209 152 L209 95" fill="none" stroke="#94a3b8" stroke-width="2" />
+            <rect x="137" y="115" width="70" height="43" rx="4" fill="#0284c7" opacity="0.45" />
+            <text x="172" y="140" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace" font-weight="bold">5–100 mg/L</text>
+            <!-- Stock Bottle -->
+            <rect x="35" y="75" width="62" height="85" rx="8" fill="#1e293b" stroke="#f43f5e" />
+            <text x="66" y="110" text-anchor="middle" fill="#fda4af" font-size="9" font-family="monospace" font-weight="bold">STOCK</text>
+            <text x="66" y="124" text-anchor="middle" fill="#fff" font-size="8.5" font-family="monospace">1000 mg/L</text>
+          </svg>
+        `;
+      } else if (type === 'setup') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 360 180" class="w-full max-w-md h-auto">
+            <!-- Control Flask -->
+            <g transform="translate(35, 30)">
+              <polygon points="30,20 45,20 65,110 10,110" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <polygon points="18,75 57,75 64,108 11,108" fill="#f43f5e" opacity="0.4" />
+              <text x="37" y="126" text-anchor="middle" fill="#fda4af" font-size="9" font-family="monospace" font-weight="bold">CONTROL</text>
+              <text x="37" y="138" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">0 g Amendment</text>
+            </g>
+            <!-- Treatment Triplicates -->
+            <g transform="translate(135, 30)">
+              <polygon points="30,20 45,20 65,110 10,110" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+              <polygon points="18,75 57,75 64,108 11,108" fill="#0d9488" opacity="0.45" />
+              <ellipse cx="37" cy="105" rx="22" ry="4" fill="#10b981" />
+              <text x="37" y="126" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace" font-weight="bold">REP 1 (1:100)</text>
+              <text x="37" y="138" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">0.5g / 50mL</text>
+            </g>
+            <g transform="translate(235, 30)">
+              <polygon points="30,20 45,20 65,110 10,110" fill="#1e293b" stroke="#10b981" stroke-width="2" />
+              <polygon points="18,75 57,75 64,108 11,108" fill="#0d9488" opacity="0.45" />
+              <ellipse cx="37" cy="105" rx="22" ry="4" fill="#10b981" />
+              <text x="37" y="126" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace" font-weight="bold">REP 2 &amp; 3</text>
+              <text x="37" y="138" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">Triplicates</text>
+            </g>
+          </svg>
+        `;
+      } else if (type === 'shake') {
+        stage.innerHTML = `
+          <div class="flex flex-col items-center">
+            <div class="animate-orbit">
+              <svg viewBox="0 0 320 140" class="w-72 h-auto">
+                <!-- Orbital Platform -->
+                <rect x="20" y="112" width="280" height="14" rx="6" fill="#334155" stroke="#10b981" stroke-width="1.5" />
+                <!-- Flask 1 -->
+                <polygon points="65,25 80,25 100,110 45,110" fill="#0f172a" stroke="#34d399" stroke-width="2" />
+                <polygon points="53,72 92,72 99,108 46,108" fill="#059669" opacity="0.45" />
+                <circle cx="68" cy="95" r="3" fill="#fb923c" />
+                <circle cx="80" cy="88" r="3" fill="#10b981" />
+                <!-- Flask 2 -->
+                <polygon points="152,25 167,25 187,110 132,110" fill="#0f172a" stroke="#34d399" stroke-width="2" />
+                <polygon points="140,72 179,72 186,108 133,108" fill="#059669" opacity="0.45" />
+                <circle cx="158" cy="92" r="3" fill="#f43f5e" />
+                <circle cx="168" cy="98" r="3" fill="#10b981" />
+                <!-- Flask 3 -->
+                <polygon points="240,25 255,25 275,110 220,110" fill="#0f172a" stroke="#34d399" stroke-width="2" />
+                <polygon points="228,72 267,72 274,108 221,108" fill="#059669" opacity="0.45" />
+                <circle cx="245" cy="90" r="3" fill="#a855f7" />
+                <circle cx="255" cy="96" r="3" fill="#10b981" />
+              </svg>
+            </div>
+            <div class="mt-3 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">
+              ORBITAL AGITATION: 150 RPM @ 25 ± 2 °C
+            </div>
+          </div>
+        `;
+      } else if (type === 'filter') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 360 180" class="w-full max-w-md h-auto">
+            <!-- Centrifuge Rotor -->
+            <g transform="translate(80, 90)">
+              <circle cx="0" cy="0" r="46" fill="#1e293b" stroke="#38bdf8" stroke-width="2" stroke-dasharray="10 6">
+                <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.4s" repeatCount="indefinite" />
+              </circle>
+              <text x="0" y="4" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="monospace" font-weight="bold">CENTRIFUGE</text>
+            </g>
+            <!-- Arrow -->
+            <path d="M140 90 L175 90" stroke="#94a3b8" stroke-width="2" />
+            <!-- 0.45 µm Syringe Filter -->
+            <rect x="215" y="25" width="30" height="48" rx="4" fill="#1e293b" stroke="#94a3b8" />
+            <rect x="205" y="75" width="50" height="14" rx="7" fill="#10b981" />
+            <text x="298" y="85" fill="#6ee7b7" font-size="9" font-family="monospace" font-weight="bold">0.45 µm Filter</text>
+            <!-- Clean Filtrate Drops -->
+            <circle cx="230" cy="102" r="3" fill="#38bdf8">
+              <animate attributeName="cy" values="92;125" dur="1s" repeatCount="indefinite" />
+            </circle>
+            <rect x="212" y="124" width="36" height="42" rx="6" fill="#0f172a" stroke="#38bdf8" />
+            <rect x="214" y="138" width="32" height="26" rx="4" fill="#38bdf8" opacity="0.4" />
+          </svg>
+        `;
+      } else if (type === 'analyze') {
+        stage.innerHTML = `
+          <svg viewBox="0 0 360 180" class="w-full max-w-md h-auto">
+            <!-- Acidified Vial -->
+            <rect x="35" y="65" width="56" height="82" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="63" y="96" text-anchor="middle" fill="#fde047" font-size="9" font-family="monospace" font-weight="bold">+ 2% HNO₃</text>
+            <text x="63" y="112" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="monospace">Preserved</text>
+            <!-- Capillary Tube to AAS -->
+            <path d="M91 105 Q125 105 145 85" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3">
+              <animate attributeName="stroke-dashoffset" from="14" to="0" dur="0.8s" repeatCount="indefinite" />
+            </path>
+            <!-- AAS / ICP Spectrometer -->
+            <rect x="148" y="32" width="180" height="115" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2" />
+            <text x="238" y="54" text-anchor="middle" fill="#6ee7b7" font-size="10" font-family="monospace" font-weight="bold">AAS / ICP-OES READOUT</text>
+            <!-- Flame / Plasma Glow -->
+            <ellipse cx="185" cy="96" rx="12" ry="20" fill="#f97316" opacity="0.85">
+              <animate attributeName="ry" values="18;23;18" dur="0.6s" repeatCount="indefinite" />
+            </ellipse>
+            <ellipse cx="185" cy="100" rx="6" ry="12" fill="#38bdf8" />
+            <!-- Digital Readout -->
+            <rect x="212" y="72" width="102" height="54" rx="8" fill="#020617" stroke="#334155" />
+            <text x="263" y="94" text-anchor="middle" fill="#34d399" font-size="11" font-family="monospace" font-weight="bold">Cₑ = 0.08 mg/L</text>
+            <text x="263" y="112" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">Final pH = 7.3</text>
+          </svg>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. SLIDE 5: VIRTUAL BATCH EXPERIMENT SIMULATOR
+    // -------------------------------------------------------------------------
+    let lastSimResult = null;
+
+    function runBatchSim() {
+      const amendment = document.getElementById('sim-amendment').value;
+      const metal = document.getElementById('sim-metal').value;
+      const c0 = parseFloat(document.getElementById('sim-c0').value);
+      const phInit = parseFloat(document.getElementById('sim-ph').value);
+      const dose = parseFloat(document.getElementById('sim-dose').value); // g/L
+      const timeMin = parseInt(document.getElementById('sim-time').value, 10);
+      const matrix = document.getElementById('sim-matrix').value;
+
+      // Update slider labels
+      document.getElementById('sim-c0-label').textContent = `${c0.toFixed(1)} mg/L`;
+      document.getElementById('sim-ph-label').textContent = `pH ${phInit.toFixed(1)}`;
+      const massGrams = (dose * 0.05).toFixed(3);
+      document.getElementById('sim-dose-label').textContent = `${dose.toFixed(1)} g/L (${massGrams} g / 50 mL)`;
+      document.getElementById('sim-time-label').textContent = timeMin >= 60 ? `${timeMin} min (${(timeMin / 60).toFixed(1)} h)` : `${timeMin} min`;
+
+      // Base maximum Langmuir capacity q_max (mg/g) & affinity k
+      const baseProps = {
+        control: { qmax: 0.02, k: 0.01, phShift: 0.0, label: 'Control' },
+        biochar: { qmax: 14.5, k: 0.22, phShift: 1.4, label: 'Rice Husk Biochar' },
+        zeolite: { qmax: 18.0, k: 0.18, phShift: 0.3, label: 'Natural Zeolite' },
+        activated_carbon: { qmax: 24.0, k: 0.30, phShift: 0.2, label: 'Activated Carbon' }
+      }[amendment];
+
+      // Metal selectivity modifier
+      let metalFactor = 1.0;
+      if (metal === 'Pb') metalFactor = 1.25;
+      if (metal === 'Cd') metalFactor = 0.95;
+      if (metal === 'Cu') metalFactor = 1.10;
+      if (metal === 'Cr') metalFactor = amendment === 'biochar' ? 0.85 : 0.45; // Oxyanion behavior
+
+      // pH effect modifier
+      let phFactor = 1.0;
+      if (metal === 'Cr') {
+        // Cr(VI) adsorbs better at low pH
+        phFactor = phInit <= 4.5 ? 1.35 : Math.max(0.25, 1.1 - (phInit - 4) * 0.16);
+      } else {
+        // Cationic metals adsorb poorly below pH 4, optimally pH 5.5-8
+        if (phInit < 4.0) phFactor = 0.35;
+        else if (phInit < 5.0) phFactor = 0.72;
+        else if (phInit <= 7.5) phFactor = 1.08;
+        else phFactor = 1.22; // Hydroxide precipitation assists above pH 7.5
+      }
+
+      // Competing ions penalty in real irrigation water
+      const matrixFactor = matrix === 'field' ? 0.74 : 1.0;
+
+      // Kinetic approach factor (pseudo-second-order style saturation around 120-240 min)
+      const kineticFactor = timeMin / (timeMin + 28);
+
+      // Compute effective removal
+      const effectiveCap = baseProps.qmax * metalFactor * phFactor * matrixFactor * dose; // mg/L capacity in solution
+      const rawRemovalFraction = amendment === 'control'
+        ? 0.015 * kineticFactor
+        : (effectiveCap / (effectiveCap + c0 * 0.45)) * kineticFactor;
+
+      const removalPct = Math.min(99.8, Math.max(0, rawRemovalFraction * 100));
+      const ce = Math.max(0.001, c0 * (1 - removalPct / 100));
+      // q_e = (C0 - Ce)*V / m  (Note: V/m = 1 / dose)
+      const qe = dose > 0 ? ((c0 - ce) / dose) : 0;
+
+      const phFinal = Math.min(9.6, phInit + (amendment === 'biochar' && phInit < 8.2 ? baseProps.phShift * (dose / 10) : baseProps.phShift * 0.3));
+
+      // FAO Threshold Check
+      const faoObj = FAO_LIMITS.find(f => f.symbol === metal);
+      const passesFao = ce <= faoObj.limit;
+
+      // Update UI Readouts
+      document.getElementById('sim-res-ce').textContent = `${ce < 0.1 ? ce.toFixed(3) : ce.toFixed(2)} mg/L`;
+      document.getElementById('sim-res-r').textContent = `${removalPct.toFixed(1)}%`;
+      document.getElementById('sim-res-qe').textContent = `${qe.toFixed(2)} mg/g`;
+      document.getElementById('sim-res-ph').textContent = `${phInit.toFixed(1)} → ${phFinal.toFixed(1)}`;
+
+      const verdictEl = document.getElementById('sim-fao-verdict');
+      if (passesFao) {
+        verdictEl.textContent = `PASSES FAO (≤ ${faoObj.limit} mg/L)`;
+        verdictEl.className = 'px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-400';
+      } else {
+        verdictEl.textContent = `EXCEEDS FAO (> ${faoObj.limit} mg/L)`;
+        verdictEl.className = 'px-2.5 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-400';
+      }
+
+      // Interpretation Note
+      let note = '';
+      if (amendment === 'control') {
+        note = 'Control flask (no amendment) shows negligible metal loss (<2%), confirming that metal removal in treated flasks is caused by the amendment rather than glassware wall adsorption.';
+      } else if (!passesFao && metal === 'Cd') {
+        note = `Cadmium has an ultra-strict FAO limit (0.01 mg/L). Even at ${removalPct.toFixed(1)}% removal, residual Cₑ (${ce.toFixed(3)} mg/L) exceeds the limit—try increasing dose or lowering C₀.`;
+      } else if (matrix === 'field') {
+        note = `In real alkaline irrigation water, competing Ca²⁺, Mg²⁺, Na⁺, and HCO₃⁻ ions occupy binding sites, reducing removal compared to pure lab water.`;
+      } else if (amendment === 'biochar' && phFinal - phInit > 0.6) {
+        note = `Notice the pH rise (${phInit.toFixed(1)} → ${phFinal.toFixed(1)}) due to alkaline ash in rice husk biochar, indicating combined surface adsorption and metal precipitation.`;
+      } else {
+        note = `${baseProps.label} achieved ${removalPct.toFixed(1)}% removal (qₑ = ${qe.toFixed(2)} mg/g). ${passesFao ? 'Residual concentration meets FAO long-term irrigation quality standards.' : 'Increase dose or contact time to reach the FAO limit.'}`;
+      }
+      document.getElementById('sim-interpretation-note').textContent = note;
+
+      // Render Kinetic SVG Curve
+      renderKineticChart(c0, ce, timeMin, faoObj.limit);
+
+      lastSimResult = {
+        amendment: baseProps.label,
+        dose: dose,
+        phText: `${phInit.toFixed(1)} → ${phFinal.toFixed(1)}`,
+        c0: c0,
+        ce: Number(ce.toFixed(3))
+      };
+    }
+
+    function renderKineticChart(c0, ceFinal, selectedTime, faoLimit) {
+      const svg = document.getElementById('sim-kinetic-svg');
+      const padL = 44, padR = 16, padT = 16, padB = 26;
+      const w = 460 - padL - padR;
+      const h = 175 - padT - padB;
+
+      // Generate 12 points along curve
+      const points = [];
+      const steps = 12;
+      const totalRemove = c0 - ceFinal;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const t = frac * selectedTime;
+        const kFrac = t / (t + 28);
+        const normK = selectedTime / (selectedTime + 28);
+        const ct = c0 - totalRemove * (normK > 0 ? kFrac / normK : 0);
+        const x = padL + frac * w;
+        const y = padT + (1 - ct / Math.max(c0, 0.1)) * h;
+        points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+
+      const faoY = padT + (1 - Math.min(c0, faoLimit) / Math.max(c0, 0.1)) * h;
+
+      svg.innerHTML = `
+        <!-- Grid lines -->
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + h}" stroke="#334155" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#334155" stroke-width="1.5" />
+        <!-- FAO Limit Reference Line -->
+        ${faoLimit <= c0 ? `
+          <line x1="${padL}" y1="${faoY}" x2="${padL + w}" y2="${faoY}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 4" />
+          <text x="${padL + w - 4}" y="${Math.max(padT + 10, faoY - 4)}" text-anchor="end" fill="#fbbf24" font-size="8.5" font-family="monospace">FAO Limit (${faoLimit} mg/L)</text>
+        ` : ''}
+        <!-- Kinetic Concentration Decay Curve -->
+        <polyline fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${points.join(' ')}" />
+        <!-- End Point Marker -->
+        <circle cx="${padL + w}" cy="${points[points.length - 1].split(',')[1]}" r="4.5" fill="#34d399" stroke="#020617" stroke-width="1.5" />
+        <!-- Labels -->
+        <text x="${padL - 6}" y="${padT + 6}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">${c0.toFixed(0)}</text>
+        <text x="${padL - 6}" y="${padT + h}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">0</text>
+        <text x="${padL}" y="${padT + h + 16}" fill="#94a3b8" font-size="8.5" font-family="monospace">0 min</text>
+        <text x="${padL + w}" y="${padT + h + 16}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-family="monospace">${selectedTime} min</text>
+      `;
+    }
+
+    function logSimToObservationTable() {
+      if (!lastSimResult) return;
+      observationRows.push({ ...lastSimResult });
+      renderObservationTable();
+      showToast(`Logged ${lastSimResult.amendment} run into Observation Table!`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SLIDE 6: INTERACTIVE OBSERVATION TABLE & CALCULATOR
+    // -------------------------------------------------------------------------
+    const DEFAULT_OBS_ROWS = [
+      { amendment: 'Control', dose: 0, phText: '6.0 → 6.0', c0: 25.0, ce: 24.6 },
+      { amendment: 'Rice Husk Biochar', dose: 10, phText: '6.0 → 7.5', c0: 25.0, ce: 1.85 },
+      { amendment: 'Natural Zeolite', dose: 10, phText: '6.0 → 6.4', c0: 25.0, ce: 2.40 },
+      { amendment: 'Activated Carbon', dose: 10, phText: '6.0 → 6.2', c0: 25.0, ce: 0.65 }
+    ];
+
+    let observationRows = JSON.parse(JSON.stringify(DEFAULT_OBS_ROWS));
+
+    function renderObservationTable() {
+      const tbody = document.getElementById('obs-table-body');
+      tbody.innerHTML = '';
+
+      observationRows.forEach((row, idx) => {
+        const c0 = parseFloat(row.c0) || 0;
+        const ce = parseFloat(row.ce) || 0;
+        const dose = parseFloat(row.dose) || 0;
+
+        // R = ((C0 - Ce) / C0) * 100
+        const removal = c0 > 0 ? Math.max(0, ((c0 - ce) / c0) * 100) : 0;
+        // Since V = 0.05 L and Dose = m / V => m / V = dose => qe = (C0 - Ce) / dose
+        const qe = dose > 0 ? Math.max(0, (c0 - ce) / dose) : 0;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/50 transition';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <input type="text" value="${row.amendment}" onchange="updateObsCell(${idx}, 'amendment', this.value)"
+              class="w-full bg-transparent border-b border-transparent focus:border-emerald-500 focus:outline-none font-sans font-semibold text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" step="0.5" min="0" value="${row.dose}" oninput="updateObsCell(${idx}, 'dose', this.value)"
+              class="w-20 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="text" value="${row.phText}" onchange="updateObsCell(${idx}, 'phText', this.value)"
+              class="w-24 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" step="0.1" min="0" value="${row.c0}" oninput="updateObsCell(${idx}, 'c0', this.value)"
+              class="w-20 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2.5 px-3">
+            <input type="number" step="0.01" min="0" value="${row.ce}" oninput="updateObsCell(${idx}, 'ce', this.value)"
+              class="w-20 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+          </td>
+          <td class="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">
+            ${removal.toFixed(1)}%
+          </td>
+          <td class="py-2.5 px-3 font-bold text-cyan-600 dark:text-cyan-400">
+            ${dose > 0 ? qe.toFixed(2) : '—'}
+          </td>
+          <td class="py-2.5 px-2 text-center">
+            <button onclick="deleteObsRow(${idx})" title="Remove row"
+              class="text-slate-400 hover:text-rose-500 text-xs font-bold px-2 py-1 rounded">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateObsCell(idx, field, val) {
+      observationRows[idx][field] = (field === 'amendment' || field === 'phText') ? val : parseFloat(val);
+      // Re-render only computed cells if numeric input to avoid losing cursor focus
+      if (field === 'dose' || field === 'c0' || field === 'ce') {
+        const tbody = document.getElementById('obs-table-body');
+        const tr = tbody.children[idx];
+        const row = observationRows[idx];
+        const c0 = parseFloat(row.c0) || 0;
+        const ce = parseFloat(row.ce) || 0;
+        const dose = parseFloat(row.dose) || 0;
+        const removal = c0 > 0 ? Math.max(0, ((c0 - ce) / c0) * 100) : 0;
+        const qe = dose > 0 ? Math.max(0, (c0 - ce) / dose) : 0;
+        tr.children[5].textContent = `${removal.toFixed(1)}%`;
+        tr.children[6].textContent = dose > 0 ? qe.toFixed(2) : '—';
+      }
+    }
+
+    function addObservationRow() {
+      observationRows.push({ amendment: 'Custom Amendment', dose: 10, phText: '6.0 → 6.8', c0: 25.0, ce: 3.5 });
+      renderObservationTable();
+      showToast('Added new row to Observation Table.');
+    }
+
+    function deleteObsRow(idx) {
+      if (observationRows.length <= 1) {
+        showToast('At least one row must remain in the table.');
+        return;
+      }
+      observationRows.splice(idx, 1);
+      renderObservationTable();
+    }
+
+    function resetObservationTable() {
+      observationRows = JSON.parse(JSON.stringify(DEFAULT_OBS_ROWS));
+      renderObservationTable();
+      showToast('Observation Table reset to default practical dataset.');
+    }
+
+    function copyObservationTable() {
+      const headers = ['Amendment', 'Dose (g/L)', 'pH initial -> final', 'C0 (mg/L)', 'Ce (mg/L)', 'Removal (%)', 'qe (mg/g)'];
+      const lines = [headers.join(',')];
+
+      observationRows.forEach(row => {
+        const c0 = parseFloat(row.c0) || 0;
+        const ce = parseFloat(row.ce) || 0;
+        const dose = parseFloat(row.dose) || 0;
+        const removal = c0 > 0 ? Math.max(0, ((c0 - ce) / c0) * 100).toFixed(1) : '0.0';
+        const qe = dose > 0 ? Math.max(0, (c0 - ce) / dose).toFixed(2) : '-';
+        lines.push([`"${row.amendment}"`, dose, `"${row.phText}"`, c0, ce, removal, qe].join(','));
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Observation Table copied to clipboard as CSV!');
+      } catch (err) {
+        showToast('Could not copy table automatically.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. SLIDE 8: VIVA SELF-ASSESSMENT QUIZ
+    // -------------------------------------------------------------------------
+    let quizAnswers = {};
+
+    function initQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = VIVA_QUESTIONS.map((item, qIdx) => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between space-y-3">
+          <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${item.q}</div>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="answerQuiz(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}"
+                class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-emerald-500 text-xs font-medium transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="q-${qIdx}-exp" class="hidden text-[11px] p-2.5 rounded-xl leading-relaxed"></div>
+        </div>
+      `).join('');
+      updateQuizScore();
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      quizAnswers[qIdx] = oIdx;
+      const item = VIVA_QUESTIONS[qIdx];
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+        if (idx === item.answer) {
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 text-xs font-bold transition';
+        } else if (idx === oIdx && oIdx !== item.answer) {
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-800 dark:text-rose-200 text-xs font-bold transition';
+        } else {
+          btn.className = 'w-full text-left px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 opacity-60 text-xs font-medium transition';
+        }
+      });
+
+      const exp = document.getElementById(`q-${qIdx}-exp`);
+      exp.classList.remove('hidden');
+      if (oIdx === item.answer) {
+        exp.className = 'text-[11px] p-2.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 leading-relaxed';
+        exp.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+      } else {
+        exp.className = 'text-[11px] p-2.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 leading-relaxed';
+        exp.innerHTML = `<strong>Review:</strong> ${item.explanation}`;
+      }
+
+      updateQuizScore();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      Object.keys(quizAnswers).forEach(k => {
+        if (quizAnswers[k] === VIVA_QUESTIONS[k].answer) score++;
+      });
+      document.getElementById('quiz-score-badge').textContent = `Score: ${score} / ${VIVA_QUESTIONS.length}`;
+    }
+
+    function resetQuiz() {
+      quizAnswers = {};
+      initQuiz();
+      showToast('Viva quiz reset.');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('resize', () => {
+      if (currentSlide === 1) resizeMechanismCanvas();
+    });
+
+    window.onload = function () {
+      initFaoSection();
+      setMechanism('adsorption');
+      setAmendmentCategory('all');
+      initLabSteps();
+      runBatchSim();
+      renderObservationTable();
+      initQuiz();
+      goToSlide(0);
+      animateMechanismCanvas();
+    };
+  </script>
+</body>
+</html>
