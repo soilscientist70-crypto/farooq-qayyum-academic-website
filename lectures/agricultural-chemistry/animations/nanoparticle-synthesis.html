@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#047857">
+    <meta name="description" content="BSc Soil Science Interactive Lecture Notes: Preparation of Nanoparticles in the Laboratory - Conventional vs. Green Synthesis using Neem Extract for Zinc and Iron Nanoparticles.">
+    <title>NanoSoil Lecture | Conventional vs. Green Nanoparticle Synthesis</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neem: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        soil: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            600: '#9a5b3c',
+                            800: '#5c3422',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Minimal Custom Animations for Scientific Diagrams & Virtual Lab -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Floating nanoparticle animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-8px) translateX(4px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        .animate-float-delay {
+            animation: floatSlow 4.2s ease-in-out 1s infinite;
+        }
+
+        /* Magnetic stirrer spin animation */
+        @keyframes spinStirrer {
+            0% { transform: scaleX(1); }
+            50% { transform: scaleX(0.2); }
+            100% { transform: scaleX(1); }
+        }
+        .stirrer-active {
+            animation: spinStirrer 0.35s linear infinite;
+            transform-origin: center;
+        }
+
+        /* Rising bubbles animation in beaker */
+        @keyframes riseBubble {
+            0% { transform: translateY(0); opacity: 0.8; }
+            100% { transform: translateY(-55px); opacity: 0; }
+        }
+        .bubble-rise {
+            animation: riseBubble 1.8s ease-in infinite;
+        }
+
+        /* Drip animation from pipette */
+        @keyframes dripDrop {
+            0% { transform: translateY(0); opacity: 1; }
+            85% { transform: translateY(62px); opacity: 1; }
+            100% { transform: translateY(68px); opacity: 0; }
+        }
+        .pipette-drip {
+            animation: dripDrop 1.2s ease-in infinite;
+        }
+
+        /* Fade in for section transitions */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-slide-up {
+            animation: fadeSlideUp 0.45s ease-out forwards;
+        }
+
+        /* Print Styles for Clean Student Handouts */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+            .lecture-section { display: block !important; page-break-inside: avoid; margin-bottom: 24px; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
+
+    <!-- ==================== TOP NAVIGATION BAR (PWA HEADER) ==================== -->
+    <header class="no-print sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Brand & Course Tag -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none" aria-label="Toggle Navigation">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neem-600 to-teal-700 flex items-center justify-center text-white shadow-md shrink-0">
+                        <!-- Custom Atom + Leaf Icon -->
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+                            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/>
+                            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/>
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">NanoSoil Lecture</h1>
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-neem-100 text-neem-800 dark:bg-neem-900/60 dark:text-neem-200">BSc Soil Science</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Conventional vs. Green Nanoparticle Synthesis</p>
+                    </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- View Mode Toggle (Slides vs. Full Notes) -->
+                    <button id="viewModeBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Switch between Slide View and Full Notes">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+                        <span id="viewModeLabel">Slide Mode</span>
+                    </button>
+
+                    <!-- Share Lecture Button -->
+                    <button id="shareBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-neem-600 hover:bg-neem-700 text-white shadow-sm transition" title="Share Lecture Link">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        <span class="hidden md:inline">Share</span>
+                    </button>
+
+                    <!-- Print / PDF Notes Button -->
+                    <button id="printBtn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Print / Save as PDF">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    </button>
+
+                    <!-- PWA Info / Install Button -->
+                    <button id="pwaInfoBtn" class="p-2 rounded-xl text-neem-700 dark:text-neem-400 hover:bg-neem-50 dark:hover:bg-neem-900/40 transition" title="Install as PWA / Web Sharing Guide">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Toggle Dark Mode">
+                        <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Lecture Progress Bar -->
+        <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+            <div id="progressBar" class="h-1 bg-gradient-to-r from-neem-500 to-teal-500 transition-all duration-300" style="width: 14%"></div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN APP CONTAINER ==================== -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+        <!-- SIDEBAR NAVIGATION (Desktop Sticky / Mobile Drawer) -->
+        <aside id="sidebar" class="no-print hidden lg:block lg:w-72 shrink-0">
+            <div class="sticky top-24 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3 px-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Lecture Modules</span>
+                    <span id="moduleCounter" class="text-xs font-semibold text-neem-600 dark:text-neem-400">1 / 7</span>
+                </div>
+                <nav id="moduleNav" class="space-y-1">
+                    <!-- Nav items dynamically bound by JS -->
+                    <button data-slide="0" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-neem-100 text-neem-700 dark:bg-neem-900/50 dark:text-neem-300">1</span>
+                        <span class="truncate">Introduction & Basics</span>
+                    </button>
+                    <button data-slide="1" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">2</span>
+                        <span class="truncate">Top-Down vs. Bottom-Up</span>
+                    </button>
+                    <button data-slide="2" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">3</span>
+                        <span class="truncate">Conventional Synthesis</span>
+                    </button>
+                    <button data-slide="3" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">4</span>
+                        <span class="truncate">Green Synthesis & Neem</span>
+                    </button>
+                    <button data-slide="4" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">5</span>
+                        <span class="truncate">Virtual Lab: Zn & Fe NPs</span>
+                    </button>
+                    <button data-slide="5" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">6</span>
+                        <span class="truncate">Comparison & Soil Impact</span>
+                    </button>
+                    <button data-slide="6" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">7</span>
+                        <span class="truncate">Soil Uses & Self-Check Quiz</span>
+                    </button>
+                </nav>
+
+                <!-- Quick Study Tip Card -->
+                <div class="mt-5 p-3.5 rounded-xl bg-gradient-to-br from-neem-50 to-teal-50 dark:from-neem-950/60 dark:to-slate-800 border border-neem-200/70 dark:border-neem-800/50">
+                    <div class="flex items-center gap-2 text-neem-800 dark:text-neem-300 font-semibold text-xs mb-1">
+                        <span>🌱</span> PWA Offline Ready
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Use <strong>Left / Right Arrow keys</strong> or swipe to navigate slides. Click <strong>Print</strong> to save clean BSc study notes.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN LECTURE CONTENT ==================== -->
+        <main class="flex-1 min-w-0 space-y-6">
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 1: INTRODUCTION TO NANOPARTICLES IN SOIL SCIENCE               -->
+            <!-- ===================================================================== -->
+            <section id="slide-0" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neem-100 dark:bg-neem-900/50 text-neem-800 dark:text-neem-200 text-xs font-semibold mb-4">
+                    <span>Module 1 of 7</span> • <span>Fundamentals</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-3">
+                    Preparation of Nanoparticles in the Laboratory: Conventional vs. Green Synthesis
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-base leading-relaxed mb-6">
+                    Welcome to today's BSc Soil Science lecture! In modern agriculture and soil chemistry, <strong>nanotechnology</strong> is transforming how we supply micronutrients (like Zinc and Iron) to crops and how we clean polluted soils. Before applying nanoparticles to soil, we must understand how they are prepared in the laboratory.
+                </p>
+
+                <!-- Animated Scale Visual Card -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                            <span class="text-xl">🔬</span> What is a Nanoparticle?
+                        </h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                            A <strong>nanoparticle (NP)</strong> is an ultrafine particle with at least one dimension between <strong>1 and 100 nanometers (nm)</strong>.
+                        </p>
+                        <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                            <li class="flex items-start gap-2">
+                                <span class="text-neem-600 font-bold">•</span>
+                                <span><strong>1 nanometer (nm)</strong> = 10<sup>-9</sup> meters (one-billionth of a meter).</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-neem-600 font-bold">•</span>
+                                <span>A human hair is ~80,000 nm wide; a soil clay particle is &lt;2,000 nm.</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-neem-600 font-bold">•</span>
+                                <span><strong>Key Superpower:</strong> Extremely high <em>surface-area-to-volume ratio</em>, making them highly reactive and easily absorbed by plant roots.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Interactive Size Comparison SVG Animation -->
+                    <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-950 text-white flex flex-col justify-between relative overflow-hidden">
+                        <div class="z-10">
+                            <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold">Visual Scale in Soil Science</span>
+                            <h3 class="text-lg font-bold mt-1">Soil Particles vs. Nanoparticles</h3>
+                        </div>
+                        <svg viewBox="0 0 320 130" class="w-full h-32 my-2 z-10">
+                            <!-- Sand Grain -->
+                            <circle cx="48" cy="70" r="36" fill="#d97706" fill-opacity="0.85" stroke="#fcd34d" stroke-width="2"/>
+                            <text x="48" y="74" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Sand</text>
+                            <text x="48" y="120" text-anchor="middle" fill="#a7f3d0" font-size="9">50,000 - 2,000,000 nm</text>
+
+                            <!-- Clay Particle -->
+                            <circle cx="155" cy="70" r="18" fill="#9a5b3c" stroke="#fdba74" stroke-width="2"/>
+                            <text x="155" y="74" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">Clay</text>
+                            <text x="155" y="120" text-anchor="middle" fill="#a7f3d0" font-size="9">&lt; 2,000 nm</text>
+
+                            <!-- Animated Nanoparticles Cluster -->
+                            <g class="animate-float">
+                                <circle cx="255" cy="60" r="5" fill="#34d399"/>
+                                <circle cx="268" cy="72" r="4" fill="#60a5fa"/>
+                                <circle cx="246" cy="76" r="4.5" fill="#f87171"/>
+                                <circle cx="262" cy="54" r="3.5" fill="#fbbf24"/>
+                                <circle cx="275" cy="62" r="4" fill="#34d399"/>
+                            </g>
+                            <text x="260" y="102" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Nanoparticles</text>
+                            <text x="260" y="120" text-anchor="middle" fill="#6ee7b7" font-size="9">1 - 100 nm</text>
+                        </svg>
+                        <p class="text-xs text-emerald-200/90 z-10">Because NPs are much smaller than soil pores and root openings, they improve nutrient use efficiency.</p>
+                    </div>
+                </div>
+
+                <!-- Learning Objectives -->
+                <div class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900">
+                    <h4 class="text-sm font-bold text-blue-900 dark:text-blue-200 mb-2">🎯 Today's Learning Objectives</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-blue-800 dark:text-blue-300">
+                        <div>1. Differentiate Top-Down &amp; Bottom-Up approaches.</div>
+                        <div>2. Understand Conventional chemical/physical methods.</div>
+                        <div>3. Learn Green Synthesis using <em>Neem</em> leaf extract.</div>
+                        <div>4. Master lab steps for Zinc (ZnO) &amp; Iron (Fe) NPs.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 2: TOP-DOWN VS. BOTTOM-UP APPROACHES                           -->
+            <!-- ===================================================================== -->
+            <section id="slide-1" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-xs font-semibold mb-4">
+                    <span>Module 2 of 7</span> • <span>Core Concepts</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+                    Two Main Routes to Make Nanoparticles
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-6">
+                    Whether you use a high-tech factory or a simple soil chemistry lab, nanoparticle preparation always follows one of two fundamental strategies: breaking big things down, or building small atoms up.
+                </p>
+
+                <!-- Interactive Toggle Animation -->
+                <div class="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h3 class="font-bold text-slate-900 dark:text-white">Interactive Process Visualizer</h3>
+                        <div class="inline-flex rounded-xl bg-slate-200 dark:bg-slate-700 p-1">
+                            <button id="btnTopDown" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition">Top-Down (Breaking)</button>
+                            <button id="btnBottomUp" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition">Bottom-Up (Building)</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic SVG Stage -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col items-center">
+                        <svg id="approachSvg" viewBox="0 0 500 150" class="w-full max-w-xl h-36">
+                            <!-- Content injected by JS -->
+                        </svg>
+                        <p id="approachCaption" class="text-xs sm:text-sm text-center text-slate-600 dark:text-slate-300 mt-2 font-medium"></p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20">
+                        <h4 class="font-bold text-amber-900 dark:text-amber-300 mb-2">1. Top-Down Approach (Destructive)</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-2">
+                            Starts with a <strong>bulk solid material</strong> (like a chunk of iron or zinc) and breaks it down physically into nano-sized pieces.
+                        </p>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li>• <strong>Examples:</strong> Ball milling, laser ablation, grinding.</li>
+                            <li>• <strong>Drawback:</strong> High energy cost, uneven particle shapes, surface defects.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-neem-200 dark:border-neem-900/60 bg-neem-50/60 dark:bg-neem-950/20">
+                        <h4 class="font-bold text-neem-900 dark:text-neem-300 mb-2">2. Bottom-Up Approach (Constructive)</h4>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-2">
+                            Starts with <strong>dissolved metal ions</strong> (atoms/molecules in solution) and builds them up step-by-step into nanoparticles.
+                        </p>
+                        <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                            <li>• <strong>Examples:</strong> Chemical reduction, Sol-Gel, <strong>Green Synthesis (Plant extracts)</strong>.</li>
+                            <li>• <strong>Advantage:</strong> Better control of size, uniform shape, less waste.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 3: CONVENTIONAL SYNTHESIS IN THE LABORATORY                    -->
+            <!-- ===================================================================== -->
+            <section id="slide-2" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 text-xs font-semibold mb-4">
+                    <span>Module 3 of 7</span> • <span>Traditional Methods</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+                    Conventional Laboratory Synthesis
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-6">
+                    Conventional methods rely on <strong>synthetic chemicals</strong> or <strong>heavy physical machinery</strong> to reduce metal salts into nanoparticles and prevent them from clumping together (agglomeration).
+                </p>
+
+                <!-- 3 Key Conventional Methods -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <div class="text-2xl mb-2">🧪</div>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Chemical Reduction</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Metal salt (e.g., FeCl<sub>3</sub> or ZnSO<sub>4</sub>) is mixed with strong synthetic reducing agents like <strong>Sodium Borohydride (NaBH<sub>4</sub>)</strong> or <strong>Hydrazine</strong>.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <div class="text-2xl mb-2">💧</div>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Co-Precipitation / Sol-Gel</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Uses strong bases like <strong>NaOH</strong> or <strong>NH<sub>4</sub>OH</strong> and organic solvents to precipitate metal hydroxides, followed by high-temperature calcination (400–600 °C).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                        <div class="text-2xl mb-2">⚙️</div>
+                        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-1">Physical Ball Milling</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Heavy steel balls grind bulk zinc or iron oxide powders inside a high-speed rotating drum for several hours.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Chemical Reaction Box -->
+                <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 font-mono text-xs sm:text-sm mb-6 overflow-x-auto">
+                    <div class="text-slate-400 text-xs mb-1">// Example: Conventional Chemical Synthesis of Nano-Iron (nZVI)</div>
+                    <div>4Fe<sup>3+</sup> + 3BH<sub>4</sub><sup>-</sup> + 9H<sub>2</sub>O  <span class="text-rose-400 font-bold">→</span>  <span class="text-emerald-400 font-bold">4Fe<sup>0</sup> (Nano)↓</span> + 3H<sub>2</sub>BO<sub>3</sub><sup>-</sup> + 12H<sup>+</sup> + 6H<sub>2</sub>↑</div>
+                </div>
+
+                <!-- Why Soil Scientists Worry About Conventional Methods -->
+                <div class="p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/70">
+                    <h4 class="font-bold text-rose-900 dark:text-rose-200 text-sm mb-2 flex items-center gap-2">
+                        <span>⚠️</span> Limitations for Soil &amp; Agricultural Use
+                    </h4>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-rose-800 dark:text-rose-300">
+                        <li>• <strong>Toxic Residues:</strong> NaBH<sub>4</sub> and synthetic stabilizers (like CTAB) can harm beneficial soil microbes (<em>Rhizobium</em>, mycorrhizae).</li>
+                        <li>• <strong>High Cost:</strong> Expensive analytical-grade reagents and high electricity consumption.</li>
+                        <li>• <strong>Hazardous Byproducts:</strong> Produces flammable H<sub>2</sub> gas and toxic liquid lab waste.</li>
+                        <li>• <strong>Low Biocompatibility:</strong> Can cause phytotoxicity (root burn) in sensitive seedlings.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 4: GREEN SYNTHESIS USING NEEM EXTRACT                          -->
+            <!-- ===================================================================== -->
+            <section id="slide-3" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neem-100 dark:bg-neem-900/50 text-neem-800 dark:text-neem-200 text-xs font-semibold mb-4">
+                    <span>Module 4 of 7</span> • <span>Eco-Friendly Chemistry</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+                    Green Synthesis Using Neem Extract (<em>Azadirachta indica</em>)
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-6">
+                    <strong>Green synthesis</strong> replaces toxic laboratory chemicals with natural biological extracts—most commonly plant leaves, roots, or microbes. In South Asia and worldwide, <strong>Neem (<em>Azadirachta indica</em>)</strong> is a superstar plant for preparing soil-safe nanoparticles!
+                </p>
+
+                <!-- How Neem Works: 2-in-1 Natural Chemistry -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="p-5 rounded-2xl bg-neem-50 dark:bg-neem-950/40 border border-neem-200 dark:border-neem-800">
+                        <h3 class="font-bold text-neem-900 dark:text-neem-200 text-base mb-2">🌿 Why Neem Leaves?</h3>
+                        <p class="text-sm text-slate-700 dark:text-slate-300 mb-3">
+                            Neem leaves are abundant, free, non-toxic, and packed with active <strong>phytochemicals</strong>:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold text-neem-700 dark:text-neem-300 border border-neem-200 dark:border-neem-800">Azadirachtin</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold text-neem-700 dark:text-neem-300 border border-neem-200 dark:border-neem-800">Flavonoids (Quercetin)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold text-neem-700 dark:text-neem-300 border border-neem-200 dark:border-neem-800">Terpenoids</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold text-neem-700 dark:text-neem-300 border border-neem-200 dark:border-neem-800">Polyphenols</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-xs font-semibold text-neem-700 dark:text-neem-300 border border-neem-200 dark:border-neem-800">Tannins &amp; Saponins</span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800">
+                        <h3 class="font-bold text-teal-900 dark:text-teal-200 text-base mb-2">⚡ Dual Role of Phytochemicals</h3>
+                        <ol class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+                            <li>
+                                <strong class="text-teal-800 dark:text-teal-300">1. Bio-Reducing Agent:</strong>
+                                Hydroxyl (-OH) groups in Neem polyphenols donate electrons to metal ions (Zn<sup>2+</sup> or Fe<sup>3+</sup>/Fe<sup>2+</sup>), converting them into nanoparticles.
+                            </li>
+                            <li>
+                                <strong class="text-teal-800 dark:text-teal-300">2. Natural Capping / Stabilizing Agent:</strong>
+                                Neem molecules wrap around the newly formed nanoparticle like a protective coat, stopping them from clumping together!
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Mechanism Flow -->
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">3-Stage Green Synthesis Mechanism</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-sm mb-2">1</div>
+                            <div class="font-bold text-sm text-slate-900 dark:text-white">Activation (Reduction)</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Metal ions (Zn<sup>2+</sup> / Fe<sup>3+</sup>) accept electrons from Neem extract and form neutral nuclei.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 font-bold flex items-center justify-center text-sm mb-2">2</div>
+                            <div class="font-bold text-sm text-slate-900 dark:text-white">Growth (Nucleation)</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tiny nuclei combine into stable nano-crystals (typically 15–60 nm in size).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="w-8 h-8 mx-auto rounded-full bg-neem-100 dark:bg-neem-900 text-neem-700 dark:text-neem-300 font-bold flex items-center justify-center text-sm mb-2">3</div>
+                            <div class="font-bold text-sm text-slate-900 dark:text-white">Termination (Capping)</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Neem flavonoids coat the particle surface, defining its final shape &amp; preventing clumping.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 5: INTERACTIVE VIRTUAL LAB (NEEM + ZINC & IRON NANOPARTICLES)  -->
+            <!-- ===================================================================== -->
+            <section id="slide-4" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 text-xs font-semibold mb-4">
+                    <span>Module 5 of 7</span> • <span>Interactive Virtual Lab</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                            Lab Preparation: Zinc &amp; Iron NPs
+                        </h2>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                            Select a nanoparticle below and click through each laboratory step to observe the animated synthesis!
+                        </p>
+                    </div>
+
+                    <!-- Metal Selector Tabs -->
+                    <div class="inline-flex rounded-2xl bg-slate-100 dark:bg-slate-800 p-1.5 shrink-0 self-start">
+                        <button id="selectZnBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition">
+                            Zinc (ZnO NPs)
+                        </button>
+                        <button id="selectFeBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">
+                            Iron (Fe NPs)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Virtual Lab Bench Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- Animated Beaker & Equipment Stage -->
+                    <div class="lg:col-span-5 bg-gradient-to-b from-slate-900 to-slate-800 rounded-2xl p-5 flex flex-col items-center justify-between text-white relative overflow-hidden border border-slate-700">
+                        <div class="w-full flex items-center justify-between text-xs mb-2">
+                            <span id="labMetalBadge" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30">Zinc Oxide (ZnO)</span>
+                            <span id="labTempBadge" class="px-2.5 py-1 rounded-lg bg-slate-700 text-amber-300 font-mono">25 °C</span>
+                        </div>
+
+                        <!-- Interactive Lab SVG -->
+                        <svg id="labSvg" viewBox="0 0 260 220" class="w-full max-w-[260px] h-52 my-1">
+                            <!-- Pipette / Dropper (Visible during Step 2 & 3) -->
+                            <g id="svgPipette" opacity="0" class="transition-opacity duration-500">
+                                <rect x="124" y="5" width="12" height="32" rx="3" fill="#94a3b8"/>
+                                <polygon points="124,37 136,37 132,56 128,56" fill="#cbd5e1"/>
+                                <circle id="svgDrop" cx="130" cy="60" r="4.5" fill="#10b981" class="pipette-drip"/>
+                            </g>
+
+                            <!-- Beaker Liquid -->
+                            <rect id="svgLiquid" x="76" y="112" width="108" height="64" rx="4" fill="#d1fae5" class="transition-all duration-700"/>
+
+                            <!-- Precipitate / Sediment Layer at bottom -->
+                            <rect id="svgPrecipitate" x="76" y="164" width="108" height="12" rx="3" fill="#ffffff" opacity="0" class="transition-all duration-700"/>
+
+                            <!-- Rising Bubbles (Visible when heating) -->
+                            <g id="svgBubbles" opacity="0" class="transition-opacity duration-500">
+                                <circle cx="100" cy="160" r="3" fill="#ffffff" fill-opacity="0.6" class="bubble-rise"/>
+                                <circle cx="130" cy="165" r="4" fill="#ffffff" fill-opacity="0.5" class="bubble-rise" style="animation-delay:0.5s"/>
+                                <circle cx="155" cy="158" r="2.5" fill="#ffffff" fill-opacity="0.6" class="bubble-rise" style="animation-delay:1s"/>
+                            </g>
+
+                            <!-- Suspended Nanoparticles Dots -->
+                            <g id="svgParticles" opacity="0" class="transition-opacity duration-700">
+                                <circle cx="95" cy="130" r="2.5" fill="#f8fafc" class="animate-float"/>
+                                <circle cx="120" cy="145" r="2.5" fill="#f8fafc" class="animate-float-delay"/>
+                                <circle cx="148" cy="128" r="2.5" fill="#f8fafc" class="animate-float"/>
+                                <circle cx="162" cy="150" r="2.5" fill="#f8fafc" class="animate-float-delay"/>
+                                <circle cx="110" cy="125" r="2" fill="#f8fafc" class="animate-float"/>
+                            </g>
+
+                            <!-- Magnetic Stirrer Bar -->
+                            <rect id="svgStirBar" x="116" y="166" width="28" height="6" rx="3" fill="#f8fafc" opacity="0"/>
+
+                            <!-- Glass Beaker Outline -->
+                            <path d="M70 72 L75 72 L75 174 Q75 178 80 178 L180 178 Q185 178 185 174 L185 72 L190 72" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Beaker Graduation Marks -->
+                            <line x1="82" y1="100" x2="92" y2="100" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="82" y1="125" x2="96" y2="125" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="82" y1="150" x2="92" y2="150" stroke="#94a3b8" stroke-width="1.5"/>
+
+                            <!-- Hot Plate / Magnetic Stirrer Base -->
+                            <rect x="52" y="180" width="156" height="28" rx="6" fill="#334155" stroke="#475569" stroke-width="2"/>
+                            <circle id="svgHeatLed" cx="76" cy="194" r="4.5" fill="#64748b"/>
+                            <circle id="svgStirLed" cx="96" cy="194" r="4.5" fill="#64748b"/>
+                            <rect x="135" y="189" width="55" height="10" rx="3" fill="#1e293b"/>
+                        </svg>
+
+                        <!-- Visual Color Indicator -->
+                        <div class="w-full bg-slate-950/60 rounded-xl p-3 text-center border border-slate-700/70">
+                            <div class="text-[11px] uppercase tracking-wider text-slate-400">Visual Observation</div>
+                            <div id="labObservation" class="text-xs sm:text-sm font-semibold text-emerald-300 mt-0.5">Clear greenish-yellow Neem extract prepared</div>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Lab Protocol Controller -->
+                    <div class="lg:col-span-7 flex flex-col justify-between bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <!-- Step Pills -->
+                            <div id="labStepPills" class="flex flex-wrap gap-2 mb-4">
+                                <!-- Generated by JS -->
+                            </div>
+
+                            <h3 id="labStepTitle" class="text-lg font-bold text-slate-900 dark:text-white mb-2">
+                                Step 1: Prepare Neem Leaf Extract
+                            </h3>
+                            <p id="labStepDesc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                                <!-- Filled by JS -->
+                            </p>
+
+                            <!-- Chemicals & Conditions Box -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <div class="text-[11px] font-bold uppercase text-slate-400">Reagents / Materials</div>
+                                    <div id="labReagents" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 mt-1"></div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    <div class="text-[11px] font-bold uppercase text-slate-400">Lab Condition</div>
+                                    <div id="labCondition" class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 mt-1"></div>
+                                </div>
+                            </div>
+
+                            <!-- Simple Chemical Equation -->
+                            <div class="p-3 rounded-xl bg-neem-50 dark:bg-neem-950/50 border border-neem-200 dark:border-neem-800 text-xs sm:text-sm font-mono text-neem-900 dark:text-neem-200">
+                                <span class="font-sans font-bold text-xs uppercase mr-1">Reaction:</span>
+                                <span id="labEquation"></span>
+                            </div>
+                        </div>
+
+                        <!-- Step Navigation Buttons -->
+                        <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-200 dark:border-slate-700">
+                            <button id="labPrevBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition disabled:opacity-40">
+                                ← Previous Step
+                            </button>
+                            <span id="labStepCounter" class="text-xs font-bold text-slate-500">Step 1 of 5</span>
+                            <button id="labNextBtn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-neem-600 hover:bg-neem-700 text-white shadow-sm transition disabled:opacity-40">
+                                Next Step →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 6: CONVENTIONAL VS. GREEN SYNTHESIS COMPARISON                 -->
+            <!-- ===================================================================== -->
+            <section id="slide-5" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 text-xs font-semibold mb-4">
+                    <span>Module 6 of 7</span> • <span>Exam Comparison</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+                    Conventional vs. Green Synthesis: Side-by-Side
+                </h2>
+                <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mb-5">
+                    A high-yield comparison table for BSc Soil Science exams. Notice why green synthesis is strongly preferred for soil and crop applications.
+                </p>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700 mb-6">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                <th class="p-3.5 font-bold border-b border-slate-200 dark:border-slate-700">Feature</th>
+                                <th class="p-3.5 font-bold border-b border-slate-200 dark:border-slate-700 text-rose-700 dark:text-rose-300">Conventional Synthesis</th>
+                                <th class="p-3.5 font-bold border-b border-slate-200 dark:border-slate-700 text-neem-700 dark:text-neem-300">Green Synthesis (Neem)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Reducing Agent</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">Toxic chemicals (NaBH<sub>4</sub>, Hydrazine, NaOH)</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Natural phytochemicals (Flavonoids, Azadirachtin)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Capping / Stabilizer</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">Synthetic polymers (PVP, CTAB) needed separately</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Built-in! Neem extract acts as both reducer &amp; stabilizer</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Energy &amp; Temp</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">High temperature / pressure or heavy milling</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Low energy (Room temp to 60–80 °C)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Cost</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">Expensive reagents &amp; specialized equipment</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Very low cost (local Neem leaves + basic glassware)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Soil &amp; Crop Safety</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">Risk of toxicity to soil microbes &amp; plant roots</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Biocompatible, eco-friendly, safe for rhizosphere</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="p-3.5 font-semibold">Size Uniformity</td>
+                                <td class="p-3.5 text-slate-600 dark:text-slate-300">Very precise and tightly controlled</td>
+                                <td class="p-3.5 text-slate-700 dark:text-slate-200 font-medium">Slightly variable (depends on plant batch &amp; pH)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Characterization Note -->
+                <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
+                    <h4 class="font-bold text-indigo-900 dark:text-indigo-200 text-sm mb-1.5">🔍 How do we confirm Nanoparticles were formed in the lab?</h4>
+                    <p class="text-xs sm:text-sm text-indigo-800 dark:text-indigo-300 leading-relaxed">
+                        1. <strong>Visual Color Change:</strong> Instant dark black/brown for Iron NPs; milky white precipitate for ZnO NPs.<br>
+                        2. <strong>UV-Vis Spectroscopy:</strong> Checks characteristic absorption peak (~350–380 nm for ZnO; ~280–320 nm for Fe NPs).<br>
+                        3. <strong>SEM / TEM &amp; XRD:</strong> Measures exact particle size (nm), shape, and crystalline purity.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- MODULE 7: SOIL SCIENCE APPLICATIONS & INTERACTIVE QUIZ                -->
+            <!-- ===================================================================== -->
+            <section id="slide-6" class="lecture-section fade-slide-up bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200 text-xs font-semibold mb-4">
+                    <span>Module 7 of 7</span> • <span>Applications &amp; Assessment</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+                    Applications in Soil Science &amp; Quick Quiz
+                </h2>
+
+                <!-- Applications Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="p-5 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900">
+                        <h3 class="font-bold text-blue-900 dark:text-blue-200 text-base mb-2">🌾 Green Zinc Oxide (ZnO) NPs in Soil</h3>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                            <li>• <strong>Fixes Zinc Deficiency:</strong> Calcareous/alkaline soils (high pH) lock up regular ZnSO<sub>4</sub>. Nano-ZnO stays available longer.</li>
+                            <li>• <strong>Nano-Fertilizer:</strong> Boosts auxin synthesis, seed germination, and grain zinc content (biofortification) in wheat, rice, and maize.</li>
+                            <li>• <strong>Antimicrobial Bonus:</strong> Neem-coated ZnO NPs help suppress soil-borne fungal pathogens.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
+                        <h3 class="font-bold text-amber-900 dark:text-amber-200 text-base mb-2">🌍 Green Iron (Fe / Fe<sub>3</sub>O<sub>4</sub>) NPs in Soil</h3>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                            <li>• <strong>Cures Iron Chlorosis:</strong> Supplies bio-available iron for chlorophyll formation in citrus, orchards, and field crops.</li>
+                            <li>• <strong>Soil Remediation:</strong> Green nano-iron adsorbs and detoxifies heavy metals (Arsenic, Chromium, Lead) and pesticides in polluted soils.</li>
+                            <li>• <strong>Improved Soil Health:</strong> Less leaching into groundwater compared to conventional chelated fertilizers.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Interactive BSc Self-Check Quiz -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">📝 BSc Quick Self-Check Quiz</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Test your understanding of today's lecture!</p>
+                        </div>
+                        <span id="quizScoreBadge" class="px-3 py-1 rounded-full bg-neem-100 dark:bg-neem-900 text-neem-800 dark:text-neem-200 text-xs font-bold">Score: 0 / 5</span>
+                    </div>
+
+                    <div id="quizContainer" class="space-y-4">
+                        <!-- Quiz questions injected by JS -->
+                    </div>
+
+                    <div class="mt-5 flex items-center justify-between">
+                        <button id="resetQuizBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 transition">
+                            Reset Quiz
+                        </button>
+                        <span id="quizFeedbackMsg" class="text-xs sm:text-sm font-semibold text-neem-700 dark:text-neem-300"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== SLIDE FOOTER CONTROLS ==================== -->
+            <div id="slideControls" class="no-print flex items-center justify-between gap-4 pt-2 pb-10">
+                <button id="prevSlideBtn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition disabled:opacity-40">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    Previous
+                </button>
+
+                <span id="footerSlideStatus" class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">Module 1 of 7</span>
+
+                <button id="nextSlideBtn" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-semibold bg-neem-600 hover:bg-neem-700 text-white shadow-md transition disabled:opacity-40">
+                    Next
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== PWA & SHARING GUIDE MODAL ==================== -->
+    <div id="pwaModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>📱</span> PWA &amp; Website Sharing
+                </h3>
+                <button id="closePwaModal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                This interactive lecture includes an embedded <strong>Web App Manifest</strong> so it behaves like a Progressive Web App (PWA) when hosted on your university website, GitHub Pages, or Netlify.
+            </p>
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl mb-4">
+                <div><strong>1. Host Online:</strong> Upload this single <code>.html</code> file to any HTTPS website or LMS.</div>
+                <div><strong>2. Install on Phone:</strong> Students open the link in Chrome/Safari and tap <em>"Add to Home Screen"</em>.</div>
+                <div><strong>3. Share Easily:</strong> Use the green <strong>Share</strong> button in the header to send the link via WhatsApp or email.</div>
+            </div>
+            <button id="installPwaActionBtn" class="hidden w-full mb-2 py-2.5 rounded-xl bg-neem-600 hover:bg-neem-700 text-white font-semibold text-sm transition">
+                Install Lecture App Now
+            </button>
+            <button id="closePwaModalBottom" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition">
+                Got it
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION (NO ALERT) ==================== -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg">Link copied to clipboard!</span>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* =================================================================
+               1. DYNAMIC PWA MANIFEST INJECTION (Single-File PWA Support)
+            ================================================================= */
+            try {
+                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#047857"/><circle cx="96" cy="96" r="18" fill="#ffffff"/><ellipse cx="96" cy="96" rx="64" ry="26" fill="none" stroke="#a7f3d0" stroke-width="8" transform="rotate(30 96 96)"/><ellipse cx="96" cy="96" rx="64" ry="26" fill="none" stroke="#a7f3d0" stroke-width="8" transform="rotate(-30 96 96)"/></svg>`;
+                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+                const manifest = {
+                    name: 'NanoSoil: Nanoparticle Synthesis Lecture',
+                    short_name: 'NanoSoil',
+                    description: 'BSc Soil Science interactive lecture on Conventional vs. Green Nanoparticle Synthesis using Neem Extract.',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#047857',
+                    icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+            } catch (err) {
+                console.warn('PWA manifest injection skipped:', err);
+            }
+
+            // Capture PWA install prompt if supported by browser
+            let deferredPrompt = null;
+            const installPwaActionBtn = document.getElementById('installPwaActionBtn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installPwaActionBtn.classList.remove('hidden');
+            });
+
+            installPwaActionBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installPwaActionBtn.classList.add('hidden');
+                showToast('App installation triggered!', '📱');
+            });
+
+            /* =================================================================
+               2. SLIDE NAVIGATION & VIEW MODE STATE
+            ================================================================= */
+            const sections = Array.from(document.querySelectorAll('.lecture-section'));
+            const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
+            const progressBar = document.getElementById('progressBar');
+            const moduleCounter = document.getElementById('moduleCounter');
+            const footerSlideStatus = document.getElementById('footerSlideStatus');
+            const prevSlideBtn = document.getElementById('prevSlideBtn');
+            const nextSlideBtn = document.getElementById('nextSlideBtn');
+            const viewModeBtn = document.getElementById('viewModeBtn');
+            const viewModeLabel = document.getElementById('viewModeLabel');
+            const slideControls = document.getElementById('slideControls');
+            const sidebar = document.getElementById('sidebar');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+            let currentSlide = 0;
+            let isSlideMode = true; // Default: clean animated slide-by-slide lecture
+
+            function updateSlideDisplay() {
+                if (isSlideMode) {
+                    sections.forEach((sec, idx) => {
+                        sec.style.display = idx === currentSlide ? 'block' : 'none';
+                    });
+                    slideControls.classList.remove('hidden');
+                } else {
+                    sections.forEach((sec) => {
+                        sec.style.display = 'block';
+                    });
+                    slideControls.classList.add('hidden');
+                }
+
+                // Update sidebar highlights
+                navBtns.forEach((btn, idx) => {
+                    const numBadge = btn.querySelector('span:first-child');
+                    if (idx === currentSlide) {
+                        btn.classList.add('bg-neem-50', 'dark:bg-neem-950/60', 'text-neem-800', 'dark:text-neem-200', 'font-semibold');
+                        btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                        numBadge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-neem-600 text-white shrink-0';
+                    } else {
+                        btn.classList.remove('bg-neem-50', 'dark:bg-neem-950/60', 'text-neem-800', 'dark:text-neem-200', 'font-semibold');
+                        btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                        numBadge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 shrink-0';
+                    }
+                });
+
+                const pct = ((currentSlide + 1) / sections.length) * 100;
+                progressBar.style.width = `${pct}%`;
+                moduleCounter.textContent = `${currentSlide + 1} / ${sections.length}`;
+                footerSlideStatus.textContent = `Module ${currentSlide + 1} of ${sections.length}`;
+                prevSlideBtn.disabled = currentSlide === 0;
+                nextSlideBtn.disabled = currentSlide === sections.length - 1;
+            }
+
+            function goToSlide(index) {
+                currentSlide = Math.max(0, Math.min(sections.length - 1, index));
+                updateSlideDisplay();
+                if (!isSlideMode) {
+                    sections[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+                // Close mobile menu if open
+                if (window.innerWidth < 1024) {
+                    sidebar.classList.add('hidden');
+                }
+            }
+
+            navBtns.forEach((btn) => {
+                btn.addEventListener('click', () => goToSlide(parseInt(btn.dataset.slide, 10)));
+            });
+            prevSlideBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+            nextSlideBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+            viewModeBtn.addEventListener('click', () => {
+                isSlideMode = !isSlideMode;
+                viewModeLabel.textContent = isSlideMode ? 'Slide Mode' : 'Full Notes';
+                updateSlideDisplay();
+                showToast(isSlideMode ? 'Switched to Slide Mode' : 'Showing All Lecture Notes', '📖');
+            });
+
+            mobileMenuBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden');
+            });
+
+            // Keyboard arrow navigation
+            document.addEventListener('keydown', (e) => {
+                if (!isSlideMode) return;
+                if (e.key === 'ArrowRight' && currentSlide < sections.length - 1) goToSlide(currentSlide + 1);
+                if (e.key === 'ArrowLeft' && currentSlide > 0) goToSlide(currentSlide - 1);
+            });
+
+            // Touch swipe navigation for mobile
+            let touchStartX = 0;
+            document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            document.addEventListener('touchend', (e) => {
+                if (!isSlideMode) return;
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 75) {
+                    if (diff < 0 && currentSlide < sections.length - 1) goToSlide(currentSlide + 1);
+                    if (diff > 0 && currentSlide > 0) goToSlide(currentSlide - 1);
+                }
+            }, { passive: true });
+
+            updateSlideDisplay();
+
+            /* =================================================================
+               3. MODULE 2: TOP-DOWN VS. BOTTOM-UP ANIMATED DIAGRAM
+            ================================================================= */
+            const btnTopDown = document.getElementById('btnTopDown');
+            const btnBottomUp = document.getElementById('btnBottomUp');
+            const approachSvg = document.getElementById('approachSvg');
+            const approachCaption = document.getElementById('approachCaption');
+
+            function renderApproach(mode) {
+                if (mode === 'topdown') {
+                    btnTopDown.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+                    btnBottomUp.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
+                    approachSvg.innerHTML = `
+                        <!-- Bulk Block -->
+                        <rect x="30" y="38" width="84" height="68" rx="10" fill="#d97706" fill-opacity="0.85"/>
+                        <text x="72" y="76" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Bulk Solid</text>
+                        <!-- Arrow 1 -->
+                        <path d="M130 72 L175 72" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5,4"/>
+                        <polygon points="175,66 187,72 175,78" fill="#94a3b8"/>
+                        <text x="155" y="58" text-anchor="middle" fill="#64748b" font-size="10">Milling</text>
+                        <!-- Powder Pieces -->
+                        <g class="animate-float">
+                            <rect x="205" y="45" width="24" height="24" rx="5" fill="#f59e0b"/>
+                            <rect x="235" y="55" width="22" height="22" rx="5" fill="#f59e0b"/>
+                            <rect x="214" y="76" width="24" height="22" rx="5" fill="#f59e0b"/>
+                        </g>
+                        <text x="232" y="122" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">Micro Powder</text>
+                        <!-- Arrow 2 -->
+                        <path d="M275 72 L320 72" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5,4"/>
+                        <polygon points="320,66 332,72 320,78" fill="#94a3b8"/>
+                        <text x="300" y="58" text-anchor="middle" fill="#64748b" font-size="10">Grinding</text>
+                        <!-- Nanoparticles -->
+                        <g class="animate-float-delay">
+                            <circle cx="370" cy="56" r="6" fill="#059669"/>
+                            <circle cx="390" cy="68" r="5" fill="#059669"/>
+                            <circle cx="366" cy="82" r="5.5" fill="#059669"/>
+                            <circle cx="388" cy="88" r="6" fill="#059669"/>
+                            <circle cx="410" cy="60" r="5" fill="#059669"/>
+                            <circle cx="412" cy="80" r="5.5" fill="#059669"/>
+                        </g>
+                        <text x="390" y="122" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold">Nanoparticles</text>
+                    `;
+                    approachCaption.textContent = 'Top-Down: Large bulk metal/mineral is physically crushed down into nano-sized fragments.';
+                } else {
+                    btnBottomUp.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition';
+                    btnTopDown.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition';
+                    approachSvg.innerHTML = `
+                        <!-- Metal Ions -->
+                        <g class="animate-float">
+                            <circle cx="52" cy="52" r="7" fill="#3b82f6"/>
+                            <circle cx="78" cy="64" r="7" fill="#3b82f6"/>
+                            <circle cx="58" cy="84" r="7" fill="#3b82f6"/>
+                            <circle cx="88" cy="88" r="7" fill="#3b82f6"/>
+                        </g>
+                        <text x="72" y="122" text-anchor="middle" fill="#3b82f6" font-size="11" font-weight="600">Metal Ions (Zn²⁺/Fe³⁺)</text>
+                        <!-- Arrow 1 -->
+                        <path d="M122 72 L172 72" stroke="#10b981" stroke-width="3" stroke-dasharray="5,4"/>
+                        <polygon points="172,66 184,72 172,78" fill="#10b981"/>
+                        <text x="150" y="56" text-anchor="middle" fill="#059669" font-size="10" font-weight="bold">+ Neem Extract</text>
+                        <!-- Nuclei Clusters -->
+                        <g class="animate-float-delay">
+                            <circle cx="222" cy="64" r="6" fill="#10b981"/><circle cx="232" cy="64" r="6" fill="#3b82f6"/>
+                            <circle cx="227" cy="74" r="6" fill="#3b82f6"/>
+                            <circle cx="255" cy="78" r="6" fill="#10b981"/><circle cx="264" cy="70" r="6" fill="#3b82f6"/>
+                        </g>
+                        <text x="242" y="122" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600">Nucleation</text>
+                        <!-- Arrow 2 -->
+                        <path d="M286 72 L334 72" stroke="#10b981" stroke-width="3" stroke-dasharray="5,4"/>
+                        <polygon points="334,66 346,72 334,78" fill="#10b981"/>
+                        <text x="312" y="56" text-anchor="middle" fill="#059669" font-size="10" font-weight="bold">Capping</text>
+                        <!-- Coated Stable Nanoparticles -->
+                        <g class="animate-float">
+                            <circle cx="385" cy="62" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
+                            <circle cx="385" cy="62" r="8" fill="#047857"/>
+                            <circle cx="422" cy="80" r="14" fill="#a7f3d0" stroke="#059669" stroke-width="2" stroke-dasharray="3,2"/>
+                            <circle cx="422" cy="80" r="8" fill="#047857"/>
+                        </g>
+                        <text x="404" y="122" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold">Green Coated NPs</text>
+                    `;
+                    approachCaption.textContent = 'Bottom-Up (Green Synthesis): Dissolved metal ions are reduced and stabilized by Neem phytochemicals into uniform nanoparticles.';
+                }
+            }
+
+            btnTopDown.addEventListener('click', () => renderApproach('topdown'));
+            btnBottomUp.addEventListener('click', () => renderApproach('bottomup'));
+            renderApproach('bottomup'); // Highlight green bottom-up by default
+
+            /* =================================================================
+               4. MODULE 5: INTERACTIVE VIRTUAL LAB (ZINC & IRON NPs)
+            ================================================================= */
+            const labProtocols = {
+                zn: {
+                    badge: 'Zinc Oxide (ZnO NPs)',
+                    badgeClass: 'px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 font-semibold border border-blue-500/30',
+                    equation: 'Zn(CH₃COO)₂ + Neem Phytochemicals → Zn(OH)₂ → ZnO NPs (White)',
+                    steps: [
+                        {
+                            title: 'Step 1: Prepare Neem Leaf Extract',
+                            desc: 'Wash 20 g of fresh Neem leaves thoroughly with distilled water to remove soil dust. Chop them finely, boil in 100 mL distilled water at 70 °C for 20 minutes, cool, and filter through Whatman No. 1 filter paper.',
+                            reagents: '20 g fresh Neem leaves + 100 mL distilled water',
+                            condition: '70 °C heating for 20 min, then filter',
+                            temp: '70 °C',
+                            liquidColor: '#86efac',
+                            precipitateColor: '#ffffff',
+                            precipitateOpacity: '0',
+                            pipette: false,
+                            bubbles: true,
+                            stirring: false,
+                            particles: false,
+                            obs: 'Clear greenish-yellow Neem extract obtained'
+                        },
+                        {
+                            title: 'Step 2: Dissolve Zinc Precursor Salt',
+                            desc: 'Prepare a 0.1 M Zinc Acetate Dihydrate (or Zinc Nitrate) solution by dissolving the salt in 100 mL distilled water under continuous magnetic stirring until completely clear.',
+                            reagents: '0.1 M Zinc Acetate [Zn(CH₃COO)₂·2H₂O]',
+                            condition: 'Room Temp (25 °C), Magnetic stirring 400 rpm',
+                            temp: '25 °C',
+                            liquidColor: '#e0f2fe',
+                            precipitateColor: '#ffffff',
+                            precipitateOpacity: '0',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: true,
+                            particles: false,
+                            obs: 'Colorless, transparent Zn²⁺ ion solution'
+                        },
+                        {
+                            title: 'Step 3: Add Neem Extract Dropwise',
+                            desc: 'Slowly add 20–30 mL of filtered Neem leaf extract dropwise into the stirring Zinc solution. Adjust pH to ~8–10 if needed. Neem flavonoids immediately begin reducing Zn²⁺ ions.',
+                            reagents: 'Zn²⁺ solution + 25 mL Neem leaf extract',
+                            condition: '60 °C warm stirring for 1–2 hours',
+                            temp: '60 °C',
+                            liquidColor: '#fef9c3',
+                            precipitateColor: '#ffffff',
+                            precipitateOpacity: '0.35',
+                            pipette: true,
+                            bubbles: false,
+                            stirring: true,
+                            particles: true,
+                            obs: 'Solution turns pale yellow & cloudy (nucleation begins)'
+                        },
+                        {
+                            title: 'Step 4: White Precipitate Formation',
+                            desc: 'Continue stirring at 60 °C. A dense, milky white precipitate of Zinc Hydroxide / Zinc Oxide nanoparticles settles at the bottom of the beaker, capped by Neem phytochemicals.',
+                            reagents: 'Suspended ZnO / Zn(OH)₂ nanoparticles',
+                            condition: 'Centrifuge at 6,000 rpm (15 min) & wash with ethanol/water',
+                            temp: '25 °C',
+                            liquidColor: '#f1f5f9',
+                            precipitateColor: '#ffffff',
+                            precipitateOpacity: '0.95',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: false,
+                            particles: true,
+                            obs: 'Thick white precipitate forms at bottom of beaker'
+                        },
+                        {
+                            title: 'Step 5: Drying & Calcination',
+                            desc: 'Dry the washed white paste in a hot air oven at 80 °C overnight (or calcine at 300–400 °C for 2 hours) to obtain pure, fine white Zinc Oxide (ZnO) Nanoparticle powder ready for soil testing!',
+                            reagents: 'Pure Green ZnO Nanoparticle Powder',
+                            condition: 'Oven dry 80 °C (or 350 °C muffle furnace)',
+                            temp: '80 °C',
+                            liquidColor: '#cbd5e1',
+                            precipitateColor: '#f8fafc',
+                            precipitateOpacity: '1',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: false,
+                            particles: true,
+                            obs: 'Fine white crystalline ZnO NP powder (20–50 nm)!'
+                        }
+                    ]
+                },
+                fe: {
+                    badge: 'Iron (Fe / Fe₃O₄ NPs)',
+                    badgeClass: 'px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-semibold border border-amber-500/30',
+                    equation: 'FeCl₃·6H₂O + Neem Polyphenols → Fe⁰ / Fe₃O₄ NPs (Black)',
+                    steps: [
+                        {
+                            title: 'Step 1: Prepare Neem Leaf Extract',
+                            desc: 'Boil 20 g washed fresh Neem leaves in 100 mL distilled water at 70–80 °C for 20 minutes. Cool to room temperature and filter to obtain polyphenol-rich green extract.',
+                            reagents: '20 g fresh Neem leaves + 100 mL distilled water',
+                            condition: '75 °C heating for 20 min, then filter',
+                            temp: '75 °C',
+                            liquidColor: '#86efac',
+                            precipitateColor: '#1e293b',
+                            precipitateOpacity: '0',
+                            pipette: false,
+                            bubbles: true,
+                            stirring: false,
+                            particles: false,
+                            obs: 'Clear greenish-yellow Neem extract obtained'
+                        },
+                        {
+                            title: 'Step 2: Prepare Iron Precursor Solution',
+                            desc: 'Dissolve Ferric Chloride (FeCl₃·6H₂O) or Ferrous Sulfate (FeSO₄·7H₂O) in distilled water to make a 0.1 M solution. Notice its bright yellow-orange color.',
+                            reagents: '0.1 M Ferric Chloride (FeCl₃·6H₂O)',
+                            condition: 'Room Temp (25 °C), Magnetic stirring 400 rpm',
+                            temp: '25 °C',
+                            liquidColor: '#fbbf24',
+                            precipitateColor: '#1e293b',
+                            precipitateOpacity: '0',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: true,
+                            particles: false,
+                            obs: 'Clear yellow-orange Fe³⁺ solution'
+                        },
+                        {
+                            title: 'Step 3: Instant Color Change with Neem!',
+                            desc: 'Add Neem leaf extract (1:1 ratio) dropwise to the Iron solution. Within seconds, the yellow-orange liquid turns intense dark brown/black—the classic visual proof of Iron NP formation!',
+                            reagents: '0.1 M FeCl₃ + Neem extract (1:1 v/v)',
+                            condition: 'Room Temp (25–30 °C), Stirring for 30 min',
+                            temp: '30 °C',
+                            liquidColor: '#451a03',
+                            precipitateColor: '#0f172a',
+                            precipitateOpacity: '0.45',
+                            pipette: true,
+                            bubbles: false,
+                            stirring: true,
+                            particles: true,
+                            obs: 'Instant color shift: Yellow → Intense Dark Brown / Black!'
+                        },
+                        {
+                            title: 'Step 4: Separation & Washing',
+                            desc: 'Separate the black Iron nanoparticles using centrifugation (6,000 rpm) or a strong external magnet (if magnetic Fe₃O₄ NPs formed). Wash 3 times with distilled water and ethanol.',
+                            reagents: 'Black Iron NP colloidal suspension',
+                            condition: 'Centrifuge / Magnetic separation + Ethanol wash',
+                            temp: '25 °C',
+                            liquidColor: '#334155',
+                            precipitateColor: '#020617',
+                            precipitateOpacity: '0.95',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: false,
+                            particles: true,
+                            obs: 'Dense black Iron NP pellet collected at bottom'
+                        },
+                        {
+                            title: 'Step 5: Vacuum / Oven Drying',
+                            desc: 'Dry the washed black precipitate in an oven at 60 °C for 6–8 hours. Store in an airtight dark vial to prevent unwanted oxidation. Ready for soil remediation or iron nutrition!',
+                            reagents: 'Green Iron Nanoparticle Powder (Fe / Fe₃O₄)',
+                            condition: 'Low-temp drying (60 °C) & airtight storage',
+                            temp: '60 °C',
+                            liquidColor: '#1e293b',
+                            precipitateColor: '#020617',
+                            precipitateOpacity: '1',
+                            pipette: false,
+                            bubbles: false,
+                            stirring: false,
+                            particles: true,
+                            obs: 'Fine black Iron NP powder (15–45 nm) ready for use!'
+                        }
+                    ]
+                }
+            };
+
+            let activeMetal = 'zn';
+            let labStep = 0;
+
+            const selectZnBtn = document.getElementById('selectZnBtn');
+            const selectFeBtn = document.getElementById('selectFeBtn');
+            const labMetalBadge = document.getElementById('labMetalBadge');
+            const labTempBadge = document.getElementById('labTempBadge');
+            const labObservation = document.getElementById('labObservation');
+            const labStepPills = document.getElementById('labStepPills');
+            const labStepTitle = document.getElementById('labStepTitle');
+            const labStepDesc = document.getElementById('labStepDesc');
+            const labReagents = document.getElementById('labReagents');
+            const labCondition = document.getElementById('labCondition');
+            const labEquation = document.getElementById('labEquation');
+            const labStepCounter = document.getElementById('labStepCounter');
+            const labPrevBtn = document.getElementById('labPrevBtn');
+            const labNextBtn = document.getElementById('labNextBtn');
+
+            // SVG Elements
+            const svgPipette = document.getElementById('svgPipette');
+            const svgLiquid = document.getElementById('svgLiquid');
+            const svgPrecipitate = document.getElementById('svgPrecipitate');
+            const svgBubbles = document.getElementById('svgBubbles');
+            const svgParticles = document.getElementById('svgParticles');
+            const svgStirBar = document.getElementById('svgStirBar');
+            const svgHeatLed = document.getElementById('svgHeatLed');
+            const svgStirLed = document.getElementById('svgStirLed');
+
+            function renderLab() {
+                const proto = labProtocols[activeMetal];
+                const st = proto.steps[labStep];
+
+                // Update Metal Selector Styling
+                if (activeMetal === 'zn') {
+                    selectZnBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-sm transition';
+                    selectFeBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
+                } else {
+                    selectFeBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-sm transition';
+                    selectZnBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 transition';
+                }
+
+                labMetalBadge.textContent = proto.badge;
+                labMetalBadge.className = proto.badgeClass;
+                labTempBadge.textContent = st.temp;
+                labObservation.textContent = st.obs;
+                labStepTitle.textContent = st.title;
+                labStepDesc.textContent = st.desc;
+                labReagents.textContent = st.reagents;
+                labCondition.textContent = st.condition;
+                labEquation.textContent = proto.equation;
+                labStepCounter.textContent = `Step ${labStep + 1} of ${proto.steps.length}`;
+
+                labPrevBtn.disabled = labStep === 0;
+                labNextBtn.disabled = labStep === proto.steps.length - 1;
+
+                // Update SVG Lab Animations
+                svgLiquid.setAttribute('fill', st.liquidColor);
+                svgPrecipitate.setAttribute('fill', st.precipitateColor);
+                svgPrecipitate.setAttribute('opacity', st.precipitateOpacity);
+                svgPipette.setAttribute('opacity', st.pipette ? '1' : '0');
+                svgBubbles.setAttribute('opacity', st.bubbles ? '1' : '0');
+                svgParticles.setAttribute('opacity', st.particles ? '1' : '0');
+
+                if (st.stirring) {
+                    svgStirBar.setAttribute('opacity', '1');
+                    svgStirBar.classList.add('stirrer-active');
+                    svgStirLed.setAttribute('fill', '#10b981');
+                } else {
+                    svgStirBar.setAttribute('opacity', '0');
+                    svgStirBar.classList.remove('stirrer-active');
+                    svgStirLed.setAttribute('fill', '#64748b');
+                }
+                svgHeatLed.setAttribute('fill', parseInt(st.temp, 10) > 40 ? '#ef4444' : '#64748b');
+
+                // Render Step Pills
+                labStepPills.innerHTML = proto.steps.map((_, idx) => `
+                    <button data-lstep="${idx}" class="lab-pill px-3 py-1 rounded-lg text-xs font-bold transition ${
+                        idx === labStep
+                            ? 'bg-neem-600 text-white shadow-sm'
+                            : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-neem-500'
+                    }">Step ${idx + 1}</button>
+                `).join('');
+
+                document.querySelectorAll('.lab-pill').forEach((pill) => {
+                    pill.addEventListener('click', () => {
+                        labStep = parseInt(pill.dataset.lstep, 10);
+                        renderLab();
+                    });
+                });
+            }
+
+            selectZnBtn.addEventListener('click', () => { activeMetal = 'zn'; labStep = 0; renderLab(); });
+            selectFeBtn.addEventListener('click', () => { activeMetal = 'fe'; labStep = 0; renderLab(); });
+            labPrevBtn.addEventListener('click', () => { if (labStep > 0) { labStep--; renderLab(); } });
+            labNextBtn.addEventListener('click', () => { if (labStep < 4) { labStep++; renderLab(); } });
+
+            renderLab();
+
+            /* =================================================================
+               5. MODULE 7: INTERACTIVE SELF-CHECK QUIZ
+            ================================================================= */
+            const quizQuestions = [
+                {
+                    q: '1. What is the standard size range of a nanoparticle?',
+                    options: ['1 to 100 micrometers', '1 to 100 nanometers', '100 to 1,000 nanometers', '1 to 10 millimeters'],
+                    answer: 1
+                },
+                {
+                    q: '2. Green synthesis using Neem leaf extract belongs to which synthesis approach?',
+                    options: ['Top-Down approach', 'Physical ball milling', 'Bottom-Up approach', 'Laser ablation'],
+                    answer: 2
+                },
+                {
+                    q: '3. What dual role do Neem phytochemicals (flavonoids & terpenoids) play in the lab?',
+                    options: ['Solvent and acidifier', 'Reducing agent and capping/stabilizing agent', 'Fertilizer and pesticide only', 'Heating and cooling agent'],
+                    answer: 1
+                },
+                {
+                    q: '4. What instant visual change confirms Iron nanoparticle formation when Neem extract is added to FeCl₃?',
+                    options: ['Turns bright blue', 'Turns colorless', 'Turns intense dark brown / black', 'Forms pink crystals'],
+                    answer: 2
+                },
+                {
+                    q: '5. Why are green-synthesized ZnO nanoparticles especially useful in calcareous (alkaline) soils?',
+                    options: ['They lower soil temperature', 'They have high surface area and remain more bio-available to roots', 'They replace nitrogen completely', 'They increase soil salinity'],
+                    answer: 1
+                }
+            ];
+
+            const quizContainer = document.getElementById('quizContainer');
+            const quizScoreBadge = document.getElementById('quizScoreBadge');
+            const quizFeedbackMsg = document.getElementById('quizFeedbackMsg');
+            const resetQuizBtn = document.getElementById('resetQuizBtn');
+            let userAnswers = new Array(quizQuestions.length).fill(null);
+
+            function renderQuiz() {
+                let score = 0;
+                let answeredCount = 0;
+
+                quizContainer.innerHTML = quizQuestions.map((item, qIdx) => {
+                    const chosen = userAnswers[qIdx];
+                    if (chosen !== null) {
+                        answeredCount++;
+                        if (chosen === item.answer) score++;
+                    }
+                    return `
+                        <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                            <div class="text-sm font-semibold text-slate-900 dark:text-white mb-2.5">${item.q}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${item.options.map((opt, oIdx) => {
+                                    let btnStyle = 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-neem-500';
+                                    if (chosen !== null) {
+                                        if (oIdx === item.answer) {
+                                            btnStyle = 'bg-neem-100 dark:bg-neem-900/60 border-neem-500 text-neem-900 dark:text-neem-100 font-semibold';
+                                        } else if (oIdx === chosen && chosen !== item.answer) {
+                                            btnStyle = 'bg-rose-100 dark:bg-rose-900/60 border-rose-500 text-rose-900 dark:text-rose-100';
+                                        }
+                                    }
+                                    return `
+                                        <button data-q="${qIdx}" data-o="${oIdx}" class="quiz-opt text-left px-3 py-2 rounded-xl border text-xs sm:text-sm transition ${btnStyle}">
+                                            ${opt}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                quizScoreBadge.textContent = `Score: ${score} / ${quizQuestions.length}`;
+                if (answeredCount === quizQuestions.length) {
+                    quizFeedbackMsg.textContent = score === 5
+                        ? '🎉 Excellent! Ready for your Soil Science exam!'
+                        : `Good effort! You scored ${score}/5. Review the green highlights.`;
+                } else {
+                    quizFeedbackMsg.textContent = '';
+                }
+
+                document.querySelectorAll('.quiz-opt').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const q = parseInt(btn.dataset.q, 10);
+                        const o = parseInt(btn.dataset.o, 10);
+                        if (userAnswers[q] === null) {
+                            userAnswers[q] = o;
+                            renderQuiz();
+                        }
+                    });
+                });
+            }
+
+            resetQuizBtn.addEventListener('click', () => {
+                userAnswers = new Array(quizQuestions.length).fill(null);
+                renderQuiz();
+                showToast('Quiz reset!', '🔄');
+            });
+
+            renderQuiz();
+
+            /* =================================================================
+               6. THEME TOGGLE, SHARE, PRINT & MODALS
+            ================================================================= */
+            const themeToggle = document.getElementById('themeToggle');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+
+            function updateThemeIcons() {
+                const isDark = document.documentElement.classList.contains('dark');
+                sunIcon.classList.toggle('hidden', !isDark);
+                moonIcon.classList.toggle('hidden', isDark);
+            }
+
+            themeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                updateThemeIcons();
+            });
+            updateThemeIcons();
+
+            // Toast Notification helper
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            let toastTimeout;
+
+            function showToast(message, icon = '✅') {
+                toastMsg.textContent = message;
+                toastIcon.textContent = icon;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2800);
+            }
+
+            // Share Lecture (Web Share API + execCommand fallback)
+            document.getElementById('shareBtn').addEventListener('click', async () => {
+                const shareData = {
+                    title: 'BSc Soil Science: Conventional vs. Green Nanoparticle Synthesis',
+                    text: 'Interactive lecture notes on preparing Zinc & Iron nanoparticles using Neem extract.',
+                    url: window.location.href
+                };
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                        return;
+                    } catch (err) {
+                        // User cancelled or share unavailable; fall back to copy
+                    }
+                }
+
+                // Fallback copy using execCommand('copy')
+                const tempInput = document.createElement('input');
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Lecture link copied! Ready to share.', '🔗');
+                } catch (e) {
+                    showToast('Ready to share from your browser address bar.', '🔗');
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            // Print / Save PDF
+            document.getElementById('printBtn').addEventListener('click', () => {
+                window.print();
+            });
+
+            // PWA Modal Controls
+            const pwaModal = document.getElementById('pwaModal');
+            const openPwaModal = () => { pwaModal.classList.remove('hidden'); pwaModal.classList.add('flex'); };
+            const closePwaModal = () => { pwaModal.classList.add('hidden'); pwaModal.classList.remove('flex'); };
+
+            document.getElementById('pwaInfoBtn').addEventListener('click', openPwaModal);
+            document.getElementById('closePwaModal').addEventListener('click', closePwaModal);
+            document.getElementById('closePwaModalBottom').addEventListener('click', closePwaModal);
+            pwaModal.addEventListener('click', (e) => { if (e.target === pwaModal) closePwaModal(); });
+        });
+    </script>
+</body>
+</html>
