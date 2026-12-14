@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Interactive Animated PWA Lecture & Lab Manual for Proximate Analysis of Food and Determination of Vitamin C." />
+  <title>Chemistry &amp; Fundamental Biochemistry — Proximate Analysis &amp; Vitamin C Practicals</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Animations for Biochemistry Visuals */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0.9; }
+      100% { transform: translateY(-34px) scale(1.25); opacity: 0; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 6px #f97316); }
+      50% { opacity: 1; filter: drop-shadow(0 0 16px #ef4444); }
+    }
+    @keyframes dripFall {
+      0% { transform: translateY(0); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(36px); opacity: 0; }
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0); opacity: 0.85; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes siphonFlow {
+      0% { stroke-dashoffset: 36; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .anim-vapor { animation: floatUp 2.2s infinite ease-out; }
+    .anim-vapor-2 { animation: floatUp 2.2s infinite 0.7s ease-out; }
+    .anim-vapor-3 { animation: floatUp 2.2s infinite 1.4s ease-out; }
+    .anim-glow { animation: pulseGlow 2s infinite ease-in-out; }
+    .anim-drip { animation: dripFall 1.5s infinite ease-in; }
+    .anim-bubble { animation: bubbleRise 1.6s infinite ease-out; }
+    .anim-bubble-2 { animation: bubbleRise 1.6s infinite 0.5s ease-out; }
+    .anim-siphon { stroke-dasharray: 6 6; animation: siphonFlow 1.2s linear infinite; }
+    .section-enter { animation: fadeInSlide 0.35s ease-out forwards; }
+
+    /* Formula styling */
+    .formula-box {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Clean Print Styles for Combined or Individual Practical Printing */
+    @media print {
+      @page {
+        margin: 14mm 14mm 16mm 14mm;
+        size: A4 portrait;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      /* Disable all animations/transitions so newly shown sections never print blank (opacity: 0) */
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      /* Break out of Flexbox wrapper so multi-page printing works in Chrome/Firefox/Edge */
+      #app-shell {
+        display: block !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      main {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      /* Force crisp light-mode colors even if Dark Mode was enabled */
+      article, section, div, p, li, td, th, h1, h2, h3, h4, span {
+        color: #111827 !important;
+      }
+      .formula-box {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+      }
+      .formula-box div, .formula-box p {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      /* When printing a single practical */
+      body.print-single .practical-section:not(.print-selected) {
+        display: none !important;
+      }
+      body.print-single #overview-section {
+        display: none !important;
+      }
+      body.print-single .practical-section.print-selected {
+        display: block !important;
+      }
+      /* When printing all combined */
+      body.print-combined #overview-section {
+        display: block !important;
+      }
+      body.print-combined .practical-section {
+        display: block !important;
+        page-break-before: always;
+        break-before: page;
+      }
+      .practical-section {
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+      }
+      .avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-brand-200 selection:text-brand-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Mobile menu + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 truncate">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <!-- Flask Icon -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 006 18h12a2 2 0 001.414-3.414l-4.828-4.828A2 2 0 0114 8.172V3"/>
+            </svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white truncate">Chemistry &amp; Fundamental Biochemistry</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">Proximate Analysis &amp; Vitamin C — Interactive PWA Lab Manual</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="printCombined()" title="Print All Practicals Combined" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span class="hidden md:inline">Print Combined</span>
+          <span class="md:hidden">Print All</span>
+        </button>
+
+        <button id="pwa-install-btn" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span class="hidden sm:inline">Install App</span>
+        </button>
+
+        <button onclick="shareLecture()" title="Share / Copy Link" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        </button>
+
+        <button id="theme-toggle" title="Toggle Dark Mode" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-Only Cover Header -->
+  <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-6">
+    <div class="flex justify-between items-end">
+      <div>
+        <p class="text-xs uppercase tracking-widest font-semibold text-slate-600">Chemistry &amp; Fundamental Biochemistry — Laboratory Manual</p>
+        <h1 class="text-2xl font-extrabold text-slate-900 mt-0.5">Proximate Analysis of Food &amp; Determination of Vitamin C</h1>
+      </div>
+      <div class="text-right text-xs text-slate-600">
+        <p><strong>Ref:</strong> Simpson et al., <em>Food Biochemistry &amp; Food Processing</em> (2nd Ed.)</p>
+        <p>Student Name: ________________________ &nbsp; Roll No: ____________</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="max-w-7xl mx-auto flex relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="no-print fixed lg:sticky top-16 left-0 z-30 w-72 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out p-4 flex flex-col justify-between">
+      <div>
+        <div class="mb-4 px-2">
+          <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+            <span>Course Modules</span>
+            <span id="progress-badge" class="text-brand-600 dark:text-brand-400">0/8 Done</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <nav class="space-y-1" id="nav-links">
+          <button onclick="navigateTo('overview-section')" data-target="overview-section" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300">
+            <span class="w-6 h-6 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">0</span>
+            <span class="truncate">Overview &amp; Weende System</span>
+          </button>
+
+          <p class="pt-3 pb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Proximate Analysis</p>
+
+          <button onclick="navigateTo('p1-moisture')" data-target="p1-moisture" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span class="truncate">Moisture Content</span>
+          </button>
+
+          <button onclick="navigateTo('p2-ash')" data-target="p2-ash" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span class="truncate">Total Ash (Minerals)</span>
+          </button>
+
+          <button onclick="navigateTo('p3-crude-protein')" data-target="p3-crude-protein" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <span class="truncate">Crude Protein (Kjeldahl)</span>
+          </button>
+
+          <button onclick="navigateTo('p4-true-protein')" data-target="p4-true-protein" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+            <span class="truncate">True Protein &amp; NPN</span>
+          </button>
+
+          <button onclick="navigateTo('p5-crude-fat')" data-target="p5-crude-fat" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 text-xs font-bold flex items-center justify-center shrink-0">5</span>
+            <span class="truncate">Crude Fat (Soxhlet)</span>
+          </button>
+
+          <button onclick="navigateTo('p6-crude-fiber')" data-target="p6-crude-fiber" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0">6</span>
+            <span class="truncate">Crude Fiber</span>
+          </button>
+
+          <button onclick="navigateTo('p7-nfe')" data-target="p7-nfe" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300 text-xs font-bold flex items-center justify-center shrink-0">7</span>
+            <span class="truncate">Nitrogen-Free Extract (NFE)</span>
+          </button>
+
+          <p class="pt-3 pb-1 px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Micronutrient Assay</p>
+
+          <button onclick="navigateTo('p8-vitamin-c')" data-target="p8-vitamin-c" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300 text-xs font-bold flex items-center justify-center shrink-0">8</span>
+            <span class="truncate">Determination of Vitamin C</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- View Mode Switcher & Textbook Attribution -->
+      <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-medium">
+          <button id="mode-focus" onclick="setViewMode('focus')" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition">Single View</button>
+          <button id="mode-all" onclick="setViewMode('all')" class="flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Scroll All</button>
+        </div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 px-1 leading-relaxed">
+          <strong class="text-slate-700 dark:text-slate-300">Primary Reference:</strong><br/>
+          Simpson, B.K. et al. (2012). <em>Food Biochemistry and Food Processing</em>, 2nd Ed., Wiley-Blackwell (Ch. 1–5, 28–29).
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-8">
+
+      <!-- ========================================================= -->
+      <!-- SECTION 0: OVERVIEW & INTERACTIVE WEENDE EXPLORER         -->
+      <!-- ========================================================= -->
+      <section id="overview-section" class="section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300 mb-3">
+              <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+              Interactive Biochemistry Practical Manual
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Proximate Analysis of Food &amp; Vitamin C Assay
+            </h2>
+            <p class="mt-2 text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
+              Food is a complex heterogeneous matrix of nutritive and non-nutritive biomolecules. Developed originally at the Weende Experiment Station, <strong>Proximate Analysis</strong> partitions any food sample into six major chemical fractions—<strong>Moisture, Ash, Crude Protein, Crude Fat, Crude Fiber, and Nitrogen-Free Extract (NFE)</strong>—alongside <strong>True Protein</strong> differentiation and <strong>Vitamin C (L-ascorbic acid)</strong> quantification.
+            </p>
+          </div>
+          <div class="no-print flex gap-2">
+            <button onclick="navigateTo('p1-moisture')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+              Start Practical 1 &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Food Composition Explorer -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 mb-6 avoid-break">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Interactive Proximate Partitioning Explorer</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Select a food sample from <em>Food Biochemistry &amp; Food Processing</em> to visualize its 100% proximate breakdown.</p>
+            </div>
+            <div class="no-print flex flex-wrap gap-1.5" id="food-preset-buttons">
+              <button onclick="loadFoodPreset('maize')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white transition">Maize Grain</button>
+              <button onclick="loadFoodPreset('milk')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 transition">Cow's Milk</button>
+              <button onclick="loadFoodPreset('meat')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 transition">Lean Pork</button>
+              <button onclick="loadFoodPreset('soy')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 transition">Soybean</button>
+              <button onclick="loadFoodPreset('carrot')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 transition">Fresh Carrot</button>
+            </div>
+          </div>
+
+          <!-- Animated Stacked Bar -->
+          <div class="w-full h-8 rounded-xl overflow-hidden flex bg-slate-200 dark:bg-slate-700 shadow-inner mb-4" id="proximate-bar">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Breakdown Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="proximate-cards">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Quick Reference Grid of all 8 Practicals -->
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Quick Jump &amp; Individual Print Menu</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-sky-600 dark:text-sky-400">PRACTICAL 01</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Moisture Content</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hot-Air Oven Drying ($105^\circ\text{C}$) &amp; $a_w$ concept.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p1-moisture')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p1-moisture')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-orange-600 dark:text-orange-400">PRACTICAL 02</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Total Ash Content</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dry Ashing in Muffle Furnace ($550^\circ\text{C}$).</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p2-ash')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p2-ash')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">PRACTICAL 03</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Crude Protein</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kjeldahl Digestion, Distillation &amp; Titration.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p3-crude-protein')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p3-crude-protein')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-purple-600 dark:text-purple-400">PRACTICAL 04</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">True Protein &amp; NPN</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">TCA Precipitation &amp; Biuret Spectrophotometry.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p4-true-protein')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p4-true-protein')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-amber-600 dark:text-amber-400">PRACTICAL 05</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Crude Fat (Lipids)</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Soxhlet Semi-Continuous Solvent Extraction.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p5-crude-fat')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p5-crude-fat')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">PRACTICAL 06</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Crude Fiber</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Weende Acid &amp; Alkali Sequential Digestion.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p6-crude-fiber')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p6-crude-fiber')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-teal-600 dark:text-teal-400">PRACTICAL 07</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Nitrogen-Free Extract</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Soluble Carbohydrates by Difference &amp; Energy.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p7-nfe')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p7-nfe')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-rose-600 dark:text-rose-400">PRACTICAL 08</span>
+              <h4 class="font-bold text-slate-900 dark:text-white text-sm mt-0.5">Vitamin C Assay</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">DCPIP Redox Titration &amp; Virtual Lab Simulator.</p>
+            </div>
+            <div class="no-print flex gap-2 pt-2">
+              <button onclick="navigateTo('p8-vitamin-c')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Open</button>
+              <span class="text-slate-300">|</span>
+              <button onclick="printSingle('p8-vitamin-c')" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Print Only</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 1: MOISTURE CONTENT                             -->
+      <!-- ========================================================= -->
+      <article id="p1-moisture" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300">PRACTICAL 01</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Gravimetric Method</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 5 (Water Chemistry &amp; Biochemistry)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Moisture Content in Food</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p1-moisture', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p1-moisture')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 1
+            </button>
+          </div>
+        </div>
+
+        <!-- Aim & Principle + Animation -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">1. Aim</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                To determine the percentage of moisture and total solids (dry matter) in a given food sample using the hot-air oven drying method.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">2. Biochemical Principle</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Water is the most abundant component of fresh foods (often 70–95% in fruits/vegetables and ~74% in lean muscle). In food matrices, water exists as <strong>free (non-bound) water</strong>, <strong>loosely bound water</strong>, and <strong>tightly bound (monolayer) water</strong> hydrogen-bonded to polar groups (&ndash;OH, &ndash;NH, C=O) of proteins and carbohydrates (<em>Ch. 5, p. 101–102</em>). When a weighed food sample is heated in a hot-air oven at <strong>105 &plusmn; 2&deg;C</strong> to constant weight, free and loosely bound water evaporates. The loss in mass represents the moisture content, while the remaining residue is the <strong>Dry Matter (Total Solids)</strong>. Moisture directly governs <strong>water activity (a<sub>w</sub> = p/p<sub>w</sub>)</strong>, microbial spoilage (inhibited below a<sub>w</sub> &lt; 0.6), enzymatic stability, and shelf life.
+              </p>
+            </div>
+          </div>
+
+          <!-- Animated Oven Visual -->
+          <div class="bg-sky-50/60 dark:bg-slate-800/60 rounded-2xl p-4 border border-sky-100 dark:border-slate-700 flex flex-col items-center justify-center avoid-break">
+            <svg viewBox="0 0 220 150" class="w-full max-w-[220px] h-auto">
+              <!-- Oven Body -->
+              <rect x="25" y="15" width="170" height="115" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="2.5"/>
+              <rect x="40" y="30" width="140" height="80" rx="6" fill="#0f172a"/>
+              <!-- Heating Coils -->
+              <path d="M50 102 Q65 96 80 102 T110 102 T140 102 T170 102" stroke="#f97316" stroke-width="3" fill="none" class="anim-glow"/>
+              <!-- Shelf -->
+              <line x1="45" y1="88" x2="175" y2="88" stroke="#94a3b8" stroke-width="2"/>
+              <!-- Crucible / Moisture Dish -->
+              <path d="M82 72 L88 86 L132 86 L138 72 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+              <!-- Food Sample -->
+              <ellipse cx="110" cy="74" rx="22" ry="5" fill="#d97706"/>
+              <!-- Animated Water Vapor Molecules -->
+              <g class="anim-vapor">
+                <circle cx="98" cy="64" r="3" fill="#38bdf8"/>
+                <text x="93" y="57" font-size="8" fill="#7dd3fc" font-weight="bold">H₂O</text>
+              </g>
+              <g class="anim-vapor-2">
+                <circle cx="112" cy="62" r="3" fill="#38bdf8"/>
+                <text x="107" y="55" font-size="8" fill="#7dd3fc" font-weight="bold">H₂O</text>
+              </g>
+              <g class="anim-vapor-3">
+                <circle cx="124" cy="64" r="3" fill="#38bdf8"/>
+                <text x="119" y="57" font-size="8" fill="#7dd3fc" font-weight="bold">H₂O</text>
+              </g>
+              <!-- Digital Temp Readout -->
+              <rect x="135" y="18" width="46" height="10" rx="2" fill="#020617"/>
+              <text x="158" y="26" font-size="7.5" fill="#38bdf8" text-anchor="middle" font-family="monospace">105.0°C</text>
+            </svg>
+            <p class="text-xs font-semibold text-sky-800 dark:text-sky-300 mt-2 text-center">Hot-Air Oven Drying (105&deg;C)</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Evaporation of free water to constant weight</p>
+          </div>
+        </div>
+
+        <!-- Apparatus & Reagents -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Apparatus Required</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Hot-air drying oven (thermostatically controlled at 105 &plusmn; 2&deg;C)</li>
+              <li>Analytical balance (0.0001 g accuracy)</li>
+              <li>Aluminum or porcelain moisture dishes with lids</li>
+              <li>Desiccator containing activated silica gel / CaCl<sub>2</sub></li>
+              <li>Crucible tongs &amp; mortar and pestle</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Sample Preparation Notes</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Grind dry grains/flours uniformly to pass 1 mm sieve.</li>
+              <li>For high-sugar foods (fruits, honey), use a <strong>vacuum oven at 70&deg;C</strong> to prevent caramelization/Maillard decomposition.</li>
+              <li>Always handle dried dishes with tongs to avoid fingerprint moisture.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Procedure Checklist -->
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-3">3. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500 no-print" />
+              <span><strong>Step 1 (Pre-drying dish):</strong> Wash and dry a clean empty moisture dish with lid in the oven at 105&deg;C for 30 min. Cool in a desiccator for 20 min and weigh accurately (<strong>W<sub>1</sub></strong>).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500 no-print" />
+              <span><strong>Step 2 (Weighing sample):</strong> Transfer approximately 2.0–5.0 g of well-mixed food sample into the dish, spread evenly, and record the exact weight of dish + wet sample (<strong>W<sub>2</sub></strong>).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500 no-print" />
+              <span><strong>Step 3 (Oven drying):</strong> Place the uncovered dish (with lid beside it) in the hot-air oven at <strong>105 &plusmn; 2&deg;C</strong> for 3–4 hours (or overnight for high-moisture foods).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500 no-print" />
+              <span><strong>Step 4 (Cooling &amp; Weighing):</strong> Cover the dish with its lid using tongs, transfer to a desiccator, cool to room temperature (~30 min), and weigh (<strong>W<sub>3</sub></strong>).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 focus:ring-brand-500 no-print" />
+              <span><strong>Step 5 (Constant weight):</strong> Return to the oven for 30 min, cool in desiccator, and reweigh. Repeat until two consecutive weights differ by &le; 0.002 g.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Formulas & Interactive Calculator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-sky-400 font-bold uppercase tracking-wider text-xs font-sans">4. Formulas</p>
+            <p>Sample Weight (W<sub>s</sub>) = W<sub>2</sub> &minus; W<sub>1</sub></p>
+            <p>Moisture Loss = W<sub>2</sub> &minus; W<sub>3</sub></p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-sky-300">
+              % Moisture = [(W<sub>2</sub> &minus; W<sub>3</sub>) / (W<sub>2</sub> &minus; W<sub>1</sub>)] &times; 100
+            </div>
+            <p class="text-emerald-300">% Dry Matter (Total Solids) = 100 &minus; % Moisture</p>
+          </div>
+
+          <!-- Interactive Calculator -->
+          <div class="no-print p-5 rounded-2xl bg-sky-50/70 dark:bg-slate-800/60 border border-sky-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300 mb-3">Interactive Moisture Calculator</h4>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Empty Dish W<sub>1</sub> (g)</label>
+                <input id="m-w1" type="number" step="0.001" value="25.420" oninput="calcMoisture()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Dish + Wet W<sub>2</sub> (g)</label>
+                <input id="m-w2" type="number" step="0.001" value="30.420" oninput="calcMoisture()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Dish + Dry W<sub>3</sub> (g)</label>
+                <input id="m-w3" type="number" step="0.001" value="29.820" oninput="calcMoisture()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700">
+              <div>
+                <span class="text-xs text-slate-500">Moisture Content</span>
+                <p id="m-res" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 font-mono">12.00%</p>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-500">Total Solids (Dry Matter)</span>
+                <p id="m-dm" class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono">88.00%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable Observation Table -->
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-2">5. Observation Table</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+              <thead class="bg-slate-100 dark:bg-slate-800">
+                <tr>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Replicate</th>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2">Empty Dish W<sub>1</sub> (g)</th>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2">Dish + Wet W<sub>2</sub> (g)</th>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2">Dish + Dry W<sub>3</sub> (g)</th>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2">% Moisture</th>
+                  <th class="border border-slate-300 dark:border-slate-700 p-2">% Dry Matter</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+                <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+                <tr class="font-semibold bg-slate-50 dark:bg-slate-800/40"><td class="border border-slate-300 dark:border-slate-700 p-2">Mean &plusmn; SD</td><td colspan="3" class="border border-slate-300 dark:border-slate-700 p-2 text-right text-slate-500">Average Result:</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Precautions & Viva -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 avoid-break">
+          <div class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 mb-1.5">Precautions</h4>
+            <ul class="text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Never weigh hot dishes; convection currents cause buoyancy errors on the balance.</li>
+              <li>Avoid crust formation by spreading viscous samples thinly or mixing with dried sand.</li>
+              <li>Do not exceed 105&deg;C to prevent loss of volatile oils and thermal decomposition.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Viva Voce Quick Check</h4>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300"><strong>Q: Why is a desiccator mandatory before weighing?</strong><br/>Dried food samples are highly hygroscopic and rapidly absorb atmospheric moisture if cooled in open air.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 2: TOTAL ASH CONTENT                            -->
+      <!-- ========================================================= -->
+      <article id="p2-ash" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300">PRACTICAL 02</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Dry Ashing (Incineration)</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 2 (Mineral Analysis, p. 30–31)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Total Ash Content</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p2-ash', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p2-ash')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 2
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400 mb-1">1. Aim</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                To determine the total inorganic mineral residue (Total Ash) of a food sample by high-temperature dry ashing in a muffle furnace.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400 mb-1">2. Biochemical Principle</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                As defined in <em>Food Biochemistry &amp; Food Processing (Ch. 2, p. 31)</em>, <strong>ash</strong> is the inorganic residue remaining after ignition or complete oxidation of organic matter (C, H, O, N compounds). In <strong>dry ashing</strong>, the food sample is first charred over a flame to burn off bulk organic matter without splattering, then incinerated in a muffle furnace at <strong>500–600&deg;C (typically 550&deg;C)</strong>. Organic matter oxidizes to CO<sub>2</sub>, H<sub>2</sub>O, and N<sub>2</sub>, while inorganic minerals remain as grayish-white <strong>oxides, phosphates, sulfates, chlorides, and silicates</strong>. Note: Wet ashing (HNO<sub>3</sub>/HClO<sub>4</sub>) is preferred for high-fat foods or volatile trace elements (Hg, Se, Pb, Fe) prior to Atomic Absorption Spectroscopy (AAS).
+              </p>
+            </div>
+          </div>
+
+          <!-- Animated Muffle Furnace SVG -->
+          <div class="bg-orange-50/60 dark:bg-slate-800/60 rounded-2xl p-4 border border-orange-100 dark:border-slate-700 flex flex-col items-center justify-center avoid-break">
+            <svg viewBox="0 0 220 150" class="w-full max-w-[220px] h-auto">
+              <!-- Muffle Furnace Chamber -->
+              <rect x="20" y="15" width="180" height="115" rx="12" fill="#334155" stroke="#1e293b" stroke-width="2.5"/>
+              <rect x="42" y="32" width="136" height="78" rx="8" fill="#450a0a"/>
+              <!-- Glowing Heat Chamber -->
+              <rect x="46" y="36" width="128" height="70" rx="6" fill="url(#furnaceGlow)" class="anim-glow"/>
+              <defs>
+                <radialGradient id="furnaceGlow" cx="50%" cy="60%" r="60%">
+                  <stop offset="0%" stop-color="#f97316" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0.3"/>
+                </radialGradient>
+              </defs>
+              <!-- Porcelain Crucible -->
+              <path d="M88 68 L95 98 L125 98 L132 68 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+              <!-- White Ash Residue -->
+              <ellipse cx="110" cy="88" rx="13" ry="4" fill="#cbd5e1"/>
+              <!-- Rising CO2 / Smoke -->
+              <text x="95" y="58" font-size="8" fill="#fed7aa" class="anim-vapor">CO₂</text>
+              <text x="115" y="55" font-size="8" fill="#fed7aa" class="anim-vapor-2">H₂O</text>
+              <!-- Temp Readout -->
+              <rect x="134" y="18" width="48" height="11" rx="2" fill="#020617"/>
+              <text x="158" y="26.5" font-size="7.5" fill="#fb923c" text-anchor="middle" font-family="monospace">550.0°C</text>
+            </svg>
+            <p class="text-xs font-semibold text-orange-800 dark:text-orange-300 mt-2 text-center">Muffle Furnace (550&deg;C)</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Complete oxidation of organics &rarr; White Ash</p>
+          </div>
+        </div>
+
+        <!-- Apparatus & Procedure -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Apparatus Required</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Muffle furnace (capable of 550 &plusmn; 10&deg;C)</li>
+              <li>Porcelain or silica crucibles</li>
+              <li>Bunsen burner / hot plate in fume hood (for pre-charring)</li>
+              <li>Analytical balance, desiccator, long crucible tongs</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Types of Ashing (Ch. 2, p. 31)</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li><strong>Dry Ashing:</strong> 500–600&deg;C furnace; simple, safe, routine proximate assay.</li>
+              <li><strong>Wet Ashing:</strong> Acid digestion (HNO<sub>3</sub>/HClO<sub>4</sub>); retains volatile minerals.</li>
+              <li><strong>Plasma Ashing:</strong> Low-temp vacuum oxidation with nascent oxygen.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400 mb-3">3. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 no-print" />
+              <span><strong>Step 1 (Ignite empty crucible):</strong> Heat a clean porcelain crucible at 550&deg;C for 30 min, cool in a desiccator, and record empty weight (<strong>W<sub>1</sub></strong>).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 no-print" />
+              <span><strong>Step 2 (Weigh sample):</strong> Accurately weigh 2.0–5.0 g of dried (or fresh) food sample into the crucible and record total weight (<strong>W<sub>2</sub></strong>).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 no-print" />
+              <span><strong>Step 3 (Pre-charring):</strong> Gently char the sample over a low flame in a fume hood until smoking ceases (prevents foaming/spattering inside the furnace).</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 no-print" />
+              <span><strong>Step 4 (Incineration):</strong> Transfer the crucible to a muffle furnace at <strong>550&deg;C</strong> for 4–6 hours until a uniform white or light-gray carbon-free ash is obtained.</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+              <input type="checkbox" class="mt-1 rounded text-brand-600 no-print" />
+              <span><strong>Step 5 (Cooling &amp; Weighing):</strong> Allow furnace to cool below 200&deg;C, move crucible to a desiccator with tongs, cool to room temperature, and weigh (<strong>W<sub>3</sub></strong>).</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-orange-400 font-bold uppercase tracking-wider text-xs font-sans">4. Formulas</p>
+            <p>Weight of Ash = W<sub>3</sub> &minus; W<sub>1</sub></p>
+            <p>Weight of Sample = W<sub>2</sub> &minus; W<sub>1</sub></p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-orange-300">
+              % Ash = [(W<sub>3</sub> &minus; W<sub>1</sub>) / (W<sub>2</sub> &minus; W<sub>1</sub>)] &times; 100
+            </div>
+            <p class="text-slate-400 text-xs">Typical values: Cow's milk ~0.7%, Pork muscle ~0.9%, Maize ~1.3%, Wheat bran ~5–6%.</p>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-orange-50/70 dark:bg-slate-800/60 border border-orange-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-orange-800 dark:text-orange-300 mb-3">Interactive Ash Calculator</h4>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Crucible W<sub>1</sub> (g)</label>
+                <input id="a-w1" type="number" step="0.001" value="18.250" oninput="calcAsh()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">+ Sample W<sub>2</sub> (g)</label>
+                <input id="a-w2" type="number" step="0.001" value="23.250" oninput="calcAsh()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">+ Ash W<sub>3</sub> (g)</label>
+                <input id="a-w3" type="number" step="0.001" value="18.315" oninput="calcAsh()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-orange-200 dark:border-slate-700">
+              <div>
+                <span class="text-xs text-slate-500">Total Ash Content</span>
+                <p id="a-res" class="text-xl font-extrabold text-orange-600 dark:text-orange-400 font-mono">1.30%</p>
+              </div>
+              <div class="text-right">
+                <span class="text-xs text-slate-500">Organic Matter</span>
+                <p id="a-om" class="text-lg font-bold text-slate-700 dark:text-slate-300 font-mono">98.70%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-orange-700 dark:text-orange-400 mb-2">5. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Replicate</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Empty Crucible W<sub>1</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Crucible + Sample W<sub>2</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Crucible + Ash W<sub>3</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% Total Ash</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 avoid-break">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 mb-1.5">Precautions &amp; Troubleshooting</h4>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">If black carbon specks persist after 6 h, cool the crucible, moisten the ash with 2–3 drops of distilled water or 10% HNO<sub>3</sub>, evaporate gently on a hot plate, and re-ignite at 550&deg;C for 1 h. Never exceed 600&deg;C or alkali chlorides (NaCl, KCl) will volatilize.</p>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 3: CRUDE PROTEIN (KJELDAHL METHOD)              -->
+      <!-- ========================================================= -->
+      <article id="p3-crude-protein" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300">PRACTICAL 03</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Kjeldahl Method (Gold Standard)</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 2 (Protein Analysis, p. 26–27)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Crude Protein by Kjeldahl Method</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p3-crude-protein', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p3-crude-protein')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 3
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">1. Aim &amp; Biochemical Principle</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              To quantify total organic nitrogen in food using the <strong>Kjeldahl method</strong> and calculate <strong>Crude Protein (%)</strong>. Chemically, nitrogen is the most distinguishing element in proteins, averaging <strong>16%</strong> (range 13–19%; <em>Ch. 2, p. 26</em>), yielding the standard Jones conversion factor <strong>100 / 16 = 6.25</strong>. The procedure involves three sequential stages:
+            </p>
+          </div>
+
+          <!-- Interactive 3-Stage Kjeldahl Stepper -->
+          <div class="bg-indigo-50/60 dark:bg-slate-800/60 rounded-2xl p-5 border border-indigo-100 dark:border-slate-700 avoid-break">
+            <div class="no-print flex flex-wrap gap-2 mb-4">
+              <button onclick="setKjeldahlStage(1)" id="kj-btn-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">Stage 1: Digestion</button>
+              <button onclick="setKjeldahlStage(2)" id="kj-btn-2" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition">Stage 2: Distillation</button>
+              <button onclick="setKjeldahlStage(3)" id="kj-btn-3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition">Stage 3: Titration</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <!-- Animated Flask SVG -->
+              <div class="flex justify-center">
+                <svg viewBox="0 0 180 140" class="w-44 h-auto">
+                  <!-- Kjeldahl Flask -->
+                  <path d="M80 15 L80 60 L50 105 A35 28 0 1 0 130 105 L100 60 L100 15 Z" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+                  <!-- Liquid inside flask (changes color by stage) -->
+                  <path id="kj-liquid" d="M56 98 A32 24 0 1 0 124 98 Z" fill="#10b981" opacity="0.85"/>
+                  <!-- Bubbles -->
+                  <circle cx="80" cy="108" r="3" fill="#ffffff" class="anim-bubble"/>
+                  <circle cx="96" cy="112" r="2.5" fill="#ffffff" class="anim-bubble-2"/>
+                  <!-- Label -->
+                  <text id="kj-badge" x="90" y="106" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">(NH₄)₂SO₄</text>
+                </svg>
+              </div>
+              <div class="md:col-span-2 space-y-2" id="kj-stage-info">
+                <h4 class="font-bold text-indigo-900 dark:text-indigo-200 text-base">Stage 1: Acid Digestion (370–400&deg;C)</h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300">Sample is boiled with concentrated H<sub>2</sub>SO<sub>4</sub>, K<sub>2</sub>SO<sub>4</sub> (raises boiling point), and CuSO<sub>4</sub>/Se catalyst. Organic C &amp; H oxidize to CO<sub>2</sub> + H<sub>2</sub>O, while organic N converts to ammonium sulfate.</p>
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 font-mono text-xs text-indigo-700 dark:text-indigo-300">
+                  Organic-N + H<sub>2</sub>SO<sub>4</sub> &xrightarrow;[(CuSO<sub>4</sub>, K<sub>2</sub>SO<sub>4</sub>, &Delta;)]{} (NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub> + CO<sub>2</sub>&uarr; + H<sub>2</sub>O
+                </div>
+              </div>
+            </div>
+
+            <!-- Print-visible summary of all 3 equations -->
+            <div class="hidden print-only mt-3 pt-3 border-t border-slate-300 text-xs font-mono space-y-1">
+              <p><strong>1. Digestion:</strong> Organic-N + H<sub>2</sub>SO<sub>4</sub> &rarr; (NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub> + CO<sub>2</sub> + H<sub>2</sub>O</p>
+              <p><strong>2. Distillation:</strong> (NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub> + 2 NaOH &rarr; 2 NH<sub>3</sub>&uarr; + Na<sub>2</sub>SO<sub>4</sub> + 2 H<sub>2</sub>O ; &nbsp; NH<sub>3</sub> + H<sub>3</sub>BO<sub>3</sub> &rarr; NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>BO<sub>3</sub><sup>&minus;</sup></p>
+              <p><strong>3. Titration:</strong> H<sub>2</sub>BO<sub>3</sub><sup>&minus;</sup> + H<sup>+</sup> (std HCl/H<sub>2</sub>SO<sub>4</sub>) &rarr; H<sub>3</sub>BO<sub>3</sub> (Green &rarr; Pink endpoint)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reagents & Conversion Factors -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Reagents Required</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Concentrated H<sub>2</sub>SO<sub>4</sub> (N-free, 98%)</li>
+              <li>Digestion catalyst mixture: K<sub>2</sub>SO<sub>4</sub> : CuSO<sub>4</sub>&middot;5H<sub>2</sub>O (9:1)</li>
+              <li>40% (w/v) NaOH solution</li>
+              <li>4% (w/v) Boric acid (H<sub>3</sub>BO<sub>3</sub>) with Tashiro's / methyl red-bromocresol green indicator</li>
+              <li>Standardized 0.1 N HCl (or 0.1 N H<sub>2</sub>SO<sub>4</sub>)</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Protein Conversion Factors (F)</h4>
+            <table class="w-full text-xs">
+              <thead><tr class="text-left text-slate-500 border-b dark:border-slate-700"><th class="pb-1">Food Commodity</th><th class="pb-1 text-right">Factor (F)</th></tr></thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700/60">
+                <tr><td class="py-1">General / Meat / Egg / Maize</td><td class="py-1 text-right font-mono font-bold">6.25</td></tr>
+                <tr><td class="py-1">Milk &amp; Dairy Products</td><td class="py-1 text-right font-mono font-bold">6.38</td></tr>
+                <tr><td class="py-1">Wheat Flour</td><td class="py-1 text-right font-mono font-bold">5.70</td></tr>
+                <tr><td class="py-1">Rice</td><td class="py-1 text-right font-mono font-bold">5.95</td></tr>
+                <tr><td class="py-1">Gelatin</td><td class="py-1 text-right font-mono font-bold">5.55</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Procedure -->
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-3">2. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 1 (Digestion):</strong> Weigh 0.5–1.0 g dried sample (<strong>W</strong>) into a Kjeldahl flask. Add 5 g catalyst mixture and 20 mL conc. H<sub>2</sub>SO<sub>4</sub>. Digest in a fume hood until the solution turns clear light-green/blue (~1.5–2 h). Run a reagent <strong>Blank</strong> simultaneously.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 2 (Dilution):</strong> Cool the digestate, carefully add ~50 mL distilled water along the flask wall, and dilute to 100 mL in a volumetric flask (if using micro-Kjeldahl aliquot).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 3 (Distillation):</strong> Place 25 mL of 4% boric acid + 3 drops indicator in a receiving conical flask with the condenser tip dipped below the liquid. Add excess 40% NaOH (~50 mL) to the digestate to liberate NH<sub>3</sub> gas and steam-distill until ~150 mL distillate is collected (solution turns blue-green).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 4 (Titration):</strong> Titrate the trapped ammonium borate against standardized 0.1 N HCl until the color shifts from green to faint pink/violet. Record sample titer (<strong>V<sub>s</sub></strong>) and blank titer (<strong>V<sub>b</sub></strong>).</span></label>
+          </div>
+        </div>
+
+        <!-- Formulas & Calculator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-indigo-400 font-bold uppercase tracking-wider text-xs font-sans">3. Formulas</p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-indigo-300">
+              % N = [(V<sub>s</sub> &minus; V<sub>b</sub>) &times; N &times; 0.014 &times; 100] / W
+            </div>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300">
+              % Crude Protein = % N &times; F (typically 6.25)
+            </div>
+            <p class="text-[11px] text-slate-400">Where 0.014 = meq weight of Nitrogen (14.007 / 1000 g/meq), N = normality of HCl, W = sample mass (g). Include dilution factor if an aliquot is distilled.</p>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-indigo-50/70 dark:bg-slate-800/60 border border-indigo-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 mb-3">Interactive Kjeldahl Calculator</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample V<sub>s</sub> (mL)</label><input id="kj-vs" type="number" step="0.1" value="14.2" oninput="calcKjeldahl()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Blank V<sub>b</sub> (mL)</label><input id="kj-vb" type="number" step="0.1" value="0.4" oninput="calcKjeldahl()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">HCl Normality (N)</label><input id="kj-n" type="number" step="0.01" value="0.10" oninput="calcKjeldahl()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample W (g)</label><input id="kj-w" type="number" step="0.01" value="1.00" oninput="calcKjeldahl()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div class="col-span-2">
+                <label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Conversion Factor (F)</label>
+                <select id="kj-f" onchange="calcKjeldahl()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm">
+                  <option value="6.25">6.25 (General / Meat / Maize)</option>
+                  <option value="6.38">6.38 (Milk &amp; Dairy)</option>
+                  <option value="5.70">5.70 (Wheat Flour)</option>
+                  <option value="5.95">5.95 (Rice)</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700">
+              <div><span class="text-xs text-slate-500">Total Nitrogen (% N)</span><p id="kj-n-res" class="text-lg font-bold text-indigo-600 dark:text-indigo-400 font-mono">1.93%</p></div>
+              <div class="text-right"><span class="text-xs text-slate-500">Crude Protein (%)</span><p id="kj-cp-res" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">12.08%</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-2">4. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Trial</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Sample W (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">V<sub>s</sub> (mL)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">V<sub>b</sub> (mL)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% N</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% Crude Protein</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 4: TRUE PROTEIN & NPN                           -->
+      <!-- ========================================================= -->
+      <article id="p4-true-protein" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300">PRACTICAL 04</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">TCA Precipitation / Biuret</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 2 (p. 27, 36), Ch. 3 (p. 48)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of True Protein &amp; Non-Protein Nitrogen (NPN)</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p4-true-protein', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p4-true-protein')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 4
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 mb-1">1. Why Crude Protein &ne; True Protein?</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                As highlighted in <em>Ch. 2 (p. 27)</em>, Kjeldahl and Dumas methods measure <strong>Total Nitrogen</strong>, assuming all nitrogen comes from proteins. However, foods also contain <strong>Non-Protein Nitrogen (NPN)</strong>: free amino acids, small peptides, urea, nucleic acids, vitamins, alkaloids, and pigments (e.g., chlorophyll). In milk, NPN is ~5% of total N; in fish/shellfish, it can reach 15–50% (<em>Ch. 19, p. 350</em>).
+              </p>
+              <div class="mt-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-900 dark:text-rose-200">
+                <strong>Food Safety Case Study (Ch. 2, p. 36 &amp; Ch. 3, p. 48):</strong> In the 2008 infant formula adulteration crisis, <strong>melamine</strong> (67% nitrogen) was illegally added to artificially inflate Kjeldahl Crude Protein readings. True protein assays and GC-MS/ELISA prevent such adulteration!
+              </div>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 mb-1">2. Biochemical Principle</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>Method A (TCA Precipitation + Kjeldahl):</strong> Adding <strong>10–15% Trichloroacetic Acid (TCA)</strong> (or Stutzer's Cu(OH)<sub>2</sub> reagent) denatures and precipitates high-molecular-weight true proteins while leaving low-MW NPN compounds soluble in the filtrate. Determining N on the washed precipitate (or subtracting filtrate NPN from Total N) yields <strong>True Protein Nitrogen</strong>.<br/>
+                <strong>Method B (Biuret Colorimetric Assay, Ch. 2, p. 27):</strong> Under alkaline conditions, Cu<sup>2+</sup> ions chelate specifically with <strong>two or more peptide bonds</strong> (&ndash;CO&ndash;NH&ndash;) to form a violet-purple complex measured at <strong>540 nm</strong> (sensitivity 1–10 mg/mL), completely ignoring free amino acids and NPN.
+              </p>
+            </div>
+          </div>
+
+          <!-- Visual Diagram: Crude vs True Protein Separation -->
+          <div class="bg-purple-50/60 dark:bg-slate-800/60 rounded-2xl p-4 border border-purple-100 dark:border-slate-700 flex flex-col items-center justify-center avoid-break">
+            <svg viewBox="0 0 220 155" class="w-full max-w-[220px] h-auto">
+              <!-- Test Tube -->
+              <path d="M85 15 L85 115 A25 25 0 0 0 135 115 L135 15" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+              <!-- Supernatant (NPN) -->
+              <rect x="87" y="42" width="46" height="50" fill="#dbeafe" opacity="0.85"/>
+              <text x="110" y="65" font-size="8.5" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Soluble NPN</text>
+              <text x="110" y="76" font-size="7" fill="#3b82f6" text-anchor="middle">(Urea, Free AA)</text>
+              <!-- Precipitate (True Protein) -->
+              <path d="M87 92 L87 114 A23 23 0 0 0 133 114 L133 92 Z" fill="#9333ea" opacity="0.85"/>
+              <text x="110" y="110" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">True Protein</text>
+              <text x="110" y="121" font-size="7" fill="#f3e8ff" text-anchor="middle">TCA Precipitate</text>
+              <!-- TCA Dropper -->
+              <text x="110" y="11" font-size="8" font-weight="bold" fill="#7e22ce" text-anchor="middle">+ 12% TCA</text>
+              <circle cx="110" cy="24" r="3" fill="#9333ea" class="anim-drip"/>
+            </svg>
+            <p class="text-xs font-semibold text-purple-800 dark:text-purple-300 mt-1 text-center">TCA Fractionation</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">True Protein = Total N &minus; NPN (&times; F)</p>
+          </div>
+        </div>
+
+        <!-- Procedure -->
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 mb-3">3. Step-by-Step Procedure (TCA Precipitation Method)</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 1:</strong> Weigh 1.0 g sample (or pipette 10 mL milk) into a 100 mL beaker and disperse in 40 mL distilled water.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 2 (Precipitation):</strong> Add 40 mL of <strong>24% (w/v) Trichloroacetic Acid (TCA)</strong> (final concentration 12% TCA). Mix thoroughly and let stand for 30 min at room temperature to precipitate all true proteins.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 3 (Filtration):</strong> Filter through Whatman No. 42 ashless filter paper. Wash the precipitate twice with 5% TCA to remove trapped NPN.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 4 (Nitrogen Assay):</strong> Transfer the filter paper + protein precipitate into a Kjeldahl flask and perform Digestion, Distillation, and Titration (as in Practical 3) to obtain <strong>% True Protein N</strong>. <em>(Alternatively, run Kjeldahl on the clear filtrate to get % NPN, then subtract from Total % N).</em></span></label>
+          </div>
+        </div>
+
+        <!-- Formulas & Calculator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-purple-400 font-bold uppercase tracking-wider text-xs font-sans">4. Formulas</p>
+            <p>% True Protein N = % Total N &minus; % NPN</p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-purple-300">
+              % True Protein = (% Total N &minus; % NPN) &times; F
+            </div>
+            <p class="text-xs text-slate-400">Biuret alternative: Absorbance at 540 nm vs. BSA standard curve (1–10 mg/mL) read within 10 min.</p>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-purple-50/70 dark:bg-slate-800/60 border border-purple-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 mb-3">Interactive True Protein Calculator</h4>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Total N (%)</label><input id="tp-tn" type="number" step="0.01" value="0.54" oninput="calcTrueProtein()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">NPN (%)</label><input id="tp-npn" type="number" step="0.01" value="0.03" oninput="calcTrueProtein()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Factor (F)</label><input id="tp-f" type="number" step="0.01" value="6.38" oninput="calcTrueProtein()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-slate-700">
+              <div><span class="text-xs text-slate-500">True Protein (%)</span><p id="tp-res" class="text-xl font-extrabold text-purple-600 dark:text-purple-400 font-mono">3.25%</p></div>
+              <div class="text-right"><span class="text-xs text-slate-500">Crude Protein (%)</span><p id="tp-cp" class="text-base font-bold text-slate-500 font-mono">3.45%</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 mb-2">5. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Sample</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% Total N</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% NPN (Filtrate)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% True Protein N</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% True Protein</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 5: CRUDE FAT (SOXHLET EXTRACTION)               -->
+      <!-- ========================================================= -->
+      <article id="p5-crude-fat" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">PRACTICAL 05</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Soxhlet Solvent Extraction</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 2 (Lipid Analysis, p. 28–29)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Crude Fat (Ether Extract)</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p5-crude-fat', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p5-crude-fat')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 5
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">1. Aim</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                To extract and quantify the crude fat (ether-soluble lipid fraction) of a dried food sample using the Soxhlet semi-continuous extraction apparatus.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">2. Biochemical Principle</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Lipids (triglycerides ~98%, phospholipids, sterols, fat-soluble vitamins, waxes) are hydrophobic—insoluble in water but soluble in non-polar organic solvents such as <strong>petroleum ether (b.p. 40–60&deg;C)</strong> or n-hexane (<em>Ch. 2, p. 28–29</em>). In the <strong>Soxhlet extractor</strong>, solvent vaporizes from a boiling flask, condenses in a reflux condenser, and drips onto a dried, pulverized sample inside a porous cellulose thimble. The sample soaks in warm solvent (~10 min per cycle) until the liquid reaches the top of the siphon tube and siphons back into the boiling flask, carrying dissolved lipids. Repeating this cycle for 4–6 hours exhaustively extracts the fat while leaving the defatted sample intact (ready for Crude Fiber analysis!).
+              </p>
+            </div>
+          </div>
+
+          <!-- Animated Soxhlet Extractor SVG -->
+          <div class="bg-amber-50/60 dark:bg-slate-800/60 rounded-2xl p-4 border border-amber-100 dark:border-slate-700 flex flex-col items-center justify-center avoid-break">
+            <svg viewBox="0 0 200 175" class="w-full max-w-[190px] h-auto">
+              <!-- Condenser Top -->
+              <rect x="85" y="6" width="30" height="36" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <line x1="100" y1="6" x2="100" y2="42" stroke="#0369a1" stroke-width="2"/>
+              <!-- Dripping Solvent -->
+              <circle cx="100" cy="46" r="2.5" fill="#f59e0b" class="anim-drip"/>
+              <!-- Extraction Chamber -->
+              <rect x="78" y="48" width="44" height="58" rx="4" fill="#fef3c7" stroke="#475569" stroke-width="2"/>
+              <!-- Thimble -->
+              <rect x="86" y="60" width="28" height="40" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2"/>
+              <rect x="89" y="74" width="22" height="23" rx="2" fill="#b45309" opacity="0.8"/>
+              <!-- Vapor Arm (Right) -->
+              <path d="M122 100 L142 100 L142 56 L122 56" fill="none" stroke="#64748b" stroke-width="3"/>
+              <!-- Siphon Tube (Left) -->
+              <path d="M78 100 L62 100 L62 66 L72 66 L72 118 L92 118" fill="none" stroke="#f59e0b" stroke-width="2.5" class="anim-siphon"/>
+              <!-- Boiling Flask -->
+              <circle cx="100" cy="138" r="24" fill="#fef9c3" stroke="#475569" stroke-width="2.5"/>
+              <path d="M78 142 A23 23 0 0 0 122 142 Z" fill="#f59e0b" opacity="0.9"/>
+              <circle cx="94" cy="146" r="2" fill="#fff" class="anim-bubble"/>
+              <circle cx="106" cy="148" r="2.5" fill="#fff" class="anim-bubble-2"/>
+              <!-- Heat Mantle -->
+              <path d="M76 164 Q100 172 124 164" stroke="#ef4444" stroke-width="3.5" fill="none" class="anim-glow"/>
+            </svg>
+            <p class="text-xs font-semibold text-amber-800 dark:text-amber-300 mt-1 text-center">Soxhlet Extractor Cycle</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center">Vaporize &rarr; Condense &rarr; Soak &rarr; Siphon</p>
+          </div>
+        </div>
+
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-3">3. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 1 (Prepare flask):</strong> Dry a clean 250 mL Soxhlet receiving flask in an oven at 105&deg;C for 30 min, cool in a desiccator, and weigh accurately (<strong>W<sub>1</sub></strong>).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 2 (Load thimble):</strong> Weigh 2.0–5.0 g of <strong>moisture-free</strong>, finely ground sample (<strong>W<sub>s</sub></strong>) into a cellulose extraction thimble and plug the top lightly with fat-free cotton wool.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 3 (Extraction):</strong> Place the thimble in the Soxhlet extractor, add ~150 mL petroleum ether (b.p. 40–60&deg;C) into the flask, connect the condenser, and heat gently on a heating mantle/water bath at a rate of 5–6 siphon cycles/hour for 4–6 hours.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 4 (Solvent recovery &amp; Drying):</strong> Distill off the solvent using a rotary evaporator or water bath. Dry the flask containing extracted fat at 100–105&deg;C for 30 min to remove residual solvent, cool in a desiccator, and weigh (<strong>W<sub>2</sub></strong>).</span></label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-amber-400 font-bold uppercase tracking-wider text-xs font-sans">4. Formulas</p>
+            <p>Weight of Extracted Fat = W<sub>2</sub> &minus; W<sub>1</sub></p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">
+              % Crude Fat = [(W<sub>2</sub> &minus; W<sub>1</sub>) / W<sub>s</sub>] &times; 100
+            </div>
+            <p class="text-[11px] text-slate-400">Save the defatted residue in the thimble for Practical 6 (Crude Fiber)!</p>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-amber-50/70 dark:bg-slate-800/60 border border-amber-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-3">Interactive Crude Fat Calculator</h4>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Empty Flask W<sub>1</sub> (g)</label><input id="f-w1" type="number" step="0.001" value="85.120" oninput="calcFat()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Flask + Fat W<sub>2</sub> (g)</label><input id="f-w2" type="number" step="0.001" value="85.335" oninput="calcFat()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample W<sub>s</sub> (g)</label><input id="f-ws" type="number" step="0.001" value="5.000" oninput="calcFat()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700">
+              <div><span class="text-xs text-slate-500">Crude Fat (Ether Extract)</span><p id="f-res" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">4.30%</p></div>
+              <div class="text-right"><span class="text-xs text-slate-500">Energy from Fat</span><p id="f-kcal" class="text-sm font-bold text-slate-600 dark:text-slate-300 font-mono">38.7 kcal/100g</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">5. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Trial</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Sample W<sub>s</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Empty Flask W<sub>1</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Flask + Fat W<sub>2</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% Crude Fat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 6: CRUDE FIBER                                  -->
+      <!-- ========================================================= -->
+      <article id="p6-crude-fiber" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">PRACTICAL 06</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Weende Acid-Alkali Digestion</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 1 (p. 6), Ch. 2 (p. 30), Ch. 28</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Crude Fiber</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p6-crude-fiber', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p6-crude-fiber')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 6
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">1. Aim &amp; Biochemical Principle</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              To estimate the indigestible plant structural residue (<strong>Crude Fiber</strong>: mainly cellulose and lignin, with small amounts of hemicellulose) in a moisture- and fat-free food sample. As described in <em>Ch. 1 (p. 6)</em> and <em>Ch. 2 (p. 30)</em>, cellulose (&beta;-1,4-linked D-glucose) cannot be hydrolyzed by human digestive enzymes. To mimic gastric (acidic) and intestinal (alkaline) digestion, the defatted sample is boiled sequentially in <strong>1.25% H<sub>2</sub>SO<sub>4</sub></strong> (30 min) to hydrolyze starches/sugars and <strong>1.25% NaOH</strong> (30 min) to solubilize proteins and residual lipids. The insoluble residue is dried, weighed, and ignited at 550&deg;C; the <strong>loss on ignition</strong> equals the organic Crude Fiber.
+            </p>
+          </div>
+
+          <!-- Visual Sequential Digestion Flow -->
+          <div class="bg-emerald-50/60 dark:bg-slate-800/60 rounded-2xl p-4 border border-emerald-100 dark:border-slate-700 avoid-break">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700">
+                <div class="w-8 h-8 mx-auto rounded-full bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center mb-1.5">1</div>
+                <p class="text-xs font-bold text-slate-800 dark:text-white">Acid Digestion</p>
+                <p class="text-[11px] text-slate-500">1.25% H<sub>2</sub>SO<sub>4</sub>, 30 min boil<br/>(Removes starch &amp; sugars)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700">
+                <div class="w-8 h-8 mx-auto rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center mb-1.5">2</div>
+                <p class="text-xs font-bold text-slate-800 dark:text-white">Alkali Digestion</p>
+                <p class="text-[11px] text-slate-500">1.25% NaOH, 30 min boil<br/>(Removes protein &amp; fat)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700">
+                <div class="w-8 h-8 mx-auto rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center mb-1.5">3</div>
+                <p class="text-xs font-bold text-slate-800 dark:text-white">Dry &amp; Weigh (W<sub>1</sub>)</p>
+                <p class="text-[11px] text-slate-500">Oven 105&deg;C to constant wt<br/>(Fiber + Mineral Ash)</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700">
+                <div class="w-8 h-8 mx-auto rounded-full bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center mb-1.5">4</div>
+                <p class="text-xs font-bold text-slate-800 dark:text-white">Ash &amp; Weigh (W<sub>2</sub>)</p>
+                <p class="text-[11px] text-slate-500">Furnace 550&deg;C, 2 h<br/>(Fiber = W<sub>1</sub> &minus; W<sub>2</sub>)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-3">2. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 1:</strong> Weigh 2.0 g of moisture- and fat-free sample (<strong>W<sub>s</sub></strong>) into a 500 mL tall-form beaker. Add 200 mL of boiling <strong>1.25% (0.255 N) H<sub>2</sub>SO<sub>4</sub></strong> and 2 drops of anti-foaming agent.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 2:</strong> Boil gently under reflux for exactly <strong>30 minutes</strong>, rotating periodically. Filter through linen cloth/sintered glass crucible under suction and wash thoroughly with hot distilled water until acid-free (test with litmus).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 3:</strong> Transfer the residue back into the beaker using 200 mL of boiling <strong>1.25% (0.313 N) NaOH</strong>. Boil gently under reflux for exactly <strong>30 minutes</strong>.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 4:</strong> Filter through a pre-weighed crucible, wash with hot distilled water until alkali-free, then rinse with 15 mL ethanol/acetone. Dry at 105&deg;C for 2 h, cool in desiccator, and weigh (<strong>W<sub>1</sub></strong>).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 5:</strong> Ignite the crucible in a muffle furnace at <strong>550&deg;C for 2 hours</strong>, cool in desiccator, and weigh again (<strong>W<sub>2</sub></strong>).</span></label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-emerald-400 font-bold uppercase tracking-wider text-xs font-sans">3. Formula</p>
+            <p>Weight of Crude Fiber = W<sub>1</sub> &minus; W<sub>2</sub></p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300">
+              % Crude Fiber = [(W<sub>1</sub> &minus; W<sub>2</sub>) / W<sub>s</sub>] &times; 100
+            </div>
+            <p class="text-[11px] text-slate-400">Note: If using defatted weight, multiply by (100 &minus; %Fat)/100 to express on original fresh-weight basis.</p>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-emerald-50/70 dark:bg-slate-800/60 border border-emerald-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 mb-3">Interactive Crude Fiber Calculator</h4>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Cruc.+Dry W<sub>1</sub> (g)</label><input id="cf-w1" type="number" step="0.001" value="22.145" oninput="calcFiber()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Cruc.+Ash W<sub>2</sub> (g)</label><input id="cf-w2" type="number" step="0.001" value="22.095" oninput="calcFiber()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample W<sub>s</sub> (g)</label><input id="cf-ws" type="number" step="0.001" value="2.000" oninput="calcFiber()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Crude Fiber Content</span>
+              <p id="cf-res" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">2.50%</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">4. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Trial</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Defatted Sample W<sub>s</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Crucible + Dried Residue W<sub>1</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Crucible + Ash W<sub>2</sub> (g)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">% Crude Fiber</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 7: NITROGEN-FREE EXTRACT (NFE)                  -->
+      <!-- ========================================================= -->
+      <article id="p7-nfe" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">PRACTICAL 07</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Weende Calculation by Difference</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 1 (p. 4–5), Ch. 2 (p. 30)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Nitrogen-Free Extract (NFE)</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p7-nfe', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p7-nfe')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 7
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1">1. Aim &amp; Biochemical Principle</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              To calculate the <strong>Nitrogen-Free Extract (NFE)</strong> and estimated metabolizable caloric value of a food sample. Carbohydrates supply ~70% of global human caloric intake (<em>Ch. 2, p. 30</em>). In the Weende proximate system, NFE is not measured directly by bench titration; instead, it is obtained <strong>by difference</strong> after subtracting all five empirically determined fractions from 100%. It represents the readily digestible, soluble carbohydrate fraction—predominantly <strong>starches, monosaccharides (glucose, fructose), disaccharides (sucrose, lactose, maltose), organic acids, and soluble pectins</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-teal-400 font-bold uppercase tracking-wider text-xs font-sans">2. Formulas</p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-teal-300 leading-relaxed">
+              % NFE = 100 &minus; (% Moisture + % Ash + % Crude Protein + % Crude Fat + % Crude Fiber)
+            </div>
+            <p class="text-emerald-300">Total Carbohydrates (%) = % NFE + % Crude Fiber</p>
+            <p class="text-amber-300">Atwater Energy (kcal/100g) = (4 &times; %CP) + (9 &times; %Fat) + (4 &times; %NFE)</p>
+            <p class="text-[11px] text-slate-400">Important: Because NFE is calculated by difference, all cumulative experimental errors from Practicals 1, 2, 3, 5, and 6 accumulate in the NFE value!</p>
+          </div>
+
+          <!-- Complete Interactive NFE & Energy Calculator -->
+          <div class="no-print p-5 rounded-2xl bg-teal-50/70 dark:bg-slate-800/60 border border-teal-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 mb-3">Interactive NFE &amp; Caloric Calculator</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Moisture (%)</label><input id="nfe-m" type="number" step="0.1" value="12.0" oninput="calcNFE()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Ash (%)</label><input id="nfe-a" type="number" step="0.1" value="1.3" oninput="calcNFE()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Crude Protein (%)</label><input id="nfe-p" type="number" step="0.1" value="9.5" oninput="calcNFE()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Crude Fat (%)</label><input id="nfe-f" type="number" step="0.1" value="4.3" oninput="calcNFE()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Crude Fiber (%)</label><input id="nfe-cf" type="number" step="0.1" value="2.5" oninput="calcNFE()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-slate-700">
+              <div><span class="text-xs text-slate-500">NFE (Soluble Carbs)</span><p id="nfe-res" class="text-xl font-extrabold text-teal-600 dark:text-teal-400 font-mono">70.40%</p></div>
+              <div class="text-right"><span class="text-xs text-slate-500">Est. Energy Value</span><p id="nfe-kcal" class="text-lg font-bold text-amber-600 dark:text-amber-400 font-mono">358.3 kcal</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-2">3. Consolidated Proximate Summary Sheet</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Proximate Parameter</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Observed Value (%)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Dry Weight Basis (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2">1. Moisture</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2 text-center text-slate-400">&mdash;</td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2">2. Total Ash</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2">3. Crude Protein</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2">4. Crude Fat</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2">5. Crude Fiber</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+              <tr class="font-bold bg-teal-50/50 dark:bg-teal-950/30"><td class="border border-slate-300 dark:border-slate-700 p-2">6. Nitrogen-Free Extract (NFE)</td><td class="border border-slate-300 dark:border-slate-700 p-2"></td><td class="border border-slate-300 dark:border-slate-700 p-2"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICAL 8: DETERMINATION OF VITAMIN C (ASCORBIC ACID)   -->
+      <!-- ========================================================= -->
+      <article id="p8-vitamin-c" class="practical-section hidden section-enter bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5 mb-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300">PRACTICAL 08</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">DCPIP Redox Titration (AOAC 967.21)</span>
+              <span class="text-xs text-slate-400">Ref: Ch. 2 (p. 31), Ch. 4 (p. 69–71), Ch. 5 (p. 96, 101)</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Determination of Vitamin C (L-Ascorbic Acid)</h2>
+          </div>
+          <div class="no-print flex items-center gap-2">
+            <button onclick="toggleComplete('p8-vitamin-c', this)" class="complete-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Mark Complete</button>
+            <button onclick="printSingle('p8-vitamin-c')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print Practical 8
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-1">1. Aim</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                To determine the concentration of Vitamin C (L-ascorbic acid) in fresh fruit juices or vegetable extracts using the <strong>2,6-dichlorophenolindophenol (DCPIP)</strong> redox titration method.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-1">2. Biochemical Principle</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <strong>Vitamin C (L-ascorbic acid, C<sub>6</sub>H<sub>8</sub>O<sub>6</sub>, MW 176.12 g/mol)</strong> is a water-soluble diprotic acid (K<sub>a1</sub> = 7.9 &times; 10<sup>&minus;5</sup>; <em>Ch. 5, p. 96, 101</em>) and a potent biological reducing agent. Because it rapidly oxidizes in air—catalyzed by Cu<sup>2+</sup>, Fe<sup>3+</sup>, heat, and <strong>ascorbic acid oxidase</strong> (<em>Ch. 4, p. 69</em>)—samples are extracted in <strong>3% metaphosphoric acid (HPO<sub>3</sub>)</strong> or 0.4% oxalic acid to lower pH, chelate metals, and inactivate oxidases.
+              </p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mt-2">
+                During titration, L-ascorbic acid reduces the indicator dye <strong>2,6-dichlorophenolindophenol (DCPIP)</strong> (blue in neutral/alkaline solution, pink in acid) to a <strong>colorless leuco-base</strong>, while ascorbic acid is oxidized to <strong>L-dehydroascorbic acid (DHAA)</strong>. Once all ascorbic acid is oxidized, the very next drop of excess DCPIP imparts a persistent <strong>faint rose-pink endpoint</strong> lasting 15–30 seconds.
+              </p>
+              <div class="mt-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 font-mono text-xs text-rose-800 dark:text-rose-300">
+                L-Ascorbic Acid (Reduced) + DCPIP (Blue/Pink) &rarr; L-Dehydroascorbic Acid + Leuco-DCPIP (Colorless)
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Virtual DCPIP Titration Simulator -->
+          <div class="no-print bg-rose-50/70 dark:bg-slate-800/70 rounded-2xl p-4 border border-rose-200 dark:border-slate-700 flex flex-col items-center justify-between">
+            <div class="text-center mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">Virtual Titration Lab</span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Click to add DCPIP until faint rose-pink endpoint!</p>
+            </div>
+
+            <svg viewBox="0 0 180 155" class="w-40 h-auto my-1">
+              <!-- Burette -->
+              <rect x="84" y="4" width="12" height="65" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+              <rect id="burette-fill" x="85.5" y="10" width="9" height="57" fill="#1d4ed8" opacity="0.85"/>
+              <!-- Stopcock -->
+              <rect x="81" y="68" width="18" height="4" rx="1" fill="#334155"/>
+              <line x1="90" y1="72" x2="90" y2="82" stroke="#475569" stroke-width="2"/>
+              <!-- Drop -->
+              <circle id="titrate-drop" cx="90" cy="86" r="2.8" fill="#2563eb" opacity="0"/>
+              <!-- Conical Flask -->
+              <path d="M80 94 L80 104 L52 142 A6 6 0 0 0 57 150 L123 150 A6 6 0 0 0 128 142 L100 104 L100 94 Z" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+              <!-- Solution in Flask -->
+              <path id="flask-solution" d="M62 128 L54 142 A5 5 0 0 0 58 148 L122 148 A5 5 0 0 0 126 142 L118 128 Z" fill="#fef3c7" class="transition-colors duration-300"/>
+              <text id="sim-vol-text" x="140" y="40" font-size="10" font-family="monospace" font-weight="bold" fill="#1e293b" class="dark:fill-slate-200">0.0 mL</text>
+            </svg>
+
+            <div class="w-full space-y-2">
+              <p id="sim-status" class="text-xs text-center font-medium text-slate-600 dark:text-slate-300">10 mL Orange Juice Extract ready.</p>
+              <div class="flex gap-2">
+                <button onclick="addTitrationDrop(1.0)" class="flex-1 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition active:scale-95">+1.0 mL</button>
+                <button onclick="addTitrationDrop(0.2)" class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition active:scale-95">+0.2 mL</button>
+                <button onclick="resetTitration()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:opacity-80">Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apparatus & Reagents -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 avoid-break">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Reagents Required</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li><strong>Extracting Solution:</strong> 3% Metaphosphoric acid (HPO<sub>3</sub>) + 8% acetic acid (or 0.4% oxalic acid).</li>
+              <li><strong>DCPIP Dye Solution:</strong> Dissolve 50 mg 2,6-DCPIP sodium salt + 42 mg NaHCO<sub>3</sub> in warm water, dilute to 200 mL, filter, and store in amber bottle at 4&deg;C.</li>
+              <li><strong>Standard Ascorbic Acid:</strong> 0.1 mg/mL fresh L-ascorbic acid in 3% HPO<sub>3</sub>.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Typical Vitamin C Levels (Ch. 27–29)</h4>
+            <ul class="text-sm space-y-1 text-slate-700 dark:text-slate-300 list-disc list-inside">
+              <li>Citrus juices (Orange/Lemon): <strong>20–60 mg / 100 mL</strong></li>
+              <li>Fresh Strawberry juice: <strong>~56 mg / 100 mL</strong></li>
+              <li>Fresh Asparagus / Green Beans: <strong>22–36 mg / 100 g</strong></li>
+              <li>Cow's Milk: <strong>~1.5 mg / 100 mL</strong> (15 mg/L)</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Procedure -->
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-3">3. Step-by-Step Procedure</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 1 (Standardize Dye):</strong> Pipette 5.0 mL of standard ascorbic acid solution (0.1 mg/mL = 0.5 mg Vit C) into a conical flask, add 5 mL 3% HPO<sub>3</sub>, and titrate rapidly with DCPIP from a micro-burette until a faint rose-pink color persists for 15 seconds. Record titer (<strong>V<sub>1</sub></strong>) and calculate Dye Factor (<strong>F = 0.5 / V<sub>1</sub></strong> mg Vit C per mL dye).</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 2 (Sample Extraction):</strong> Accurately pipette 10 mL of fresh fruit juice (or homogenize 10 g solid sample) and make up to <strong>100 mL</strong> with 3% HPO<sub>3</sub>. Filter through muslin/Whatman No. 4 filter paper to obtain a clear extract.</span></label>
+            <label class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer"><input type="checkbox" class="mt-1 rounded no-print"/><span><strong>Step 3 (Sample Titration):</strong> Pipette a <strong>10 mL aliquot</strong> of the clear filtrate into a conical flask and titrate with standardized DCPIP until the faint rose-pink endpoint persists for 15 seconds. Record volume (<strong>V<sub>2</sub></strong>). Run a blank (10 mL 3% HPO<sub>3</sub>, <strong>V<sub>b</sub></strong>).</span></label>
+          </div>
+        </div>
+
+        <!-- Formulas & Calculator -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 avoid-break">
+          <div class="p-5 rounded-2xl bg-slate-900 text-slate-100 formula-box text-xs sm:text-sm space-y-3">
+            <p class="text-rose-400 font-bold uppercase tracking-wider text-xs font-sans">4. Formulas</p>
+            <p>Dye Factor (DF) = mg Std Ascorbic Acid / V<sub>1</sub></p>
+            <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 leading-relaxed">
+              Vitamin C (mg / 100 mL or 100 g) =<br/>
+              [(V<sub>2</sub> &minus; V<sub>b</sub>) &times; DF &times; Vol. Made Up &times; 100] / (Aliquot &times; Sample Wt/Vol)
+            </div>
+          </div>
+
+          <div class="no-print p-5 rounded-2xl bg-rose-50/70 dark:bg-slate-800/60 border border-rose-200 dark:border-slate-700">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300 mb-3">Interactive Vitamin C Calculator</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample V<sub>2</sub> (mL)</label><input id="vc-v2" type="number" step="0.1" value="6.4" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Blank V<sub>b</sub> (mL)</label><input id="vc-vb" type="number" step="0.1" value="0.2" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Dye Factor (mg/mL)</label><input id="vc-df" type="number" step="0.005" value="0.075" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Vol Made Up (mL)</label><input id="vc-vm" type="number" step="1" value="100" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Aliquot (mL)</label><input id="vc-al" type="number" step="1" value="10" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+              <div><label class="block text-[11px] text-slate-600 dark:text-slate-400 mb-1">Sample Vol/Wt</label><input id="vc-sw" type="number" step="0.1" value="10" oninput="calcVitC()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-mono"/></div>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-slate-700 flex items-center justify-between">
+              <span class="text-xs text-slate-500">Ascorbic Acid Concentration</span>
+              <p id="vc-res" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 font-mono">46.50 mg/100mL</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-6 avoid-break">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400 mb-2">5. Observation Table</h3>
+          <table class="w-full text-xs sm:text-sm border-collapse border border-slate-300 dark:border-slate-700">
+            <thead class="bg-slate-100 dark:bg-slate-800">
+              <tr>
+                <th class="border border-slate-300 dark:border-slate-700 p-2 text-left">Titration</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Initial Reading (mL)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Final Reading (mL)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Volume Used (mL)</th>
+                <th class="border border-slate-300 dark:border-slate-700 p-2">Vit C (mg/100mL)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Standard (V<sub>1</sub>)</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5 text-center text-slate-400">DF =</td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Sample Trial 1</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+              <tr><td class="border border-slate-300 dark:border-slate-700 p-2.5">Sample Trial 2</td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td><td class="border border-slate-300 dark:border-slate-700 p-2.5"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 avoid-break">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 mb-1.5">Precautions &amp; Instrumental Note</h4>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">Complete titrations rapidly (within 1–2 min) to minimize aerial oxidation. Avoid copper/iron utensils. For dark-colored juices (e.g., pomegranate, grape) where the pink endpoint is obscured, <strong>Reversed-Phase HPLC with UV detection</strong> (<em>Ch. 2, p. 32</em>) or <strong>Ascorbic Acid Oxidase enzymatic assay</strong> (<em>Ch. 3, p. 45</em>) is preferred.</p>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: INTERACTIVITY, CALCULATORS, PRINTING & PWA    -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------- State & Navigation ----------
+    let currentViewMode = 'focus'; // 'focus' or 'all'
+    let currentSection = 'overview-section';
+    const completedSet = new Set(JSON.parse(localStorage.getItem('biochem_completed') || '[]'));
+
+    const allPracticalIds = [
+      'p1-moisture', 'p2-ash', 'p3-crude-protein', 'p4-true-protein',
+      'p5-crude-fat', 'p6-crude-fiber', 'p7-nfe', 'p8-vitamin-c'
+    ];
+
+    function navigateTo(sectionId) {
+      currentSection = sectionId;
+      const allSections = ['overview-section', ...allPracticalIds];
+
+      if (currentViewMode === 'focus') {
+        allSections.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', id !== sectionId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        allSections.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+        const target = document.getElementById(sectionId);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      // Update active nav item styling
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.target === sectionId;
+        btn.classList.toggle('bg-brand-50', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('dark:bg-brand-900/30', isActive);
+        btn.classList.toggle('dark:text-brand-300', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('dark:text-slate-300', !isActive);
+      });
+
+      closeMobileMenu();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const btnFocus = document.getElementById('mode-focus');
+      const btnAll = document.getElementById('mode-all');
+      if (mode === 'focus') {
+        btnFocus.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition';
+        btnAll.className = 'flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+      } else {
+        btnAll.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition';
+        btnFocus.className = 'flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+      }
+      navigateTo(currentSection);
+    }
+
+    // ---------- Mobile Sidebar ----------
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    });
+    backdrop.addEventListener('click', closeMobileMenu);
+    function closeMobileMenu() {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    // ---------- Dark Mode ----------
+    const themeToggle = document.getElementById('theme-toggle');
+    if (localStorage.getItem('biochem_theme') === 'dark' || (!localStorage.getItem('biochem_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('biochem_theme', isDark ? 'dark' : 'light');
+    });
+
+    // ---------- Progress Tracker ----------
+    function updateProgressUI() {
+      const count = completedSet.size;
+      document.getElementById('progress-badge').textContent = `${count}/8 Done`;
+      document.getElementById('progress-bar').style.width = `${(count / 8) * 100}%`;
+      allPracticalIds.forEach(id => {
+        const sec = document.getElementById(id);
+        if (!sec) return;
+        const btn = sec.querySelector('.complete-btn');
+        if (completedSet.has(id)) {
+          btn.textContent = '✓ Completed';
+          btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300', 'dark:bg-emerald-950/40', 'dark:text-emerald-300');
+        } else {
+          btn.textContent = 'Mark Complete';
+          btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300', 'dark:bg-emerald-950/40', 'dark:text-emerald-300');
+        }
+      });
+    }
+
+    function toggleComplete(id) {
+      if (completedSet.has(id)) {
+        completedSet.delete(id);
+        showToast('Marked as incomplete');
+      } else {
+        completedSet.add(id);
+        showToast('Practical marked complete!');
+      }
+      localStorage.setItem('biochem_completed', JSON.stringify([...completedSet]));
+      updateProgressUI();
+    }
+
+    // ---------- Print Combined or Separately ----------
+    let isPrinting = false;
+
+    function prepareAndPrint(mode, sectionId = null) {
+      if (isPrinting) return;
+      isPrinting = true;
+
+      const wasDark = document.documentElement.classList.contains('dark');
+      const allSections = ['overview-section', ...allPracticalIds];
+
+      // Temporarily switch to light mode for crisp printing
+      if (wasDark) document.documentElement.classList.remove('dark');
+
+      document.body.classList.remove('print-single', 'print-combined');
+      document.querySelectorAll('.practical-section').forEach(el => el.classList.remove('print-selected'));
+
+      if (mode === 'combined') {
+        document.body.classList.add('print-combined');
+        allSections.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        });
+      } else if (mode === 'single' && sectionId) {
+        document.body.classList.add('print-single');
+        allSections.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (id === sectionId) {
+            el.classList.remove('hidden');
+            el.classList.add('print-selected');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      }
+
+      // Force synchronous layout reflow so browser captures updated DOM immediately
+      void document.body.offsetHeight;
+
+      let cleanedUp = false;
+      const cleanup = () => {
+        if (cleanedUp) return;
+        cleanedUp = true;
+        isPrinting = false;
+        document.body.classList.remove('print-single', 'print-combined');
+        document.querySelectorAll('.practical-section').forEach(el => el.classList.remove('print-selected'));
+        if (wasDark) document.documentElement.classList.add('dark');
+        navigateTo(currentSection);
+      };
+
+      window.addEventListener('afterprint', cleanup, { once: true });
+
+      try {
+        // Call window.print() synchronously inside click gesture (no setTimeout!)
+        window.print();
+      } catch (err) {
+        cleanup();
+        showToast('Print dialog blocked by preview iframe. Download or open in a new tab and press Ctrl+P / Cmd+P.');
+        return;
+      }
+
+      // Fallback cleanup in case a browser or sandboxed iframe suppresses afterprint
+      setTimeout(() => {
+        if (!cleanedUp && document.hasFocus()) {
+          cleanup();
+        }
+      }, 1000);
+    }
+
+    function printCombined() {
+      prepareAndPrint('combined');
+    }
+
+    function printSingle(sectionId) {
+      prepareAndPrint('single', sectionId);
+    }
+
+    // ---------- Interactive Proximate Explorer (Data from Textbook Tables) ----------
+    const foodPresets = {
+      maize: { name: 'Maize Whole Grain (Ch. 29, Table 29.5)', moisture: 12.0, ash: 1.3, protein: 9.5, fat: 4.3, fiber: 2.5, nfe: 70.4 },
+      milk: { name: "Cow's Whole Milk (Ch. 23, p. 427)", moisture: 87.4, ash: 0.7, protein: 3.4, fat: 3.7, fiber: 0.0, nfe: 4.8 },
+      meat: { name: 'Lean Pork Muscle (Ch. 15, Table 15.1)', moisture: 74.5, ash: 0.9, protein: 21.4, fat: 2.7, fiber: 0.0, nfe: 0.5 },
+      soy: { name: 'Dry Soybean (Ch. 29, p. 571)', moisture: 10.0, ash: 4.8, protein: 36.0, fat: 19.0, fiber: 5.2, nfe: 25.0 },
+      carrot: { name: 'Fresh Carrot (Ch. 29, Table 29.5)', moisture: 88.6, ash: 1.0, protein: 1.1, fat: 0.2, fiber: 2.8, nfe: 6.3 }
+    };
+
+    function loadFoodPreset(key) {
+      const d = foodPresets[key];
+      const segments = [
+        { label: 'Moisture', val: d.moisture, color: 'bg-sky-500', text: 'text-sky-700 dark:text-sky-300' },
+        { label: 'Ash', val: d.ash, color: 'bg-orange-500', text: 'text-orange-700 dark:text-orange-300' },
+        { label: 'Crude Protein', val: d.protein, color: 'bg-indigo-500', text: 'text-indigo-700 dark:text-indigo-300' },
+        { label: 'Crude Fat', val: d.fat, color: 'bg-amber-500', text: 'text-amber-700 dark:text-amber-300' },
+        { label: 'Crude Fiber', val: d.fiber, color: 'bg-emerald-500', text: 'text-emerald-700 dark:text-emerald-300' },
+        { label: 'NFE (Carbs)', val: d.nfe, color: 'bg-teal-500', text: 'text-teal-700 dark:text-teal-300' },
+      ];
+
+      document.getElementById('proximate-bar').innerHTML = segments
+        .filter(s => s.val > 0)
+        .map(s => `<div style="width:${s.val}%" title="${s.label}: ${s.val}%" class="${s.color} h-full transition-all duration-500 flex items-center justify-center text-[10px] font-bold text-white overflow-hidden">${s.val >= 7 ? s.val + '%' : ''}</div>`)
+        .join('');
+
+      document.getElementById('proximate-cards').innerHTML = segments
+        .map(s => `
+          <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${s.color} shrink-0"></span>
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">${s.label}</span>
+            </div>
+            <span class="text-xs font-bold font-mono ${s.text}">${s.val.toFixed(1)}%</span>
+          </div>
+        `).join('');
+
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const active = b.getAttribute('onclick').includes(`'${key}'`);
+        b.className = active
+          ? 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white transition'
+          : 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 hover:bg-slate-100 transition';
+      });
+    }
+
+    // ---------- Kjeldahl 3-Stage Interactive Stepper ----------
+    const kjStages = {
+      1: {
+        title: 'Stage 1: Acid Digestion (370–400°C)',
+        desc: 'Sample is boiled with conc. H₂SO₄, K₂SO₄ (raises boiling point), and CuSO₄/Se catalyst. Organic C & H oxidize to CO₂ + H₂O, while organic N converts to ammonium sulfate.',
+        eq: 'Organic-N + H₂SO₄ → (NH₄)₂SO₄ + CO₂↑ + H₂O',
+        color: '#10b981',
+        badge: '(NH₄)₂SO₄'
+      },
+      2: {
+        title: 'Stage 2: Alkaline Distillation',
+        desc: 'Excess 40% NaOH neutralizes the acid and converts ammonium ions into volatile NH₃ gas, which is steam-distilled and trapped in 4% Boric Acid (H₃BO₃) as ammonium borate.',
+        eq: '(NH₄)₂SO₄ + 2 NaOH → 2 NH₃↑ + Na₂SO₄ + 2 H₂O  |  NH₃ + H₃BO₃ → NH₄⁺ + H₂BO₃⁻',
+        color: '#0ea5e9',
+        badge: 'NH₃ → H₃BO₃'
+      },
+      3: {
+        title: 'Stage 3: Volumetric Titration',
+        desc: 'Trapped borate ions (green solution with Tashiro indicator) are titrated against standardized 0.1 N HCl until a sharp faint rose-pink endpoint appears.',
+        eq: 'H₂BO₃⁻ + H⁺ (0.1 N HCl) → H₃BO₃   (Green → Rose-Pink Endpoint)',
+        color: '#ec4899',
+        badge: 'Pink Endpoint'
+      }
+    };
+
+    function setKjeldahlStage(n) {
+      const s = kjStages[n];
+      document.getElementById('kj-liquid').setAttribute('fill', s.color);
+      document.getElementById('kj-badge').textContent = s.badge;
+      document.getElementById('kj-stage-info').innerHTML = `
+        <h4 class="font-bold text-indigo-900 dark:text-indigo-200 text-base">${s.title}</h4>
+        <p class="text-sm text-slate-600 dark:text-slate-300">${s.desc}</p>
+        <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 font-mono text-xs text-indigo-700 dark:text-indigo-300">${s.eq}</div>
+      `;
+      [1, 2, 3].forEach(i => {
+        const b = document.getElementById(`kj-btn-${i}`);
+        b.className = i === n
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 transition';
+      });
+    }
+
+    // ---------- Virtual Vitamin C Titration Simulator ----------
+    let simVol = 0.0;
+    const simEndpoint = 6.2; // mL DCPIP
+
+    function addTitrationDrop(vol) {
+      simVol = Math.round((simVol + vol) * 10) / 10;
+      const drop = document.getElementById('titrate-drop');
+      drop.setAttribute('opacity', '1');
+      setTimeout(() => drop.setAttribute('opacity', '0'), 280);
+
+      // Update burette level
+      const fillH = Math.max(4, 57 - (simVol * 5.2));
+      const fillY = 10 + (57 - fillH);
+      document.getElementById('burette-fill').setAttribute('height', fillH);
+      document.getElementById('burette-fill').setAttribute('y', fillY);
+      document.getElementById('sim-vol-text').textContent = `${simVol.toFixed(1)} mL`;
+
+      const sol = document.getElementById('flask-solution');
+      const status = document.getElementById('sim-status');
+      if (simVol < simEndpoint - 0.3) {
+        sol.setAttribute('fill', '#fef3c7');
+        status.textContent = 'DCPIP reduced to colorless leuco-form. Keep titrating...';
+        status.className = 'text-xs text-center font-medium text-slate-600 dark:text-slate-300';
+      } else if (simVol >= simEndpoint - 0.3 && simVol <= simEndpoint + 0.3) {
+        sol.setAttribute('fill', '#fbcfe8');
+        status.textContent = `Endpoint reached at ${simVol.toFixed(1)} mL! Faint rose-pink persists (15 s).`;
+        status.className = 'text-xs text-center font-bold text-rose-600 dark:text-rose-400';
+      } else {
+        sol.setAttribute('fill', '#db2777');
+        status.textContent = `Over-titrated (${simVol.toFixed(1)} mL)! Dark pink — click Reset.`;
+        status.className = 'text-xs text-center font-bold text-red-600 dark:text-red-400';
+      }
+    }
+
+    function resetTitration() {
+      simVol = 0.0;
+      document.getElementById('burette-fill').setAttribute('height', '57');
+      document.getElementById('burette-fill').setAttribute('y', '10');
+      document.getElementById('sim-vol-text').textContent = '0.0 mL';
+      document.getElementById('flask-solution').setAttribute('fill', '#fef3c7');
+      const status = document.getElementById('sim-status');
+      status.textContent = '10 mL Orange Juice Extract ready.';
+      status.className = 'text-xs text-center font-medium text-slate-600 dark:text-slate-300';
+    }
+
+    // ---------- Interactive Lab Calculators ----------
+    function calcMoisture() {
+      const w1 = parseFloat(document.getElementById('m-w1').value) || 0;
+      const w2 = parseFloat(document.getElementById('m-w2').value) || 0;
+      const w3 = parseFloat(document.getElementById('m-w3').value) || 0;
+      const sample = w2 - w1;
+      if (sample <= 0 || w3 > w2) {
+        document.getElementById('m-res').textContent = 'Invalid';
+        document.getElementById('m-dm').textContent = '—';
+        return;
+      }
+      const m = ((w2 - w3) / sample) * 100;
+      document.getElementById('m-res').textContent = `${m.toFixed(2)}%`;
+      document.getElementById('m-dm').textContent = `${(100 - m).toFixed(2)}%`;
+    }
+
+    function calcAsh() {
+      const w1 = parseFloat(document.getElementById('a-w1').value) || 0;
+      const w2 = parseFloat(document.getElementById('a-w2').value) || 0;
+      const w3 = parseFloat(document.getElementById('a-w3').value) || 0;
+      const sample = w2 - w1;
+      if (sample <= 0 || w3 < w1) {
+        document.getElementById('a-res').textContent = 'Invalid';
+        document.getElementById('a-om').textContent = '—';
+        return;
+      }
+      const ash = ((w3 - w1) / sample) * 100;
+      document.getElementById('a-res').textContent = `${ash.toFixed(2)}%`;
+      document.getElementById('a-om').textContent = `${(100 - ash).toFixed(2)}%`;
+    }
+
+    function calcKjeldahl() {
+      const vs = parseFloat(document.getElementById('kj-vs').value) || 0;
+      const vb = parseFloat(document.getElementById('kj-vb').value) || 0;
+      const n = parseFloat(document.getElementById('kj-n').value) || 0;
+      const w = parseFloat(document.getElementById('kj-w').value) || 0;
+      const f = parseFloat(document.getElementById('kj-f').value) || 6.25;
+      if (w <= 0 || vs < vb) {
+        document.getElementById('kj-n-res').textContent = 'Invalid';
+        document.getElementById('kj-cp-res').textContent = '—';
+        return;
+      }
+      const pctN = ((vs - vb) * n * 0.014 * 100) / w;
+      const pctCP = pctN * f;
+      document.getElementById('kj-n-res').textContent = `${pctN.toFixed(2)}%`;
+      document.getElementById('kj-cp-res').textContent = `${pctCP.toFixed(2)}%`;
+    }
+
+    function calcTrueProtein() {
+      const tn = parseFloat(document.getElementById('tp-tn').value) || 0;
+      const npn = parseFloat(document.getElementById('tp-npn').value) || 0;
+      const f = parseFloat(document.getElementById('tp-f').value) || 6.25;
+      if (tn < npn) {
+        document.getElementById('tp-res').textContent = 'Invalid';
+        return;
+      }
+      document.getElementById('tp-res').textContent = `${((tn - npn) * f).toFixed(2)}%`;
+      document.getElementById('tp-cp').textContent = `${(tn * f).toFixed(2)}%`;
+    }
+
+    function calcFat() {
+      const w1 = parseFloat(document.getElementById('f-w1').value) || 0;
+      const w2 = parseFloat(document.getElementById('f-w2').value) || 0;
+      const ws = parseFloat(document.getElementById('f-ws').value) || 0;
+      if (ws <= 0 || w2 < w1) {
+        document.getElementById('f-res').textContent = 'Invalid';
+        document.getElementById('f-kcal').textContent = '—';
+        return;
+      }
+      const fat = ((w2 - w1) / ws) * 100;
+      document.getElementById('f-res').textContent = `${fat.toFixed(2)}%`;
+      document.getElementById('f-kcal').textContent = `${(fat * 9).toFixed(1)} kcal/100g`;
+    }
+
+    function calcFiber() {
+      const w1 = parseFloat(document.getElementById('cf-w1').value) || 0;
+      const w2 = parseFloat(document.getElementById('cf-w2').value) || 0;
+      const ws = parseFloat(document.getElementById('cf-ws').value) || 0;
+      if (ws <= 0 || w1 < w2) {
+        document.getElementById('cf-res').textContent = 'Invalid';
+        return;
+      }
+      const cf = ((w1 - w2) / ws) * 100;
+      document.getElementById('cf-res').textContent = `${cf.toFixed(2)}%`;
+    }
+
+    function calcNFE() {
+      const m = parseFloat(document.getElementById('nfe-m').value) || 0;
+      const a = parseFloat(document.getElementById('nfe-a').value) || 0;
+      const p = parseFloat(document.getElementById('nfe-p').value) || 0;
+      const f = parseFloat(document.getElementById('nfe-f').value) || 0;
+      const cf = parseFloat(document.getElementById('nfe-cf').value) || 0;
+      const nfe = 100 - (m + a + p + f + cf);
+      if (nfe < 0) {
+        document.getElementById('nfe-res').textContent = 'Sum > 100%';
+        document.getElementById('nfe-kcal').textContent = '—';
+        return;
+      }
+      const kcal = (4 * p) + (9 * f) + (4 * nfe);
+      document.getElementById('nfe-res').textContent = `${nfe.toFixed(2)}%`;
+      document.getElementById('nfe-kcal').textContent = `${kcal.toFixed(1)} kcal`;
+    }
+
+    function calcVitC() {
+      const v2 = parseFloat(document.getElementById('vc-v2').value) || 0;
+      const vb = parseFloat(document.getElementById('vc-vb').value) || 0;
+      const df = parseFloat(document.getElementById('vc-df').value) || 0;
+      const vm = parseFloat(document.getElementById('vc-vm').value) || 0;
+      const al = parseFloat(document.getElementById('vc-al').value) || 0;
+      const sw = parseFloat(document.getElementById('vc-sw').value) || 0;
+      if (al <= 0 || sw <= 0 || v2 < vb) {
+        document.getElementById('vc-res').textContent = 'Invalid';
+        return;
+      }
+      const vitc = ((v2 - vb) * df * vm * 100) / (al * sw);
+      document.getElementById('vc-res').textContent = `${vitc.toFixed(2)} mg/100mL`;
+    }
+
+    // ---------- Share & Toast Notification ----------
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-lg transition-all';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function shareLecture() {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        navigator.share({
+          title: 'Proximate Analysis & Vitamin C Practicals',
+          text: 'Interactive Chemistry & Fundamental Biochemistry Lab Manual',
+          url: shareUrl
+        }).catch(() => {});
+      } else {
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('Lecture link copied to clipboard!');
+        } catch (e) {
+          showToast('Ready to host and share this HTML file!');
+        }
+      }
+    }
+
+    // ---------- Dynamic PWA Manifest & Service Worker Setup ----------
+    function initPWA() {
+      try {
+        const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f766e"/><path d="M72 36h48m-36 0v38l-34 52a16 16 0 0013 25h66a16 16 0 0013-25l-34-52V36" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+        const manifest = {
+          name: 'Biochemistry Practicals: Proximate Analysis & Vitamin C',
+          short_name: 'Biochem Lab',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#0f766e',
+          icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+
+        // Handle PWA Install Prompt
+        let deferredPrompt;
+        const installBtn = document.getElementById('pwa-install-btn');
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        });
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add('hidden');
+        });
+      } catch (err) {
+        // Gracefully ignore in sandboxed iframes
+      }
+    }
+
+    // ---------- Initialize on Load ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFoodPreset('maize');
+      updateProgressUI();
+      initPWA();
+    });
+  </script>
+</body>
+</html>
