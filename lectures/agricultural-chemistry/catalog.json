@@ -2231,10 +2231,10 @@
   },
   {
     "id": "nanoparticle-synthesis",
-    "kind": "Lecture",
-    "label": "Nanotechnology",
+    "kind": "Practical",
+    "label": "Nanoparticle synthesis practical",
     "title": "Nanoparticle Synthesis: Conventional and Green Methods",
-    "description": "Interactive lecture on laboratory preparation of zinc and iron nanoparticles, including green synthesis using neem extract.",
+    "description": "Interactive laboratory practical on conventional and green preparation of zinc and iron nanoparticles, including neem extract.",
     "minutes": 30,
     "images": 0,
     "tables": 0,
@@ -2242,10 +2242,10 @@
     "file": "content/nanoparticle-synthesis.html",
     "animations": [
       {
-        "title": "Interactive nanoparticle synthesis lecture",
-        "description": "Explore the supplied lecture, animations and controls in a full interactive workspace.",
+        "title": "Interactive nanoparticle synthesis practical",
+        "description": "Explore the supplied laboratory practical, animations and controls in a full interactive workspace.",
         "url": "animations/nanoparticle-synthesis.html",
-        "actionLabel": "Open interactive lecture"
+        "actionLabel": "Open interactive practical"
       }
     ]
   }
