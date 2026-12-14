@@ -4191,5 +4191,17 @@ function renderProteinDiagram() {
     };
   </script>
   <script src="lipids-integration.js"></script>
+<script>
+const originalPracticalView=showAnimationView;
+showAnimationView=function(topic){
+ let panel=document.getElementById('new-practicals-panel');
+ if(!panel){panel=document.createElement('section');panel.id='new-practicals-panel';panel.style.cssText='position:absolute;inset:0;z-index:45;background:#05080d;display:none;flex-direction:column';panel.innerHTML='<nav style="padding:8px;background:#101d2b"><a href="practicals/food-biochemistry.html" target="_blank" rel="noopener" style="color:#7dd3fc">Open practicals full page ↗</a></nav><iframe title="Food Biochemistry Practicals" style="width:100%;flex:1;border:0;min-height:0" loading="lazy"></iframe>';document.getElementById('stage-area').append(panel)}
+ const practical=activeModule==='practicals';panel.style.display=practical?'flex':'none';
+ if(practical){const frame=panel.querySelector('iframe');if(!frame.getAttribute('src'))frame.src='practicals/food-biochemistry.html';document.getElementById('animation-view-options').classList.add('hidden');return;}
+ originalPracticalView(topic);
+};
+const originalPracticalNotes=renderLectureNotes;
+renderLectureNotes=function(moduleKey){originalPracticalNotes(moduleKey);if(moduleKey==='practicals')document.getElementById('lecture-content-scroll').innerHTML='<h2>Food Biochemistry Practicals</h2><p>The revised interactive practical manual is open in the workspace. Use its navigation, protocols and calculations.</p><p><a href="practicals/food-biochemistry.html" target="_blank" rel="noopener">Open the complete practical manual ↗</a></p>';}
+</script>
 </body>
 </html>
