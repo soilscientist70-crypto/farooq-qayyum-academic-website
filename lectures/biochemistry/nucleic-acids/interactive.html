@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioCore PWA: Basics of DNA, RNA & Nucleic Acids</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="description" content="Interactive PWA Lecture on DNA, RNA, Nucleic Acids, Transcription, and Translation.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configure Tailwind & Custom Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#152033',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations for molecular diagrams */
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.4)); }
+            50% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.9)); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes dashFlow {
+            to { stroke-dashoffset: -20; }
+        }
+        .glow-highlight {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+        .float-anim {
+            animation: floatSlow 4s infinite ease-in-out;
+        }
+        .h-bond-line {
+            stroke-dasharray: 4, 4;
+            animation: dashFlow 1.5s linear infinite;
+        }
+        /* Hide scrollbars cleanly for horizontal tabs on mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        canvas {
+            touch-action: pan-y;
+        }
+        /* Print-friendly styles to display all modules cleanly on paper/PDF */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            header nav, #pwa-install-btn, #offline-badge, #print-lecture-btn, button, input[type="range"] {
+                display: none !important;
+            }
+            header {
+                position: static !important;
+                background: #ffffff !important;
+                border-bottom: 2px solid #cbd5e1 !important;
+                box-shadow: none !important;
+            }
+            header h1, header p {
+                color: #0f172a !important;
+            }
+            .module-section {
+                display: block !important;
+                page-break-inside: avoid;
+                margin-bottom: 2rem !important;
+            }
+            .bg-slate-900, .bg-slate-950, .bg-slate-850, .bg-indigo-950\/40, .bg-emerald-950\/40 {
+                background: #f8fafc !important;
+                border-color: #cbd5e1 !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+            }
+            .text-white, .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400 {
+                color: #1e293b !important;
+            }
+            .text-sky-400, .text-sky-300 { color: #0369a1 !important; }
+            .text-emerald-400, .text-emerald-300 { color: #047857 !important; }
+            .text-amber-400, .text-amber-300 { color: #b45309 !important; }
+            .text-rose-400, .text-rose-300 { color: #be123c !important; }
+            .text-purple-400, .text-purple-300 { color: #6d28d9 !important; }
+            canvas {
+                background: #0f172a !important;
+                border: 1px solid #94a3b8 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- Top PWA Navigation Header -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20">
+                    <i class="fa-solid fa-dna text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white leading-tight">BioCore <span class="text-sky-400">Lecture</span></h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Chapter 1: Nucleic Acids, DNA, RNA & Central Dogma</p>
+                </div>
+            </div>
+
+            <!-- PWA Status & Install Action -->
+            <div class="flex items-center space-x-3">
+                <span id="offline-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span> PWA Ready
+                </span>
+                <button id="print-lecture-btn" onclick="printLecture()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-700 transition flex items-center gap-2" title="Print or Save Lecture as PDF">
+                    <i class="fa-solid fa-print text-sky-400"></i> <span class="hidden sm:inline">Print Lecture</span>
+                </button>
+                <button id="pwa-install-btn" class="hidden bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition shadow-md shadow-sky-600/20 flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> <span>Install App</span>
+                </button>
+                <button onclick="togglePwaInfoModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="PWA Offline & App Info">
+                    <i class="fa-solid fa-circle-info"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Module Navigation Tabs -->
+        <nav class="bg-slate-900 border-t border-slate-800/80 overflow-x-auto no-scrollbar">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 py-2">
+                <button onclick="switchTab('mod1')" id="tab-mod1" class="nav-tab active-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                    <i class="fa-solid fa-atom"></i> 1. Nucleotides & Sugars
+                </button>
+                <button onclick="switchTab('mod2')" id="tab-mod2" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-link"></i> 2. Phosphodiester Chain
+                </button>
+                <button onclick="switchTab('mod3')" id="tab-mod3" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-helix"></i> 3. Double Helix & Properties
+                </button>
+                <button onclick="switchTab('mod4')" id="tab-mod4" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i> 4. DNA vs RNA & Transcription
+                </button>
+                <button onclick="switchTab('mod5')" id="tab-mod5" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-gears"></i> 5. Translation & Genetic Code
+                </button>
+                <button onclick="switchTab('mod6')" id="tab-mod6" class="nav-tab px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i class="fa-solid fa-clipboard-check"></i> 6. Self-Check Quiz
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- MODULE 1: NUCLEOTIDES, SUGARS & NITROGENOUS BASES         -->
+        <!-- ========================================================= -->
+        <section id="mod1" class="module-section space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Section I-A • Molecular Building Blocks</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Nucleotides, Pentose Sugars & Nitrogenous Bases</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="setSugarMode('ribose')" id="btn-ribose" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+                            Ribose (RNA)
+                        </button>
+                        <button onclick="setSugarMode('deoxyribose')" id="btn-deoxyribose" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition">
+                            2'-Deoxyribose (DNA)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Interactive SVG Animation of Sugar & Nucleotide -->
+                    <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center relative overflow-hidden">
+                        <div class="w-full flex justify-between items-center text-xs text-slate-400 mb-2 px-2">
+                            <span>Interactive Structure Inspector</span>
+                            <span id="sugar-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">RNA Sugar: 2'-OH Present</span>
+                        </div>
+                        
+                        <svg id="sugar-svg" viewBox="0 0 540 310" class="w-full max-w-lg h-auto select-none">
+                            <!-- Phosphate Group (5' attachment) -->
+                            <g id="phosphate-group" class="transition-all duration-500">
+                                <line x1="175" y1="95" x2="115" y2="95" stroke="#94a3b8" stroke-width="3"/>
+                                <circle cx="85" cy="95" r="26" fill="#7c3aed" fill-opacity="0.25" stroke="#a78bfa" stroke-width="2.5"/>
+                                <text x="85" y="92" text-anchor="middle" fill="#ddd6fe" font-size="13" font-weight="bold">PO₄³⁻</text>
+                                <text x="85" y="107" text-anchor="middle" fill="#c4b5fd" font-size="9">5' Phosphate</text>
+                            </g>
+
+                            <!-- 5' CH2 Group -->
+                            <line x1="215" y1="145" x2="185" y2="95" stroke="#38bdf8" stroke-width="3.5"/>
+                            <text x="180" y="83" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">5' CH₂</text>
+
+                            <!-- Pentose Furanose Ring -->
+                            <polygon points="295,95 375,145 345,235 245,235 215,145" fill="rgba(14, 165, 233, 0.08)" stroke="#0ea5e9" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Thickened front C3'-C2' bond -->
+                            <line x1="245" y1="235" x2="345" y2="235" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+
+                            <!-- Ring Oxygen -->
+                            <circle cx="295" cy="95" r="15" fill="#0f172a" stroke="#f43f5e" stroke-width="2.5"/>
+                            <text x="295" y="100" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="bold">O</text>
+
+                            <!-- Carbon Labels (1' to 4') -->
+                            <text x="392" y="150" fill="#bae6fd" font-size="13" font-weight="bold">1'</text>
+                            <text x="355" y="222" fill="#bae6fd" font-size="13" font-weight="bold">2'</text>
+                            <text x="232" y="222" fill="#bae6fd" font-size="13" font-weight="bold">3'</text>
+                            <text x="198" y="150" fill="#bae6fd" font-size="13" font-weight="bold">4'</text>
+
+                            <!-- 3' OH Group (Chain Elongation Site) -->
+                            <line x1="245" y1="235" x2="245" y2="275" stroke="#10b981" stroke-width="3"/>
+                            <rect x="218" y="275" width="54" height="24" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                            <text x="245" y="291" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">3'-OH</text>
+
+                            <!-- 2' Position (Dynamic OH vs H) -->
+                            <line x1="345" y1="235" x2="345" y2="275" stroke="#f59e0b" stroke-width="3" id="c2-bond"/>
+                            <g id="c2-group" class="glow-highlight">
+                                <rect x="315" y="275" width="60" height="26" rx="8" fill="#78350f" stroke="#fbbf24" stroke-width="2" id="c2-box"/>
+                                <text x="345" y="293" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="bold" id="c2-text">2'-OH</text>
+                            </g>
+
+                            <!-- Nitrogenous Base at 1' -->
+                            <line x1="375" y1="145" x2="415" y2="115" stroke="#a855f7" stroke-width="3.5"/>
+                            <g id="base-ring-group">
+                                <polygon points="415,115 445,85 485,85 505,115 485,145 445,145" fill="rgba(168, 85, 247, 0.2)" stroke="#c084fc" stroke-width="2.5"/>
+                                <text x="460" y="113" text-anchor="middle" fill="#f3e8ff" font-size="12" font-weight="bold">N-Base</text>
+                                <text x="460" y="127" text-anchor="middle" fill="#d8b4fe" font-size="9">(1' Glycosidic)</text>
+                            </g>
+                        </svg>
+
+                        <!-- Toggle Nucleoside vs Nucleotide -->
+                        <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="togglePhosphate()" id="btn-phosphate-toggle" class="px-3.5 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 text-xs font-medium transition">
+                                <i class="fa-solid fa-eye-slash mr-1"></i> Toggle Phosphate (Nucleoside vs Nucleotide)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Conceptual Breakdown & Purines vs Pyrimidines -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
+                            <h3 class="text-base font-semibold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-circle-dot text-sky-400"></i> Nucleoside vs. Nucleotide
+                            </h3>
+                            <ul class="mt-2 space-y-2 text-sm text-slate-300 leading-relaxed">
+                                <li><strong class="text-purple-300">Nucleoside:</strong> Pentose sugar + Nitrogenous base attached at the <code class="text-sky-300">1'</code> carbon (no phosphate).</li>
+                                <li><strong class="text-sky-300">Nucleotide:</strong> Nucleoside + one or more phosphate groups esterified to the <code class="text-sky-300">5'</code> carbon (NMP, NDP, NTP).</li>
+                                <li><strong class="text-amber-300">Why "Prime" (')?</strong> Sugar carbons are numbered <code class="text-slate-200">1'</code> to <code class="text-slate-200">5'</code> to distinguish them from ring atoms in the nitrogenous bases.</li>
+                                <li><strong class="text-rose-300">Net Negative Charge:</strong> Negatively charged oxygen atoms on phosphate groups give DNA/RNA a strong net negative charge at physiological pH.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Purines vs Pyrimidines Interactive Cards -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-bold uppercase text-indigo-300">Purines</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200">2 Rings</span>
+                                </div>
+                                <p class="text-sm font-semibold text-white">Adenine (A) & Guanine (G)</p>
+                                <p class="text-xs text-slate-400 mt-1">Double-ring heterocyclic structures found in both DNA and RNA.</p>
+                            </div>
+                            <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-bold uppercase text-emerald-300">Pyrimidines</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200">1 Ring</span>
+                                </div>
+                                <p class="text-sm font-semibold text-white">Cytosine (C), Thymine (T), Uracil (U)</p>
+                                <p class="text-xs text-slate-400 mt-1">Single-ring structures. Thymine is in DNA; Uracil replaces T in RNA.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 2: PHOSPHODIESTER BOND & 5' -> 3' POLARITY         -->
+        <!-- ========================================================= -->
+        <section id="mod2" class="module-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Section I-B • Polymerization Mechanism</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Phosphodiester Bond Formation & 5' → 3' Directionality</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="addNucleotideToChain('A')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow">+ dATP (A)</button>
+                        <button onclick="addNucleotideToChain('T')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow">+ dTTP (T)</button>
+                        <button onclick="addNucleotideToChain('G')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow">+ dGTP (G)</button>
+                        <button onclick="addNucleotideToChain('C')" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition shadow">+ dCTP (C)</button>
+                        <button onclick="resetChain()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Interactive Polymerization Canvas -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <div class="text-sm font-mono text-slate-300">
+                            Sequence: <span id="chain-seq-display" class="text-sky-400 font-bold tracking-widest">5'- A - T - G - C -3'</span>
+                        </div>
+                        <div id="ppi-notification" class="text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full transition-opacity duration-300 opacity-0">
+                            Nucleophilic 3'-OH attack! Released Pyrophosphate (PPᵢ)
+                        </div>
+                    </div>
+                    <div class="w-full overflow-x-auto">
+                        <canvas id="polymerCanvas" class="w-full rounded-xl bg-slate-900/50" style="height: 290px;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Key Takeaways -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
+                        <h4 class="font-semibold text-sky-400 text-sm mb-1">1. Nucleophilic Attack</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">The oxygen atom of the free <strong>3'-hydroxyl (-OH)</strong> group on the growing strand attacks the innermost (α) phosphate of an incoming nucleoside triphosphate (dNTP).</p>
+                    </div>
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
+                        <h4 class="font-semibold text-amber-400 text-sm mb-1">2. Pyrophosphate (PPᵢ) Release</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">The two outermost phosphate groups are cleaved off as inorganic pyrophosphate (PPᵢ), driving the covalent <strong>phosphodiester linkage</strong> forward.</p>
+                    </div>
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
+                        <h4 class="font-semibold text-emerald-400 text-sm mb-1">3. Chain Asymmetry (Polarity)</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">Every nucleic acid strand has a distinct <strong>5' end</strong> (free phosphate) and <strong>3' end</strong> (free -OH). By convention, sequences are always written <code>5' → 3'</code> (e.g., <code>5'-ATGC-3'</code>, never backwards as CGTA).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 3: DOUBLE HELIX, H-BONDS & CHEMICAL PROPERTIES     -->
+        <!-- ========================================================= -->
+        <section id="mod3" class="module-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-purple-400">Sections I-C & I-D • 3D Architecture & Lab Properties</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Antiparallel Double Helix, Denaturation & EtBr Intercalation</h2>
+                    </div>
+                    <!-- Helix Interactive Controls -->
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-850 p-2 rounded-xl border border-slate-800">
+                        <div class="flex items-center gap-2 px-2">
+                            <i class="fa-solid fa-temperature-high text-rose-400 text-sm"></i>
+                            <label for="temp-slider" class="text-xs font-medium text-slate-300">Temp: <span id="temp-val" class="font-mono text-rose-300">25°C</span></label>
+                            <input type="range" id="temp-slider" min="25" max="98" value="25" class="w-24 accent-rose-500 cursor-pointer">
+                        </div>
+                        <button onclick="toggleEtBr()" id="btn-etbr" class="px-3 py-1.5 rounded-lg bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/40 text-xs font-semibold transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Add EtBr + UV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Animated 3D-Projected DNA Double Helix Canvas -->
+                    <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col">
+                        <div class="flex justify-between items-center text-xs text-slate-400 mb-2">
+                            <span id="helix-status-label" class="font-semibold text-emerald-400">State: Native Double-Stranded B-DNA (Antiparallel)</span>
+                            <span class="font-mono">A=T (2 H-bonds) | G≡C (3 H-bonds)</span>
+                        </div>
+                        <canvas id="helixCanvas" class="w-full rounded-xl bg-slate-950" style="height: 360px;"></canvas>
+                        <p class="text-xs text-slate-400 mt-2 text-center">
+                            Slide <strong>Temp</strong> to 95°C to simulate <strong>Denaturation (Melting)</strong>; cool back to 25°C for <strong>Renaturation / Hybridization</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Chemical Properties & A260 Spectrophotometry Calculator -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-slate-850 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-flask text-sky-400"></i> Key Lab Properties of DNA
+                            </h3>
+                            <div class="text-xs text-slate-300 space-y-2">
+                                <p><strong class="text-sky-300">1. Antiparallel Strands:</strong> One strand runs <code>5' → 3'</code> while its complementary partner runs <code>3' → 5'</code>.</p>
+                                <p><strong class="text-emerald-300">2. Watson-Crick Pairing:</strong> Purine pairs with Pyrimidine. <strong>G≡C</strong> has 3 H-bonds (stronger, higher melting temp) than <strong>A=T</strong> (2 H-bonds).</p>
+                                <p><strong class="text-purple-300">3. Solubility & TE Buffer:</strong> Soluble in water; stored in <strong>Tris</strong> (buffers pH) + <strong>EDTA</strong> (chelates Mg²⁺ cofactors to inhibit DNases). Insoluble in ethanol.</p>
+                                <p><strong class="text-pink-300">4. Ethidium Bromide (EtBr):</strong> Planar ring intercalates between base pairs, unwinding/lengthening the helix pitch and fluorescing bright orange under UV light.</p>
+                            </div>
+                        </div>
+
+                        <!-- Interactive A260 Spectrophotometer Calculator (Fig 1-8A) -->
+                        <div class="bg-slate-850 border border-slate-800 rounded-xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-sm font-bold text-amber-300"><i class="fa-solid fa-wave-square mr-1.5"></i> UV Absorbance (A₂₆₀) Estimator</h4>
+                                <span class="text-[11px] font-mono text-slate-400">1.0 OD = 50 µg/mL dsDNA</span>
+                            </div>
+                            <label class="block text-xs text-slate-300 mb-1">
+                                Sample Absorbance (OD₂₆₀): <span id="od-display" class="font-mono font-bold text-white">0.50</span>
+                            </label>
+                            <input type="range" id="od-slider" min="0.01" max="1.20" step="0.01" value="0.50" class="w-full accent-amber-400 cursor-pointer">
+                            <div class="mt-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                                <div>
+                                    <div class="text-[11px] text-slate-400">Calculated dsDNA Conc.</div>
+                                    <div id="dna-conc-result" class="text-base font-mono font-bold text-emerald-400">25.0 µg/mL</div>
+                                </div>
+                                <span id="od-limit-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300">
+                                    Linear Range (0.05–1.0)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 4: DNA VS RNA & TRANSCRIPTION / SPLICING           -->
+        <!-- ========================================================= -->
+        <section id="mod4" class="module-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Section II-A • Central Dogma Part 1</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Transcription (DNA → RNA) & Eukaryotic mRNA Processing</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="playTranscriptionAnim()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> Animate RNA Polymerase
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Transcription Animation Canvas -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-6">
+                    <div class="flex flex-wrap justify-between items-center text-xs text-slate-400 mb-2">
+                        <span>RNA Polymerase synthesizes mRNA <strong class="text-sky-400">5' → 3'</strong> complementary to the <strong class="text-rose-400">3' → 5' Template Strand</strong></span>
+                        <span class="font-mono text-amber-300">Uracil (U) pairs with Adenine (A)</span>
+                    </div>
+                    <canvas id="transcriptionCanvas" class="w-full rounded-xl bg-slate-900/40" style="height: 230px;"></canvas>
+                </div>
+
+                <!-- Eukaryotic Pre-mRNA Processing Interactive Stepper (Fig 1-12) -->
+                <div class="bg-slate-850 border border-slate-800 rounded-2xl p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Eukaryotic Post-Transcriptional Modifications</h3>
+                            <p class="text-xs text-slate-400">Prokaryotic mRNA is ready immediately; Eukaryotic pre-mRNA undergoes 3 maturation steps:</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="toggleRnaMod('cap')" id="btn-mod-cap" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-sky-500 transition">1. 5' Methyl-G Cap</button>
+                            <button onclick="toggleRnaMod('splice')" id="btn-mod-splice" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-rose-500 transition">2. Splice Intron</button>
+                            <button onclick="toggleRnaMod('tail')" id="btn-mod-tail" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:border-amber-500 transition">3. 3' Poly(A) Tail</button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Interactive mRNA Maturation Bar -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center overflow-x-auto">
+                        <div class="flex items-center space-x-1 min-w-max transition-all duration-500" id="mrna-maturation-visual">
+                            <!-- 5' Cap -->
+                            <div id="vis-cap" class="hidden px-3 py-2 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-300 font-mono text-xs font-bold shadow-md">
+                                5' <sup>me</sup>GpppG Cap
+                            </div>
+                            <span id="vis-5prime" class="font-mono text-xs text-slate-400 px-1">5'-</span>
+                            <!-- 5' UTR -->
+                            <div class="px-3 py-2 rounded bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono">5' UTR</div>
+                            <!-- Exon 1 -->
+                            <div class="px-6 py-3 rounded-lg bg-indigo-600/30 border-2 border-indigo-400 text-indigo-200 text-xs font-bold">EXON 1 (Coding)</div>
+                            <!-- Intron -->
+                            <div id="vis-intron" class="px-5 py-2 rounded-lg bg-rose-950/50 border border-dashed border-rose-500 text-rose-300 text-xs font-mono transition-all duration-500">
+                                INTRON (Non-coding)
+                            </div>
+                            <!-- Exon 2 -->
+                            <div class="px-6 py-3 rounded-lg bg-indigo-600/30 border-2 border-indigo-400 text-indigo-200 text-xs font-bold">EXON 2 (Coding)</div>
+                            <!-- 3' UTR -->
+                            <div class="px-3 py-2 rounded bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono">3' UTR</div>
+                            <span id="vis-3prime" class="font-mono text-xs text-slate-400 px-1">-3'</span>
+                            <!-- Poly(A) Tail -->
+                            <div id="vis-tail" class="hidden px-3 py-2 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-mono text-xs font-bold shadow-md">
+                                AAAAAAAAAA 3' Poly(A) Tail
+                            </div>
+                        </div>
+                        <p id="maturation-status-text" class="text-xs text-slate-400 mt-4">Status: Immature <strong class="text-white">pre-mRNA</strong> transcript. Click the 3 modification buttons above to process into mature mRNA!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 5: TRANSLATION, RIBOSOME & GENETIC CODE            -->
+        <!-- ========================================================= -->
+        <section id="mod5" class="module-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-rose-400">Section II-B • Central Dogma Part 2</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Protein Synthesis (Translation) & Triplet Reading Frames</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="stepRibosome()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow flex items-center gap-2">
+                            <i class="fa-solid fa-forward-step"></i> Step Ribosome (1 Codon)
+                        </button>
+                        <button onclick="resetRibosome()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Ribosome Translation Simulator (Fig 1-18) -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-6">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2 text-xs">
+                        <span class="text-slate-300">Ribosome sites: <strong class="text-slate-400">E (Exit)</strong> • <strong class="text-emerald-400">P (Peptidyl)</strong> • <strong class="text-sky-400">A (Aminoacyl)</strong></span>
+                        <span id="polypeptide-chain-label" class="font-mono text-amber-300 font-semibold">Polypeptide (N → C): [Ready at AUG]</span>
+                    </div>
+                    <canvas id="ribosomeCanvas" class="w-full rounded-xl bg-slate-900/40" style="height: 270px;"></canvas>
+                </div>
+
+                <!-- Interactive Live Codon Decoder & Reading Frame Explorer (Fig 1-16 & 1-17) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-slate-850 border border-slate-800 rounded-xl p-4">
+                        <h3 class="text-sm font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-code text-sky-400"></i> Interactive mRNA Codon & Reading Frame Translator
+                        </h3>
+                        <div class="flex flex-col sm:flex-row gap-2 mb-3">
+                            <input type="text" id="mrna-input" value="AUGUUUUCGUAUUGGUAA" maxlength="36" class="flex-grow bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm font-mono uppercase text-sky-300 focus:outline-none focus:border-sky-500" placeholder="Enter RNA bases (A, U, G, C)...">
+                            <div class="flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                                <button onclick="setReadingFrame(0)" id="rf-0" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">Frame 1</button>
+                                <button onclick="setReadingFrame(1)" id="rf-1" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Frame 2</button>
+                                <button onclick="setReadingFrame(2)" id="rf-2" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white">Frame 3</button>
+                            </div>
+                        </div>
+                        <div id="translated-output" class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 min-h-[76px] items-center">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-slate-850 border border-slate-800 rounded-xl p-4 space-y-2 text-xs text-slate-300">
+                        <h3 class="text-sm font-bold text-white mb-1">Key Rules of the Genetic Code</h3>
+                        <p><strong class="text-emerald-400">Start Codon (AUG):</strong> Codes for <strong>Methionine (Met)</strong> and sets the reading frame (in eukaryotes, scanning begins from the 5' cap).</p>
+                        <p><strong class="text-rose-400">Stop Codons (UAA, UAG, UGA):</strong> Do not encode amino acids; recognized by protein release factors to terminate translation.</p>
+                        <p><strong class="text-sky-400">Degeneracy:</strong> Multiple codons can specify the same amino acid (e.g., Leu and Arg have 6 codons each; Met and Trp have only 1).</p>
+                        <p><strong class="text-amber-400">Protein Polarity:</strong> Synthesized from the free amino group (<strong>N-terminus</strong>) to the free carboxyl group (<strong>C-terminus</strong>) via peptide bonds.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 6: INTERACTIVE KNOWLEDGE CHECK QUIZ                -->
+        <!-- ========================================================= -->
+        <section id="mod6" class="module-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl max-w-3xl mx-auto">
+                <div class="border-b border-slate-800 pb-4 mb-6 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Chapter 1 Assessment</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Nucleic Acids & Central Dogma Quiz</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Score</span>
+                        <span id="quiz-score" class="text-xl font-mono font-bold text-emerald-400">0 / 5</span>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PWA Info Modal -->
+    <div id="pwa-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-sky-400"></i> Progressive Web App (PWA)
+                </h3>
+                <button onclick="togglePwaInfoModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                This interactive molecular biology lecture is engineered as a self-contained <strong>Progressive Web App (PWA)</strong> with an embedded Web App Manifest and Service Worker cache:
+            </p>
+            <ul class="text-xs text-slate-300 space-y-2 mb-5 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i><strong>Offline Lecture Access:</strong> Cached automatically via Service Worker for studying without internet.</li>
+                <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i><strong>Installable App Experience:</strong> Use your browser's <em>"Install App"</em> or <em>"Add to Home Screen"</em> option when hosted over HTTPS/localhost.</li>
+                <li><i class="fa-solid fa-check text-emerald-400 mr-2"></i><strong>Responsive Lab Simulations:</strong> Touch-friendly animations covering Chapter 1 (Pages 1–12).</li>
+            </ul>
+            <button onclick="togglePwaInfoModal()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition">
+                Got it, Back to Lecture
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        BioCore Molecular Biology PWA • Based on Chapter 1: DNA, RNA, Proteins, Transcription & Translation
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: PWA REGISTRATION, ANIMATIONS & INTERACTIVITY  -->
+    <!-- ========================================================= -->
+    <script>
+        /* -----------------------------------------------------------
+           1. PWA MANIFEST & SERVICE WORKER BOOTSTRAP (SINGLE-FILE)
+           ----------------------------------------------------------- */
+        (function initPWA() {
+            try {
+                // Dynamically inject Web App Manifest via Blob URL
+                const manifest = {
+                    name: "BioCore: Basics of DNA, RNA & Nucleic Acids",
+                    short_name: "BioCore DNA/RNA",
+                    start_url: ".",
+                    display: "standalone",
+                    background_color: "#090d16",
+                    theme_color: "#0f172a",
+                    description: "Interactive PWA Lecture on Nucleic Acids, Transcription, and Translation",
+                    icons: [
+                        {
+                            src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230284c7'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white'>🧬</text></svg>",
+                            sizes: "192x192",
+                            type: "image/svg+xml"
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestURL;
+                document.head.appendChild(link);
+
+                // Register inline Service Worker when supported over http/https
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+                    const swCode = `
+                        const CACHE_NAME = 'biocore-dna-rna-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                            e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(
+                                caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match('./')))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('PWA init notice:', err);
+            }
+
+            // Capture beforeinstallprompt event for custom Install button
+            let deferredPrompt;
+            const installBtn = document.getElementById('pwa-install-btn');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBtn.classList.remove('hidden');
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                installBtn.classList.add('hidden');
+            });
+        })();
+
+        function togglePwaInfoModal() {
+            const modal = document.getElementById('pwa-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        /* -----------------------------------------------------------
+           1B. PRINT / PDF EXPORT HANDLER (RENDERS ALL MODULES)
+           ----------------------------------------------------------- */
+        function printLecture() {
+            const previousTab = activeTabId;
+            // Temporarily reveal all modules and render all canvases before printing
+            document.querySelectorAll('.module-section').forEach(sec => sec.classList.remove('hidden'));
+            resizeAllCanvases();
+
+            const savedActive = activeTabId;
+            ['mod2', 'mod3', 'mod4', 'mod5'].forEach(mod => {
+                activeTabId = mod;
+                drawPolymerCanvas();
+                drawHelixCanvas();
+                drawTranscriptionCanvas();
+                drawRibosomeCanvas();
+            });
+            activeTabId = savedActive;
+
+            setTimeout(() => {
+                window.print();
+                // Restore single-tab view after print dialog closes
+                switchTab(previousTab);
+            }, 150);
+        }
+
+        /* -----------------------------------------------------------
+           2. TAB NAVIGATION CONTROLLER
+           ----------------------------------------------------------- */
+        let activeTabId = 'mod1';
+        function switchTab(tabId) {
+            activeTabId = tabId;
+            document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-sky-500/15', 'text-sky-400', 'border', 'border-sky-500/30');
+                btn.classList.add('text-slate-400');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-sky-500/15', 'text-sky-400', 'border', 'border-sky-500/30');
+
+            // Resize canvases on tab reveal so dimensions are accurate
+            resizeAllCanvases();
+        }
+
+        /* -----------------------------------------------------------
+           3. MODULE 1: SUGAR (RIBOSE vs DEOXYRIBOSE) & PHOSPHATE
+           ----------------------------------------------------------- */
+        let phosphateVisible = true;
+        function setSugarMode(mode) {
+            const btnRibose = document.getElementById('btn-ribose');
+            const btnDeoxy = document.getElementById('btn-deoxyribose');
+            const badge = document.getElementById('sugar-badge');
+            const c2Box = document.getElementById('c2-box');
+            const c2Text = document.getElementById('c2-text');
+            const c2Bond = document.getElementById('c2-bond');
+
+            if (mode === 'ribose') {
+                btnRibose.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition";
+                btnDeoxy.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition";
+                badge.className = "px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono";
+                badge.textContent = "RNA Sugar: 2'-OH Present";
+                c2Box.setAttribute('fill', '#78350f');
+                c2Box.setAttribute('stroke', '#fbbf24');
+                c2Text.setAttribute('fill', '#fef08a');
+                c2Text.textContent = "2'-OH";
+                c2Bond.setAttribute('stroke', '#f59e0b');
+            } else {
+                btnDeoxy.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition";
+                btnRibose.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition";
+                badge.className = "px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono";
+                badge.textContent = "DNA Sugar: Lacks 2'-OH (2'-H)";
+                c2Box.setAttribute('fill', '#0c4a6e');
+                c2Box.setAttribute('stroke', '#38bdf8');
+                c2Text.setAttribute('fill', '#bae6fd');
+                c2Text.textContent = "2'-H";
+                c2Bond.setAttribute('stroke', '#38bdf8');
+            }
+        }
+
+        function togglePhosphate() {
+            phosphateVisible = !phosphateVisible;
+            const pg = document.getElementById('phosphate-group');
+            pg.style.opacity = phosphateVisible ? '1' : '0.12';
+        }
+
+        /* -----------------------------------------------------------
+           4. MODULE 2: PHOSPHODIESTER CHAIN ELONGATION ANIMATION
+           ----------------------------------------------------------- */
+        let polymerSeq = ['A', 'T', 'G', 'C'];
+        let incomingBase = null;
+        let incomingProgress = 0;
+
+        const baseColors = {
+            'A': { bg: '#0284c7', border: '#38bdf8', text: '#e0f2fe' },
+            'T': { bg: '#d97706', border: '#fbbf24', text: '#fef3c7' },
+            'U': { bg: '#ea580c', border: '#fb923c', text: '#ffedd5' },
+            'G': { bg: '#059669', border: '#34d399', text: '#d1fae5' },
+            'C': { bg: '#7c3aed', border: '#a78bfa', text: '#ede9fe' }
+        };
+
+        function addNucleotideToChain(base) {
+            if (polymerSeq.length >= 8) {
+                polymerSeq = ['A', 'T', 'G', 'C'];
+            }
+            incomingBase = base;
+            incomingProgress = 0;
+            const notif = document.getElementById('ppi-notification');
+            notif.style.opacity = '1';
+            setTimeout(() => { notif.style.opacity = '0'; }, 2400);
+        }
+
+        function resetChain() {
+            polymerSeq = ['A', 'T', 'G', 'C'];
+            incomingBase = null;
+            updateSeqLabel();
+        }
+
+        function updateSeqLabel() {
+            document.getElementById('chain-seq-display').textContent = `5'- ${polymerSeq.join(' - ')} -3'`;
+        }
+
+        function drawPolymerCanvas() {
+            const canvas = document.getElementById('polymerCanvas');
+            if (!canvas || activeTabId !== 'mod2') return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const spacing = Math.min(125, (w - 140) / Math.max(polymerSeq.length + (incomingBase ? 1 : 0), 5));
+            const startX = 75;
+            const baseY = 175;
+
+            // Draw 5' Phosphate label
+            ctx.fillStyle = '#c4b5fd';
+            ctx.font = 'bold 13px "JetBrains Mono", monospace';
+            ctx.fillText("5'-PO₄", 16, baseY + 5);
+
+            polymerSeq.forEach((base, idx) => {
+                const x = startX + idx * spacing;
+                drawNucleotideUnit(ctx, x, baseY, base, idx === polymerSeq.length - 1 && !incomingBase, idx > 0);
+            });
+
+            // Animate incoming dNTP attacking 3'-OH
+            if (incomingBase) {
+                incomingProgress += 0.035;
+                const targetX = startX + polymerSeq.length * spacing;
+                const currentX = targetX + (1 - Math.min(1, incomingProgress)) * 110;
+                const currentY = baseY - (1 - Math.min(1, incomingProgress)) * 55;
+
+                drawNucleotideUnit(ctx, currentX, currentY, incomingBase, false, false, true);
+
+                // Nucleophilic attack curved arrow
+                if (incomingProgress < 0.85) {
+                    const prevX = startX + (polymerSeq.length - 1) * spacing;
+                    ctx.save();
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(prevX + 22, baseY + 18);
+                    ctx.quadraticCurveTo((prevX + currentX) / 2, baseY + 58, currentX - 24, currentY + 5);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                if (incomingProgress >= 1) {
+                    polymerSeq.push(incomingBase);
+                    incomingBase = null;
+                    updateSeqLabel();
+                }
+            }
+        }
+
+        function drawNucleotideUnit(ctx, x, y, base, isThreePrimeEnd, hasLeftPhosphodiester, isTriphosphate = false) {
+            // Phosphodiester bridge from left
+            if (hasLeftPhosphodiester) {
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x - 48, y + 12);
+                ctx.lineTo(x - 24, y - 12);
+                ctx.stroke();
+
+                ctx.fillStyle = '#7c3aed';
+                ctx.beginPath();
+                ctx.arc(x - 36, y, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('P', x - 36, y + 3.5);
+            } else if (isTriphosphate) {
+                // Show 3 phosphates before cleavage
+                for (let p = 0; p < 3; p++) {
+                    ctx.fillStyle = p === 0 ? '#7c3aed' : '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(x - 24 - p * 16, y - 12, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Pentose sugar pentagon
+            ctx.fillStyle = 'rgba(14, 165, 233, 0.18)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 20);
+            ctx.lineTo(x + 20, y - 5);
+            ctx.lineTo(x + 13, y + 18);
+            ctx.lineTo(x - 13, y + 18);
+            ctx.lineTo(x - 20, y - 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Vertical stem to Base
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(x + 12, y - 12);
+            ctx.lineTo(x + 12, y - 48);
+            ctx.stroke();
+
+            // Base pill
+            const col = baseColors[base] || baseColors['A'];
+            ctx.fillStyle = col.bg;
+            ctx.strokeStyle = col.border;
+            ctx.beginPath();
+            ctx.roundRect(x - 4, y - 82, 32, 34, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = col.text;
+            ctx.font = 'bold 15px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(base, x + 12, y - 60);
+
+            // Free 3'-OH indicator
+            if (isThreePrimeEnd) {
+                ctx.fillStyle = '#10b981';
+                ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText("3'-OH", x + 22, y + 22);
+            }
+            ctx.textAlign = 'left';
+        }
+
+        /* -----------------------------------------------------------
+           5. MODULE 3: 3D DOUBLE HELIX, MELTING & EtBr INTERCALATION
+           ----------------------------------------------------------- */
+        let helixPhase = 0;
+        let etbrActive = false;
+        const helixPairs = [
+            ['A', 'T'], ['G', 'C'], ['C', 'G'], ['T', 'A'],
+            ['G', 'C'], ['A', 'T'], ['C', 'G'], ['T', 'A'],
+            ['G', 'C'], ['A', 'T'], ['T', 'A'], ['G', 'C']
+        ];
+
+        function toggleEtBr() {
+            etbrActive = !etbrActive;
+            const btn = document.getElementById('btn-etbr');
+            if (etbrActive) {
+                btn.className = "px-3 py-1.5 rounded-lg bg-pink-600 text-white border border-pink-400 text-xs font-semibold shadow-lg shadow-pink-500/30 transition";
+                btn.innerHTML = `<i class="fa-solid fa-sparkles mr-1"></i> EtBr Intercalated (UV ON)`;
+            } else {
+                btn.className = "px-3 py-1.5 rounded-lg bg-pink-600/20 hover:bg-pink-600/30 text-pink-300 border border-pink-500/40 text-xs font-semibold transition";
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Add EtBr + UV`;
+            }
+        }
+
+        document.getElementById('temp-slider').addEventListener('input', (e) => {
+            const temp = parseInt(e.target.value, 10);
+            document.getElementById('temp-val').textContent = temp + '°C';
+            const status = document.getElementById('helix-status-label');
+            if (temp >= 80) {
+                status.textContent = "State: Denatured (Melted Single Strands - H-bonds broken)";
+                status.className = "font-semibold text-rose-400";
+            } else if (temp >= 55) {
+                status.textContent = "State: Partial Melting (A=T pairs separate first!)";
+                status.className = "font-semibold text-amber-400";
+            } else {
+                status.textContent = "State: Native Double-Stranded B-DNA (Antiparallel)";
+                status.className = "font-semibold text-emerald-400";
+            }
+        });
+
+        // A260 Calculator Listener
+        document.getElementById('od-slider').addEventListener('input', (e) => {
+            const od = parseFloat(e.target.value);
+            document.getElementById('od-display').textContent = od.toFixed(2);
+            const conc = (od * 50).toFixed(1);
+            document.getElementById('dna-conc-result').textContent = `${conc} µg/mL`;
+
+            const badge = document.getElementById('od-limit-badge');
+            if (od < 0.05) {
+                badge.textContent = "Below Detection Limit (<0.05)";
+                badge.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-500/20 text-rose-300";
+            } else if (od > 1.0) {
+                badge.textContent = "Above Detection Limit (>1.0)";
+                badge.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300";
+            } else {
+                badge.textContent = "Linear Range (0.05–1.0)";
+                badge.className = "px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300";
+            }
+        });
+
+        function drawHelixCanvas() {
+            const canvas = document.getElementById('helixCanvas');
+            if (!canvas || activeTabId !== 'mod3') return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const temp = parseInt(document.getElementById('temp-slider').value, 10);
+            const meltFactor = Math.max(0, (temp - 45) / 50); // 0 = intact, 1 = fully separated
+            const twistSpeed = etbrActive ? 0.014 : 0.025; // EtBr unwinds / decreases pitch
+            helixPhase += twistSpeed;
+
+            const centerX = w / 2;
+            const amplitude = Math.min(115, w * 0.24);
+            const topY = 42;
+            const stepY = (h - 84) / (helixPairs.length - 1);
+
+            // Polarity Headers (Antiparallel)
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText("5' Strand", centerX - amplitude - 35, 22);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillText("3' Strand", centerX + amplitude - 25, 22);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText("3'", centerX - amplitude - 10, h - 12);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillText("5'", centerX + amplitude - 10, h - 12);
+
+            helixPairs.forEach((pair, i) => {
+                const y = topY + i * stepY;
+                const angle = helixPhase + i * (etbrActive ? 0.36 : 0.52);
+                const sinVal = Math.sin(angle);
+                const cosVal = Math.cos(angle);
+
+                const separation = meltFactor * 75;
+                const x1 = centerX - separation + sinVal * amplitude * (1 - meltFactor * 0.65);
+                const x2 = centerX + separation - sinVal * amplitude * (1 - meltFactor * 0.65);
+
+                const isGC = (pair[0] === 'G' || pair[0] === 'C');
+                const pairMelted = temp > (isGC ? 82 : 64);
+
+                // Draw Hydrogen Bonds if not melted
+                if (!pairMelted) {
+                    const numBonds = isGC ? 3 : 2;
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([3, 3]);
+                    for (let b = 0; b < numBonds; b++) {
+                        const offsetY = (b - (numBonds - 1) / 2) * 4;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y + offsetY);
+                        ctx.lineTo(x2, y + offsetY);
+                        ctx.stroke();
+                    }
+                    ctx.setLineDash([]);
+                }
+
+                // Intercalated Ethidium Bromide glowing disc between base pairs
+                if (etbrActive && !pairMelted && i % 2 === 0 && i < helixPairs.length - 1) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.85)';
+                    ctx.shadowColor = '#fb7185';
+                    ctx.shadowBlur = 14;
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, y + stepY * 0.5, amplitude * 0.55 * Math.abs(sinVal) + 18, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Draw Backbone Nodes & Base Letters
+                const r1 = 11 + cosVal * 3;
+                const r2 = 11 - cosVal * 3;
+
+                // Strand 1 Node
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(x1, y, Math.max(7, r1), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(pair[0], x1, y + 4);
+
+                // Strand 2 Node
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.arc(x2, y, Math.max(7, r2), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.fillText(pair[1], x2, y + 4);
+                ctx.textAlign = 'left';
+            });
+        }
+
+        /* -----------------------------------------------------------
+           6. MODULE 4: TRANSCRIPTION ANIMATION & mRNA MATURATION
+           ----------------------------------------------------------- */
+        let txPos = 0;
+        let txPlaying = true;
+        const codingStrand   = "5'- T T C T C A A T A G T T C C -3'";
+        const templateStrand = "3'- A A G A G T T A T C A A G G -5'";
+        const mrnaSeqChars   = ['A', 'A', 'G', 'A', 'G', 'U', 'U', 'A', 'U', 'C', 'A', 'A', 'G', 'G'];
+        // Complementary to template 3'-AAGAGTTATCAAGG-5' is 5'-UUCUCAAUAGUUCC-3'
+        const transcribedRNA = ['U', 'U', 'C', 'U', 'C', 'A', 'A', 'U', 'A', 'G', 'U', 'U', 'C', 'C'];
+        const templateChars  = ['A', 'A', 'G', 'A', 'G', 'T', 'T', 'A', 'T', 'C', 'A', 'A', 'G', 'G'];
+        const codingChars    = ['T', 'T', 'C', 'T', 'C', 'A', 'A', 'T', 'A', 'G', 'T', 'T', 'C', 'C'];
+
+        function playTranscriptionAnim() {
+            txPos = 0;
+            txPlaying = true;
+        }
+
+        function drawTranscriptionCanvas() {
+            const canvas = document.getElementById('transcriptionCanvas');
+            if (!canvas || activeTabId !== 'mod4') return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (txPlaying) {
+                txPos += 0.04;
+                if (txPos > transcribedRNA.length) {
+                    txPos = transcribedRNA.length;
+                }
+            }
+
+            const activeIdx = Math.floor(txPos);
+            const startX = 95;
+            const stepX = Math.min(44, (w - 150) / templateChars.length);
+
+            // Draw RNA Polymerase Bubble
+            const polX = startX + Math.min(activeIdx, templateChars.length - 1) * stepX;
+            ctx.save();
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(polX, h / 2 + 5, 68, 72, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('RNA Polymerase', polX, h / 2 + 68);
+            ctx.restore();
+
+            // Labels
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText("Coding (5')", 12, 46);
+            ctx.fillStyle = '#fb7185';
+            ctx.fillText("Template (3')", 12, 165);
+
+            // Render Bases
+            templateChars.forEach((tBase, i) => {
+                const x = startX + i * stepX;
+                const inBubble = Math.abs(i - activeIdx) <= 2;
+                const topY = inBubble ? 34 : 52;
+                const botY = inBubble ? 168 : 148;
+
+                // Coding strand base
+                ctx.fillStyle = '#cbd5e1';
+                ctx.font = 'bold 14px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(codingChars[i], x, topY);
+
+                // Template strand base
+                ctx.fillStyle = '#fda4af';
+                ctx.fillText(tBase, x, botY);
+
+                // Synthesized mRNA base
+                if (i <= activeIdx && i < transcribedRNA.length) {
+                    const rBase = transcribedRNA[i];
+                    const rY = i >= activeIdx - 2 ? 115 : 95;
+                    ctx.fillStyle = rBase === 'U' ? '#fbbf24' : '#38bdf8';
+                    ctx.fillText(rBase, x, rY);
+
+                    if (i === 0) {
+                        ctx.font = 'bold 10px monospace';
+                        ctx.fillText("5'", x - 18, rY);
+                    }
+                    if (i === activeIdx) {
+                        ctx.font = 'bold 10px monospace';
+                        ctx.fillText("3'-OH", x + 26, rY);
+                    }
+                }
+            });
+            ctx.textAlign = 'left';
+        }
+
+        // Eukaryotic mRNA Processing Toggles
+        const rnaMods = { cap: false, splice: false, tail: false };
+        function toggleRnaMod(type) {
+            rnaMods[type] = !rnaMods[type];
+            const btn = document.getElementById('btn-mod-' + type);
+            if (rnaMods[type]) {
+                btn.classList.add('bg-sky-600', 'text-white', 'border-sky-400');
+                btn.classList.remove('bg-slate-800', 'text-slate-300');
+            } else {
+                btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-400');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            }
+
+            document.getElementById('vis-cap').classList.toggle('hidden', !rnaMods.cap);
+            document.getElementById('vis-5prime').classList.toggle('hidden', rnaMods.cap);
+            document.getElementById('vis-intron').classList.toggle('hidden', rnaMods.splice);
+            document.getElementById('vis-tail').classList.toggle('hidden', !rnaMods.tail);
+            document.getElementById('vis-3prime').classList.toggle('hidden', rnaMods.tail);
+
+            const status = document.getElementById('maturation-status-text');
+            if (rnaMods.cap && rnaMods.splice && rnaMods.tail) {
+                status.innerHTML = `Status: <strong class="text-emerald-400">Mature Eukaryotic mRNA!</strong> Ready for nuclear export & translation.`;
+            } else {
+                status.innerHTML = `Status: Processing <strong class="text-amber-300">pre-mRNA</strong> (${Object.values(rnaMods).filter(Boolean).length}/3 modifications applied).`;
+            }
+        }
+
+        /* -----------------------------------------------------------
+           7. MODULE 5: RIBOSOME ANIMATION & CODON DECODER
+           ----------------------------------------------------------- */
+        const riboCodons = [
+            { codon: 'AUG', aa: 'Met', anti: 'UAC' },
+            { codon: 'UUU', aa: 'Phe', anti: 'AAA' },
+            { codon: 'UCG', aa: 'Ser', anti: 'AGC' },
+            { codon: 'UAU', aa: 'Tyr', anti: 'AUA' },
+            { codon: 'UGG', aa: 'Trp', anti: 'ACC' },
+            { codon: 'UAA', aa: 'STOP', anti: '---' }
+        ];
+        let riboStep = 0;
+
+        function stepRibosome() {
+            if (riboStep < riboCodons.length - 1) {
+                riboStep++;
+            } else {
+                riboStep = 0;
+            }
+            const chain = riboCodons.slice(0, riboStep + 1)
+                .filter(c => c.aa !== 'STOP')
+                .map(c => c.aa)
+                .join(' - ');
+            const isStopped = riboCodons[riboStep].aa === 'STOP';
+            document.getElementById('polypeptide-chain-label').textContent =
+                `Polypeptide (N → C): ${chain || 'Met'}${isStopped ? ' [TERMINATED]' : ''}`;
+        }
+
+        function resetRibosome() {
+            riboStep = 0;
+            document.getElementById('polypeptide-chain-label').textContent = 'Polypeptide (N → C): Met';
+        }
+
+        function drawRibosomeCanvas() {
+            const canvas = document.getElementById('ribosomeCanvas');
+            if (!canvas || activeTabId !== 'mod5') return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const centerX = w / 2;
+            const mRnaY = 205;
+
+            // Draw Ribosome Large & Small Subunits
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.strokeStyle = '#0ea5e9';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(centerX - 135, 55, 270, 130, 55);
+            ctx.fill();
+            ctx.stroke();
+
+            // Small subunit below mRNA
+            ctx.beginPath();
+            ctx.roundRect(centerX - 120, mRnaY + 14, 240, 34, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            // E, P, A site labels
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#94a3b8'; ctx.fillText('E Site', centerX - 75, 76);
+            ctx.fillStyle = '#34d399'; ctx.fillText('P Site', centerX, 76);
+            ctx.fillStyle = '#38bdf8'; ctx.fillText('A Site', centerX + 75, 76);
+
+            // Draw mRNA strand scrolling underneath
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(30, mRnaY);
+            ctx.lineTo(w - 30, mRnaY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.fillText("5'", 18, mRnaY + 4);
+            ctx.fillText("3'", w - 18, mRnaY + 4);
+
+            // Render Codons aligned to P-site (riboStep) and A-site (riboStep + 1)
+            riboCodons.forEach((item, idx) => {
+                const offsetFromP = idx - riboStep;
+                const x = centerX + offsetFromP * 75;
+                if (x < 45 || x > w - 45) return;
+
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = offsetFromP === 0 ? '#10b981' : (offsetFromP === 1 ? '#38bdf8' : '#475569');
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(x - 28, mRnaY - 14, 56, 26, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 13px "JetBrains Mono", monospace';
+                ctx.fillText(item.codon, x, mRnaY + 4);
+            });
+
+            // Draw tRNA in P-site holding growing peptide chain
+            const currentObj = riboCodons[riboStep];
+            if (currentObj.aa !== 'STOP') {
+                // tRNA body at P site
+                ctx.fillStyle = '#065f46';
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(centerX - 18, 125, 36, 58, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(currentObj.anti, centerX, 175);
+                ctx.fillText('tRNA', centerX, 145);
+
+                // Growing amino acid beads above P site
+                for (let a = 0; a <= riboStep; a++) {
+                    const beadX = centerX - (riboStep - a) * 34;
+                    const beadY = 104 - (riboStep - a) * 10;
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.beginPath();
+                    ctx.arc(beadX, beadY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.fillText(riboCodons[a].aa, beadX, beadY + 3.5);
+                }
+            } else {
+                // Release Factor at STOP codon
+                ctx.fillStyle = '#9f1239';
+                ctx.strokeStyle = '#fb7185';
+                ctx.beginPath();
+                ctx.roundRect(centerX - 42, 125, 84, 48, 12);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffe4e6';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText('Release Factor', centerX, 153);
+            }
+
+            // Incoming tRNA at A-site
+            if (riboStep + 1 < riboCodons.length && riboCodons[riboStep + 1].aa !== 'STOP') {
+                const nextObj = riboCodons[riboStep + 1];
+                ctx.fillStyle = '#075985';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.roundRect(centerX + 57, 125, 36, 58, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = 'bold 10px monospace';
+                ctx.fillText(nextObj.anti, centerX + 75, 175);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(centerX + 75, 108, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText(nextObj.aa, centerX + 75, 112);
+            }
+
+            ctx.textAlign = 'left';
+        }
+
+        // Genetic Code Table & Live Frame Translator
+        const CODON_TABLE = {
+            UUU:'Phe', UUC:'Phe', UUA:'Leu', UUG:'Leu',
+            UCU:'Ser', UCC:'Ser', UCA:'Ser', UCG:'Ser',
+            UAU:'Tyr', UAC:'Tyr', UAA:'STOP', UAG:'STOP',
+            UGU:'Cys', UGC:'Cys', UGA:'STOP', UGG:'Trp',
+            CUU:'Leu', CUC:'Leu', CUA:'Leu', CUG:'Leu',
+            CCU:'Pro', CCC:'Pro', CCA:'Pro', CCG:'Pro',
+            CAU:'His', CAC:'His', CAA:'Gln', CAG:'Gln',
+            CGU:'Arg', CGC:'Arg', CGA:'Arg', CGG:'Arg',
+            AUU:'Ile', AUC:'Ile', AUA:'Ile', AUG:'Met',
+            ACU:'Thr', ACC:'Thr', ACA:'Thr', ACG:'Thr',
+            AAU:'Asn', AAC:'Asn', AAA:'Lys', AAG:'Lys',
+            AGU:'Ser', AGC:'Ser', AGA:'Arg', AGG:'Arg',
+            GUU:'Val', GUC:'Val', GUA:'Val', GUG:'Val',
+            GCU:'Ala', GCC:'Ala', GCA:'Ala', GCG:'Ala',
+            GAU:'Asp', GAC:'Asp', GAA:'Glu', GAG:'Glu',
+            GGU:'Gly', GGC:'Gly', GGA:'Gly', GGG:'Gly'
+        };
+
+        let currentFrame = 0;
+        function setReadingFrame(frameIdx) {
+            currentFrame = frameIdx;
+            [0, 1, 2].forEach(idx => {
+                const btn = document.getElementById('rf-' + idx);
+                btn.className = idx === frameIdx
+                    ? "px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white"
+                    : "px-3 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white";
+            });
+            translateMrnaInput();
+        }
+
+        function translateMrnaInput() {
+            const raw = document.getElementById('mrna-input').value.toUpperCase().replace(/[^AUGC]/g, '');
+            const out = document.getElementById('translated-output');
+            out.innerHTML = '';
+
+            const sliced = raw.slice(currentFrame);
+            if (sliced.length < 3) {
+                out.innerHTML = `<span class="text-xs text-slate-500">Enter at least 3 RNA nucleotides (A, U, G, C)...</span>`;
+                return;
+            }
+
+            for (let i = 0; i + 2 < sliced.length; i += 3) {
+                const codon = sliced.slice(i, i + 3);
+                const aa = CODON_TABLE[codon] || '???';
+                const isStart = codon === 'AUG';
+                const isStop = aa === 'STOP';
+
+                const badge = document.createElement('div');
+                badge.className = `px-2.5 py-1.5 rounded-lg border text-xs font-mono flex flex-col items-center ${
+                    isStop ? 'bg-rose-950/60 border-rose-500/50 text-rose-300' :
+                    isStart ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300' :
+                    'bg-slate-900 border-slate-700 text-slate-200'
+                }`;
+                badge.innerHTML = `<span class="text-[10px] text-slate-400">${codon}</span><span class="font-bold">${aa}</span>`;
+                out.appendChild(badge);
+            }
+        }
+
+        document.getElementById('mrna-input').addEventListener('input', translateMrnaInput);
+
+        /* -----------------------------------------------------------
+           8. MODULE 6: INTERACTIVE QUIZ ENGINE
+           ----------------------------------------------------------- */
+        const quizData = [
+            {
+                q: "1. What structural feature distinguishes the sugar in RNA (ribose) from the sugar in DNA (2'-deoxyribose)?",
+                options: [
+                    "Ribose has a hydroxyl (-OH) group on the 2' carbon, whereas deoxyribose has only a hydrogen (-H).",
+                    "Deoxyribose contains six carbons instead of five.",
+                    "Ribose lacks a phosphate group at the 5' carbon."
+                ],
+                ans: 0,
+                exp: "Correct! RNA contains a 2'-OH group on its ribose ring, making it chemically more reactive than DNA's 2'-deoxyribose."
+            },
+            {
+                q: "2. During DNA or RNA polymerization, how is the phosphodiester bond formed?",
+                options: [
+                    "The 5'-phosphate attacks the 3'-OH of the incoming nucleotide.",
+                    "The 3'-OH of the growing chain attacks the 5'-triphosphate of an incoming nucleotide, releasing pyrophosphate (PPᵢ).",
+                    "Hydrogen bonds form covalently between purines and pyrimidines."
+                ],
+                ans: 1,
+                exp: "Correct! Synthesis always proceeds 5' → 3' via nucleophilic attack by the free 3'-OH group."
+            },
+            {
+                q: "3. Which base pair is held together by THREE hydrogen bonds and is therefore more thermally stable?",
+                options: [
+                    "Adenine - Thymine (A=T)",
+                    "Adenine - Uracil (A=U)",
+                    "Guanine - Cytosine (G≡C)"
+                ],
+                ans: 2,
+                exp: "Correct! Guanine and Cytosine form 3 hydrogen bonds, whereas A-T and A-U form 2 hydrogen bonds."
+            },
+            {
+                q: "4. Which modification is characteristic of mature EUKARYOTIC mRNA but absent in prokaryotes?",
+                options: [
+                    "5' methylated guanosine cap, intron splicing, and a 3' poly(A) tail.",
+                    "Use of Thymine instead of Uracil.",
+                    "3' → 5' ribosomal translation."
+                ],
+                ans: 0,
+                exp: "Correct! Eukaryotic pre-mRNA undergoes 5' capping, splicing out introns, and 3' polyadenylation."
+            },
+            {
+                q: "5. If a DNA template strand reads 3'-TAC-5', what is the complementary mRNA codon and amino acid?",
+                options: [
+                    "5'-ATG-3' (Stop)",
+                    "5'-AUG-3' (Methionine / Start)",
+                    "5'-UAC-3' (Tyrosine)"
+                ],
+                ans: 1,
+                exp: "Correct! The DNA template 3'-TAC-5' transcribes into 5'-AUG-3', which codes for Methionine (Met) and initiates translation."
+            }
+        ];
+
+        let answeredQuestions = {};
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            quizData.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-850 border border-slate-800 rounded-xl p-4 space-y-3';
+                let optsHtml = item.options.map((opt, oIdx) => `
+                    <button onclick="answerQuiz(${qIdx}, ${oIdx})" id="q${qIdx}-opt${oIdx}"
+                        class="w-full text-left px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition">
+                        ${opt}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <p class="font-semibold text-white text-sm sm:text-base">${item.q}</p>
+                    <div class="space-y-2">${optsHtml}</div>
+                    <p id="q${qIdx}-exp" class="hidden text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-500/30 p-2.5 rounded-lg"></p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            if (answeredQuestions[qIdx] !== undefined) return;
+            answeredQuestions[qIdx] = oIdx;
+            const correctIdx = quizData[qIdx].ans;
+
+            const chosenBtn = document.getElementById(`q${qIdx}-opt${oIdx}`);
+            const correctBtn = document.getElementById(`q${qIdx}-opt${correctIdx}`);
+            const expEl = document.getElementById(`q${qIdx}-exp`);
+
+            if (oIdx === correctIdx) {
+                chosenBtn.classList.add('bg-emerald-600/30', 'border-emerald-400', 'text-emerald-200');
+            } else {
+                chosenBtn.classList.add('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
+                correctBtn.classList.add('bg-emerald-600/30', 'border-emerald-400', 'text-emerald-200');
+            }
+
+            expEl.textContent = quizData[qIdx].exp;
+            expEl.classList.remove('hidden');
+
+            const score = Object.keys(answeredQuestions).filter(k => answeredQuestions[k] === quizData[k].ans).length;
+            document.getElementById('quiz-score').textContent = `${score} / ${quizData.length}`;
+        }
+
+        /* -----------------------------------------------------------
+           9. RESPONSIVE CANVAS SIZING & MAIN ANIMATION LOOP
+           ----------------------------------------------------------- */
+        function resizeAllCanvases() {
+            ['polymerCanvas', 'helixCanvas', 'transcriptionCanvas', 'ribosomeCanvas'].forEach(id => {
+                const canvas = document.getElementById(id);
+                if (canvas && canvas.parentElement) {
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    if (rect.width > 0) {
+                        canvas.width = rect.width - 32;
+                    }
+                }
+            });
+        }
+
+        function mainAnimationLoop() {
+            drawPolymerCanvas();
+            drawHelixCanvas();
+            drawTranscriptionCanvas();
+            drawRibosomeCanvas();
+            requestAnimationFrame(mainAnimationLoop);
+        }
+
+        window.addEventListener('resize', resizeAllCanvases);
+        window.onload = function () {
+            resizeAllCanvases();
+            translateMrnaInput();
+            renderQuiz();
+            mainAnimationLoop();
+        };
+    </script>
+</body>
+</html>
