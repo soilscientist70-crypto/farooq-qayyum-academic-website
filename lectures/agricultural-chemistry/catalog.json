@@ -1122,6 +1122,12 @@
         "title": "3D Water Chemistry & Management Studio",
         "url": "animations/water-chemistry-management.html",
         "description": "Interactive Chapter 4 studio covering water polarity, carbonate chemistry, irrigation-water quality and treatment, with 3D scenes and a SAR/RSC calculator."
+      },
+      {
+        "title": "Irrigation Water Analysis: Interactive Lecture & Practicals",
+        "url": "animations/irrigation-water-analysis.html",
+        "description": "Field sampling, EC and dissolved salts, carbonate/bicarbonate and chloride titration, calcium–magnesium EDTA analysis, SAR/RSC, classification, quizzes and calculation sheets.",
+        "actionLabel": "Open irrigation water analysis"
       }
     ]
   },
@@ -2226,6 +2232,12 @@
         "url": "animations/heavy-metal-removal-irrigation-water.html",
         "description": "Animated mechanisms, virtual batch experiment, calculations, and a self-check quiz.",
         "actionLabel": "Open animated lecture"
+      },
+      {
+        "title": "Irrigation Water Analysis: Interactive Lecture & Practicals",
+        "url": "animations/irrigation-water-analysis.html",
+        "description": "Related water-quality methods: sampling, EC, major-ion titration and SAR/RSC. Use alongside the separate heavy-metal removal practical.",
+        "actionLabel": "Open irrigation water analysis"
       }
     ]
   },
@@ -2246,6 +2258,26 @@
         "description": "Explore the supplied laboratory practical, animations and controls in a full interactive workspace.",
         "url": "animations/nanoparticle-synthesis.html",
         "actionLabel": "Open interactive practical"
+      }
+    ]
+  },
+  {
+    "id": "irrigation-water-analysis",
+    "kind": "Practical",
+    "label": "Water analysis",
+    "title": "Irrigation Water Analysis",
+    "description": "Sampling, EC, major-ion titrations and irrigation-water suitability calculations, linked to Chapter 4: Water Chemistry and Management.",
+    "minutes": 40,
+    "images": 0,
+    "tables": 0,
+    "headings": [],
+    "file": "content/irrigation-water-analysis.html",
+    "animations": [
+      {
+        "title": "Irrigation Water Analysis: Interactive Lecture & Practicals",
+        "url": "animations/irrigation-water-analysis.html",
+        "description": "Field sampling, EC and dissolved salts, carbonate/bicarbonate and chloride titration, calcium–magnesium EDTA analysis, SAR/RSC, classification, quizzes and calculation sheets.",
+        "actionLabel": "Open irrigation water analysis"
       }
     ]
   }
