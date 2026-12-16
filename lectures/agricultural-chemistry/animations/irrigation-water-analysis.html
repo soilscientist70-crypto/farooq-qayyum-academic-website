@@ -2748,11 +2748,17 @@
       let currentCalc = { ec: 0.45, sar: 1.44, rsc: 0.0, tss: 4.5, tds720: 324, usslClass: "C2-S1" };
 
       function runDiagnosticCalculator() {
-        const ec = Math.max(0.01, parseFloat(document.getElementById("calcEc").value) || 0.01);
-        const co3 = Math.max(0, parseFloat(document.getElementById("calcCo3").value) || 0);
-        const hco3 = Math.max(0, parseFloat(document.getElementById("calcHco3").value) || 0);
-        const camg = Math.max(0.1, parseFloat(document.getElementById("calcCaMg").value) || 0.1);
-        const cl = Math.max(0, parseFloat(document.getElementById("calcCl").value) || 0);
+        const ids = ["calcEc", "calcCo3", "calcHco3", "calcCaMg", "calcCl"];
+        const values = ids.map(id => { const text = document.getElementById(id).value.trim(); return text === "" && id === "calcCl" ? 0 : text === "" ? NaN : Number(text); });
+        const [ec, co3, hco3, camg, cl] = values;
+        const invalid = values.some(value => !Number.isFinite(value) || value < 0) || camg <= 0;
+        document.getElementById("canvasUSSL").style.visibility = invalid ? "hidden" : "visible";
+        if (invalid) {
+          document.getElementById("calcReportCard").className = "callout danger";
+          document.getElementById("calcReportCard").textContent = "Enter finite, non-negative values for EC and all required ions. Calcium + magnesium must be greater than zero. Chloride may be left blank. No classification is calculated for invalid inputs.";
+          document.getElementById("usslCodeBadge").textContent = "Invalid input";
+          return;
+        }
         const tex = document.getElementById("calcTexture").value;
 
         const tss = ec * 10;
@@ -2788,14 +2794,14 @@
         const report = document.getElementById("calcReportCard");
         report.className = "callout " + (punjabStatus === "Suitable" ? "success" : punjabStatus === "Marginal" ? "warn" : "danger");
         report.innerHTML = `
-          <strong>Calculated Indices:</strong><br/>
+          <strong>Educational screening only:</strong> Sodium is estimated from EC and calcium–magnesium, not measured. SAR and C/S classes below are approximate teaching outputs. Use measured sodium and the applicable source diagram for laboratory interpretation. EC-to-salt factors are estimates.<br/><br/><strong>Calculated Indices:</strong><br/>
           &bull; TSS = <strong>${tss.toFixed(2)} me/L</strong> | TDS = <strong>${Math.round(tds640)} mg/L</strong> (&times;640) / <strong>${Math.round(tds720)} mg/L</strong> (&times;720 Punjab)<br/>
           &bull; Est. Na<sup>+</sup> = <strong>${na.toFixed(2)} me/L</strong> | <strong>SAR = ${sar.toFixed(2)} (mmol/L)<sup>1/2</sup></strong> | <strong>RSC = ${rsc.toFixed(2)} me/L</strong><br/><br/>
           <strong>Multi-Standard Classification:</strong><br/>
-          &bull; <strong>Punjab Agri Dept.:</strong> ${punjabStatus.toUpperCase()} &nbsp;|&nbsp; <strong>USSL (1954):</strong> ${usslClass}<br/>
+          &bull; <strong>Punjab Agri Dept.:</strong> ${punjabStatus.toUpperCase()} &nbsp;|&nbsp; <strong>Simplified C/S screening:</strong> ${usslClass}<br/>
           &bull; <strong>WWF-Pakistan (${tex} soil):</strong> ${wwfFit ? "Within Guideline Limits" : "Exceeds Guideline (Max EC " + limits.ec + ", SAR " + limits.sar + ", RSC " + limits.rsc + ")"}<br/>
           ${cl > 2.8 ? `&bull; <em>Note:</em> Chloride (${cl.toFixed(1)} me/L = ${(cl * 35.45).toFixed(0)} mg/L) exceeds WWF Class D 100 mg/L limit.<br/>` : ""}
-          ${excessRsc > 0 ? `&bull; <strong>Amendment Advice:</strong> Neutralize excess RSC (${excessRsc.toFixed(2)} me/L) using ~<strong>${gypsumKgPer1000m3.toFixed(0)} kg Gypsum per 1,000 m<sup>3</sup></strong> water or blend with low-salinity canal water.` : "&bull; <strong>Management:</strong> No gypsum amendment required."}
+          ${excessRsc > 0 ? `&bull; <strong>Illustrative pure-gypsum equivalent:</strong> Neutralize excess RSC (${excessRsc.toFixed(2)} me/L) using ~<strong>${gypsumKgPer1000m3.toFixed(0)} kg Gypsum per 1,000 m<sup>3</sup></strong> water or blend with low-salinity canal water.` : "&bull; <strong>RSC calculation:</strong> No positive excess above the selected 1.25 me/L teaching threshold. This is not a field amendment recommendation."}
         `;
 
         drawUSSLDiagram();
