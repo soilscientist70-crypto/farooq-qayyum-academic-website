@@ -1603,7 +1603,7 @@
         let sourceReady = false;
         let sourceHint = "";
         if (sampState.source === "existing_tw") {
-          sourceReady = sampState.pumpMin >= 15 && sampState.pumpMin <= 20;
+          sourceReady = sampState.pumpMin >= 15;
           sourceHint = sampState.pumpMin < 15
             ? "Run existing tube-well for 15–20 minutes to flush stagnant pipe water (currently " + sampState.pumpMin + " min)."
             : "Pump flushed (" + sampState.pumpMin + " min). Ready to rinse bottle 2–3 times.";
