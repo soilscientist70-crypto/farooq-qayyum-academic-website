@@ -1,0 +1,3187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Standalone interactive Soil Science & Hydrology educational lecture module on Irrigation Water Analysis, EC, Titration, SAR, RSC, and Classification Criteria." />
+  <title>Irrigation Water Analysis — Interactive Soil Science Lecture</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SCOPED ACADEMIC THEME (LIGHT BACKGROUND, ZERO EXTERNAL DEPS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-tint-teal: #f0fdfa;
+      --bg-tint-blue: #f0f9ff;
+      --bg-tint-amber: #fffbeb;
+      --bg-tint-red: #fef2f2;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --secondary: #0284c7;
+      --secondary-dark: #0369a1;
+      --secondary-light: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. HEADER & STICKY MODULE NAVIGATION
+       ========================================================================== */
+    .iwa-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 60%, #e0f2fe 100%);
+      border-bottom: 1px solid var(--border-light);
+      padding: 1.25rem 1rem 1rem;
+    }
+
+    .iwa-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .iwa-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .iwa-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .iwa-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .iwa-badge.blue {
+      background: var(--secondary-light);
+      color: var(--secondary-dark);
+    }
+
+    .iwa-title {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .iwa-subtitle {
+      margin: 0.35rem 0 0;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .iwa-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Sticky Nav */
+    .iwa-nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .iwa-nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0.55rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .iwa-nav-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 40px;
+    }
+
+    .iwa-nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-tint-teal);
+    }
+
+    .iwa-nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+    }
+
+    .iwa-nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .iwa-nav-btn.active .iwa-nav-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .iwa-progress-wrap {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+      padding-left: 0.5rem;
+    }
+
+    .iwa-progress-track {
+      width: 90px;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .iwa-progress-fill {
+      height: 100%;
+      width: 16.6%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.3s ease;
+    }
+
+    /* ==========================================================================
+       3. BUTTONS, CARDS, TYPOGRAPHY & FORMULAS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 40px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background: var(--secondary-dark);
+      border-color: var(--secondary-dark);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      min-height: 34px;
+    }
+
+    .btn.active-toggle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .iwa-main {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-box {
+      background: var(--bg-tint-blue);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin: 0.75rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: #0c4a6e;
+      overflow-x: auto;
+    }
+
+    .formula-box.teal {
+      background: var(--bg-tint-teal);
+      border-left-color: var(--primary);
+      color: #134e4a;
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin: 0.85rem 0;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      font-size: 0.92rem;
+    }
+
+    .callout.warn {
+      background: var(--bg-tint-amber);
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .callout.danger {
+      background: var(--bg-tint-red);
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .callout.success {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
+
+    /* ==========================================================================
+       4. SIMULATION CANVAS WRAPPERS & CONTROL TOOLBARS
+       ========================================================================== */
+    .sim-wrapper {
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sim-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sim-canvas-box {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      touch-action: pan-y;
+    }
+
+    .sim-canvas-box.interactive-3d {
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .sim-canvas-box.interactive-3d:active {
+      cursor: grabbing;
+    }
+
+    canvas.sim-canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+    }
+
+    img.print-canvas-snapshot {
+      display: none;
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      object-fit: contain;
+    }
+
+    @media (max-width: 640px) {
+      canvas.sim-canvas {
+        height: 300px;
+      }
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 140px;
+      flex: 1 1 160px;
+    }
+
+    .control-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-height: 38px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       5. TABLES, STEP LISTS & STATUS PILLS
+       ========================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin: 0.75rem 0;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border-med);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .pill-fit { background: var(--success-bg); color: var(--success); }
+    .pill-marginal { background: var(--warning-bg); color: var(--warning); }
+    .pill-hazard { background: var(--danger-bg); color: var(--danger); }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0;
+      counter-reset: step-counter;
+    }
+
+    .step-list li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 2.25rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .step-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      width: 1.55rem;
+      height: 1.55rem;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Tabs inside modules */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.65rem;
+    }
+
+    /* Quiz Styling */
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-tint-teal);
+    }
+
+    .quiz-option.selected {
+      border-color: var(--secondary);
+      background: var(--bg-tint-blue);
+      font-weight: 600;
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-option.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    /* Toast Notification (Replaces alert()) */
+    .iwa-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 999;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.8rem 1.15rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 0.88rem;
+      max-width: 360px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .iwa-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .module-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .print-only-block {
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. COMPLETE DOCUMENT PRINT / SAVE-AS-PDF STYLESHEET
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+
+      /* Hide interactive UI chrome, sticky nav, buttons, and toast */
+      .iwa-nav-bar,
+      .iwa-header-actions,
+      .module-footer-nav,
+      .sub-tabs,
+      .sim-topbar button,
+      .sim-controls .control-group,
+      .sim-controls button,
+      [data-calc-preset],
+      #btnResetQuiz,
+      .iwa-toast {
+        display: none !important;
+      }
+
+      .iwa-header {
+        background: #ffffff !important;
+        border-bottom: 2px solid #0f766e !important;
+        padding: 0 0 0.75rem 0 !important;
+        margin-bottom: 1rem !important;
+      }
+
+      .iwa-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .iwa-main {
+        padding: 0 !important;
+      }
+
+      /* Reveal ALL 6 lecture modules sequentially */
+      .module-section {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        page-break-before: auto;
+        margin-bottom: 1.25rem !important;
+      }
+
+      .module-section:not(:first-child) {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        padding: 0.9rem !important;
+        margin-bottom: 0.9rem !important;
+        break-inside: auto;
+      }
+
+      .grid-2 {
+        display: block !important;
+      }
+
+      .grid-2 > div {
+        margin-bottom: 0.9rem !important;
+      }
+
+      .formula-box,
+      .callout,
+      .sim-wrapper,
+      .table-wrap {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* Swap live canvases for high-resolution static print snapshots */
+      canvas.sim-canvas {
+        display: none !important;
+      }
+
+      img.print-canvas-snapshot {
+        display: block !important;
+      }
+
+      /* Show complete print-only reference sections in Module 3 and Module 5 */
+      .print-only-block {
+        display: block !important;
+        margin-top: 0.85rem !important;
+      }
+
+      .quiz-option {
+        padding: 0.45rem 0.65rem !important;
+        margin-bottom: 0.35rem !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER SECTION: TITLE, PWA MODULE METADATA, PRINT & OFFLINE DOWNLOAD
+       ======================================================================== -->
+  <header class="iwa-header">
+    <div class="iwa-container">
+      <div class="iwa-header-top">
+        <div>
+          <div class="iwa-badge-row">
+            <span class="iwa-badge">Soil Science &amp; Agricultural Hydrology</span>
+            <span class="iwa-badge blue">Offline-Ready PWA Module v1.0</span>
+          </div>
+          <h1 class="iwa-title">Irrigation Water Analysis</h1>
+          <p class="iwa-subtitle">
+            Comprehensive theory, field sampling protocols, electrical conductivity, titrimetric anion/cation chemistry,
+            3D soil clay dispersion physics, and international/regional water quality classification.
+          </p>
+        </div>
+        <div class="iwa-header-actions">
+          <button type="button" class="btn btn-secondary" id="btnPrintLecture" title="Print the entire 6-module lecture or save as PDF">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Complete Lecture
+          </button>
+          <button type="button" class="btn btn-primary" id="btnDownloadSource" title="Download this complete standalone HTML file for offline use or PWA integration">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Offline HTML
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       STICKY MODULE NAVIGATION BAR
+       ======================================================================== -->
+  <nav class="iwa-nav-bar" aria-label="Lecture Modules">
+    <div class="iwa-nav-inner" id="moduleNav">
+      <button type="button" class="iwa-nav-btn active" data-target="mod-1">
+        <span class="iwa-nav-num">1</span> Field Sampling
+      </button>
+      <button type="button" class="iwa-nav-btn" data-target="mod-2">
+        <span class="iwa-nav-num">2</span> EC &amp; Total Salts
+      </button>
+      <button type="button" class="iwa-nav-btn" data-target="mod-3">
+        <span class="iwa-nav-num">3</span> Lab Titrations
+      </button>
+      <button type="button" class="iwa-nav-btn" data-target="mod-4">
+        <span class="iwa-nav-num">4</span> SAR, RSC &amp; 3D Clay
+      </button>
+      <button type="button" class="iwa-nav-btn" data-target="mod-5">
+        <span class="iwa-nav-num">5</span> Criteria &amp; Calculator
+      </button>
+      <button type="button" class="iwa-nav-btn" data-target="mod-6">
+        <span class="iwa-nav-num">6</span> Self-Assessment Quiz
+      </button>
+      <div class="iwa-progress-wrap" title="Module Progress">
+        <span id="progressLabel" style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">1/6</span>
+        <div class="iwa-progress-track">
+          <div class="iwa-progress-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN CONTENT CONTAINER
+       ======================================================================== -->
+  <main class="iwa-main">
+    <div class="iwa-container">
+
+      <!-- ====================================================================
+           MODULE 1: FIELD SAMPLING & PRESERVATION PROTOCOL
+           ==================================================================== -->
+      <section id="mod-1" class="module-section active">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">1. Field Sampling, Preservation &amp; Labeling Protocol</h2>
+            <span class="pill pill-fit">Practical Foundation</span>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-top:0;color:var(--primary-dark);">1.1 Purpose of Irrigation Water Analysis</h3>
+              <p style="font-size:0.93rem;color:var(--text-secondary);">
+                In arid and semi-arid regions (such as the Indus Basin, where agriculture consumes ~96% of freshwater),
+                groundwater and surface drains often carry dissolved salts, sodium, bicarbonates, and trace metals.
+                Laboratory analysis serves four primary agronomic objectives:
+              </p>
+              <ul class="step-list">
+                <li><strong>Evaluate Soil Impact:</strong> Predict salinization (osmotic stress) and sodification (clay dispersion &amp; permeability loss).</li>
+                <li><strong>Crop Suitability Selection:</strong> Match water salinity/toxicity levels with salt-tolerant vs. salt-sensitive crops.</li>
+                <li><strong>Identify Salt Composition:</strong> Quantify the exact nature and concentration of soluble cations (Na<sup>+</sup>, Ca<sup>2+</sup>, Mg<sup>2+</sup>) and anions (CO<sub>3</sub><sup>2&minus;</sup>, HCO<sub>3</sub><sup>&minus;</sup>, Cl<sup>&minus;</sup>, SO<sub>4</sub><sup>2&minus;</sup>).</li>
+                <li><strong>Prescribe Reclamation Amendments:</strong> Calculate gypsum (CaSO<sub>4</sub>&middot;2H<sub>2</sub>O) requirements, leaching fractions, or canal-water blending ratios.</li>
+              </ul>
+
+              <h3 style="color:var(--primary-dark);">1.2 Source-Specific Sampling Rules</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Water Source</th>
+                      <th>Mandatory Field Protocol</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>New Tube-Well (Boring)</strong></td>
+                      <td>Collect depth-stratified samples at <strong>every 50 feet</strong> of drilling depth to identify saline vs. fresh aquifer lenses.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Existing Tube-Well</strong></td>
+                      <td>Run the pump continuously for <strong>15–20 minutes</strong> prior to collection to flush stagnant pipe water and draw true aquifer water.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Canals, Rivers &amp; Streams</strong></td>
+                      <td>Sample from <strong>running water</strong> in the <strong>mid-stream</strong> from <strong>top to bottom</strong> (depth-integrated) to account for velocity gradients, bank distance, and seasonal flow.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="callout warn">
+                <strong>Container, Storage &amp; Labeling Standards:</strong><br/>
+                &bull; <strong>Minimum Volume:</strong> At least <strong>1.0 Liter</strong> in a clean polyethylene or borosilicate glass bottle.<br/>
+                &bull; <strong>No Detergent:</strong> Rinse bottle <strong>2–3 times</strong> with the sample water itself; never wash with soap/detergent (introduces Na<sup>+</sup> and phosphates).<br/>
+                &bull; <strong>Zero Headspace &amp; Holding Time:</strong> Fill completely to the brim, cap tightly to prevent CO<sub>2</sub> loss (which shifts HCO<sub>3</sub><sup>&minus;</sup> &harr; CO<sub>3</sub><sup>2&minus;</sup> equilibrium and precipitates CaCO<sub>3</sub>), and analyze within <strong>7 days</strong>.<br/>
+                &bull; <strong>Mandatory Label:</strong> (1) Source Type, (2) Date &amp; Time, (3) Depth of Sampling, (4) Collector's Name.
+              </div>
+            </div>
+
+            <!-- Interactive 2D Field Sampling Simulator -->
+            <div>
+              <div class="sim-wrapper">
+                <div class="sim-topbar">
+                  <span class="sim-label">Diagram 1.1: Field Sampling Protocol Simulator</span>
+                  <span id="sampStatusBadge" class="pill pill-marginal">Step 1: Select Source</span>
+                </div>
+                <div class="sim-canvas-box">
+                  <canvas id="canvasSampling" class="sim-canvas" aria-label="Interactive 2D Field Sampling Simulation"></canvas>
+                  <img id="printSnapSampling" class="print-canvas-snapshot" alt="Field Sampling Protocol Diagram" />
+                </div>
+                <div class="sim-controls">
+                  <div class="control-group">
+                    <label for="sampSource">1. Water Source</label>
+                    <select id="sampSource">
+                      <option value="existing_tw">Existing Tube-Well</option>
+                      <option value="new_tw">New Tube-Well (Boring)</option>
+                      <option value="canal">Running Canal / Stream</option>
+                    </select>
+                  </div>
+                  <div class="control-group" id="sampPumpGroup">
+                    <label for="sampPumpTime">2. Pump Run Time: <strong id="sampPumpVal">0 min</strong></label>
+                    <input type="range" id="sampPumpTime" min="0" max="25" value="0" />
+                  </div>
+                  <div class="control-group" id="sampDepthGroup" style="display:none;">
+                    <label for="sampDepth">2. Sampling Depth / Interval</label>
+                    <select id="sampDepth">
+                      <option value="surface">Surface Edge Only (Incorrect)</option>
+                      <option value="50ft">Every 50 ft / Mid-Stream Top-to-Bottom (Correct)</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.45rem;width:100%;">
+                    <button type="button" class="btn btn-sm" id="btnWashDetergent">Wash w/ Soap</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="btnRinseWater">Rinse w/ Sample (<span id="rinseCount">0</span>/3)</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnFillBottle">Fill &amp; Cap</button>
+                    <button type="button" class="btn btn-sm" id="btnAttachLabel">Attach Label</button>
+                    <button type="button" class="btn btn-sm" id="btnResetSampling">Reset</button>
+                  </div>
+                  <div id="sampFeedback" class="callout" style="width:100%;margin:0.25rem 0 0;font-size:0.84rem;">
+                    Select a water source and follow the exact field protocol to collect a valid 1-liter representative sample.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="module-footer-nav">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Module 1 of 6 — Field Sampling</span>
+            <button type="button" class="btn btn-primary" data-goto="mod-2">Next: EC &amp; Total Soluble Salts &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 2: ELECTRICAL CONDUCTIVITY (EC) & TOTAL SOLUBLE SALTS (TSS)
+           ==================================================================== -->
+      <section id="mod-2" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">2. Electrical Conductivity (EC) &amp; Total Soluble Salts (TSS / TDS)</h2>
+            <span class="pill pill-fit">Electrochemistry</span>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-top:0;color:var(--primary-dark);">2.1 Principle &amp; Ohm's Law</h3>
+              <p style="font-size:0.93rem;color:var(--text-secondary);">
+                Pure water is a poor conductor of electricity, whereas dissolved inorganic salts dissociate into charged cations
+                (Na<sup>+</sup>, Ca<sup>2+</sup>, Mg<sup>2+</sup>, K<sup>+</sup>) and anions (Cl<sup>&minus;</sup>, SO<sub>4</sub><sup>2&minus;</sup>, HCO<sub>3</sub><sup>&minus;</sup>, CO<sub>3</sub><sup>2&minus;</sup>)
+                that carry electric current. A conductivity cell consists of <strong>two platinum plates of 1 cm<sup>2</sup> area separated by 1 cm</strong>.
+              </p>
+
+              <div class="formula-box teal">
+                <strong>Ohm's Law &amp; Specific Conductance:</strong><br/>
+                Resistance: R = E / I &nbsp;(Ohms, &Omega;) &nbsp;|&nbsp; Conductance: C = 1 / R &nbsp;(mhos or Siemens, S)<br/>
+                Specific Conductivity (EC) = C &times; (L / A) = C &times; K &nbsp;(in dS/m at 25&deg;C)
+              </div>
+
+              <h3 style="color:var(--primary-dark);">2.2 Standardization &amp; Temperature Compensation</h3>
+              <ul class="step-list">
+                <li><strong>Standard Calibration Solution:</strong> Calibrate using <strong>0.01 N KCl</strong>, which has a known exact EC of <strong>1.4118 dS/m (or mmhos/cm) at 25&deg;C</strong>.</li>
+                <li><strong>Cell Constant (K):</strong> K = 1.4118 / (Observed EC of 0.01 N KCl). Multiply all sample readings by K.</li>
+                <li><strong>Bubble Removal:</strong> Move the probe vertically up and down to dislodge trapped air bubbles around the platinum plates. <em>Never swirl aggressively</em>, which drives water out of the cell chamber.</li>
+                <li><strong>Thermal Effect (~2% per &deg;C):</strong> Higher temperatures decrease water viscosity and increase ion mobility. Allow 30 seconds to 2 minutes for thermal equilibration and normalize readings to <strong>25&deg;C</strong>.</li>
+              </ul>
+
+              <h3 style="color:var(--primary-dark);">2.3 Unit Conversions &amp; TSS / TDS Formulas</h3>
+              <div class="formula-box">
+                <strong>EC Unit Equivalencies:</strong><br/>
+                1 mho/cm = 1 S/cm = 1,000 mmhos/cm = 1,000 dS/m = 1,000 mS/cm = 1,000,000 &mu;S/cm<br/>
+                <strong>1 dS/m = 1 mmho/cm = 1 mS/cm = 1,000 &mu;S/cm = 100 mS/m</strong><br/><br/>
+                <strong>Salinity (TSS &amp; TDS) Estimation from EC (dS/m at 25&deg;C):</strong><br/>
+                &bull; Total Soluble Salts, TSS (me/L or mmol<sub>c</sub>/L) = EC (dS/m) &times; 10<br/>
+                &bull; Total Dissolved Solids, TDS (mg/L) = EC (dS/m) &times; 640 &nbsp;<em>(International / FAO factor, EC &lt; 5 dS/m)</em><br/>
+                &bull; Total Dissolved Solids, TDS (mg/L) = EC (dS/m) &times; 720 &nbsp;<em>(Dept. of Agriculture, Punjab factor)</em>
+              </div>
+            </div>
+
+            <!-- Interactive 2D/3D Ion Mobility & EC Meter Simulator -->
+            <div>
+              <div class="sim-wrapper">
+                <div class="sim-topbar">
+                  <span class="sim-label">Diagram 2.1: EC Conductivity Cell &amp; Ion Mobility Tank</span>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-sm active-toggle" id="btnEcPlay">Pause</button>
+                    <button type="button" class="btn btn-sm" id="btnEcBubble">Clear Bubbles</button>
+                    <button type="button" class="btn btn-sm" id="btnEcReset">Reset</button>
+                  </div>
+                </div>
+                <div class="sim-canvas-box">
+                  <canvas id="canvasEC" class="sim-canvas" aria-label="Interactive Conductivity Cell Ion Mobility Simulation"></canvas>
+                  <img id="printSnapEC" class="print-canvas-snapshot" alt="Conductivity Cell and Ion Mobility Diagram" />
+                </div>
+                <div class="sim-controls">
+                  <div class="control-group">
+                    <label for="ecMode">Solution Mode</label>
+                    <select id="ecMode">
+                      <option value="sample">Irrigation Water Sample</option>
+                      <option value="kcl">0.01 N KCl Standard (1.4118 dS/m)</option>
+                    </select>
+                  </div>
+                  <div class="control-group" id="ecSaltGroup">
+                    <label for="ecSaltSlider">Salt Concentration: <strong id="ecSaltVal">1.50 dS/m</strong></label>
+                    <input type="range" id="ecSaltSlider" min="0.2" max="4.5" step="0.05" value="1.50" />
+                  </div>
+                  <div class="control-group">
+                    <label for="ecTempSlider">Water Temp: <strong id="ecTempVal">25 &deg;C</strong></label>
+                    <input type="range" id="ecTempSlider" min="10" max="40" step="1" value="25" />
+                  </div>
+                  <div class="control-group">
+                    <label for="ecSpeed">Animation Speed: <strong id="ecSpeedVal">1.0x</strong></label>
+                    <input type="range" id="ecSpeed" min="0.5" max="2.5" step="0.5" value="1.0" />
+                  </div>
+                  <div id="ecReadoutBox" class="callout success" style="width:100%;margin:0.2rem 0 0;font-family:var(--font-mono);font-size:0.83rem;">
+                    <!-- Populated dynamically by JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="module-footer-nav">
+            <button type="button" class="btn" data-goto="mod-1">&larr; Prev: Field Sampling</button>
+            <button type="button" class="btn btn-primary" data-goto="mod-3">Next: Wet Chemistry Titrations &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 3: WET CHEMISTRY TITRIMETRIC ANALYSIS (ANIONS & CATIONS)
+           ==================================================================== -->
+      <section id="mod-3" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">3. Wet Chemistry Titrimetric Analysis (Anions &amp; Cations)</h2>
+            <span class="pill pill-fit">Analytical Lab Manual</span>
+          </div>
+
+          <!-- Sub-tabs for the 4 analytical experiments -->
+          <div class="sub-tabs" id="titrationTabs">
+            <button type="button" class="btn btn-sm active-toggle" data-exp="co3">Exp 1A &amp; 1B: CO<sub>3</sub><sup>2&minus;</sup> &amp; HCO<sub>3</sub><sup>&minus;</sup></button>
+            <button type="button" class="btn btn-sm" data-exp="cl">Exp 1C: Chlorides (Cl<sup>&minus;</sup>)</button>
+            <button type="button" class="btn btn-sm" data-exp="camg">Exp 2: Ca<sup>2+</sup> + Mg<sup>2+</sup> (EDTA)</button>
+            <button type="button" class="btn btn-sm" data-exp="summary">Full Calculation Equations</button>
+          </div>
+
+          <div class="grid-2">
+            <!-- Theory Panel (Updates per sub-tab) -->
+            <div id="titrationTheoryPanel">
+              <!-- Populated cleanly via JS -->
+            </div>
+
+            <!-- Interactive Virtual Titration Bench -->
+            <div>
+              <div class="sim-wrapper">
+                <div class="sim-topbar">
+                  <span class="sim-label" id="titBenchTitle">Diagram 3.1: Virtual Burette &amp; Conical Flask Bench</span>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-sm btn-secondary" id="btnAddDrop">+0.2 mL Drop</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btnAutoTitrate">Auto-Titrate to Endpoint</button>
+                    <button type="button" class="btn btn-sm" id="btnResetTitration">Refill &amp; Reset</button>
+                  </div>
+                </div>
+                <div class="sim-canvas-box">
+                  <canvas id="canvasTitration" class="sim-canvas" aria-label="Interactive Virtual Titration Burette and Flask Simulation"></canvas>
+                  <img id="printSnapTitration" class="print-canvas-snapshot" alt="Titration Apparatus and Ion Summary Diagram" />
+                </div>
+                <div class="sim-controls">
+                  <div class="control-group">
+                    <label for="titUnknownPreset">Sample Water Profile</label>
+                    <select id="titUnknownPreset">
+                      <option value="canal">Canal Water (Low Salts, Fit)</option>
+                      <option value="marginal">Marginal Tube-Well (Moderate HCO3-)</option>
+                      <option value="hazardous">Hazardous Sodic Water (High CO3/HCO3)</option>
+                    </select>
+                  </div>
+                  <div class="control-group">
+                    <label for="titVolSlider">Burette Volume Added: <strong id="titVolVal">0.00 mL</strong></label>
+                    <input type="range" id="titVolSlider" min="0" max="20" step="0.1" value="0" />
+                  </div>
+                  <div id="titLiveResult" class="callout" style="width:100%;margin:0.2rem 0 0;font-size:0.85rem;">
+                    Open the burette stopcock or add drops to observe indicator color transitions at the equivalence point.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete Master Calculation Sheet revealed automatically when printing -->
+          <div class="print-only-block" id="printAllTitrationSheet"></div>
+
+          <div class="module-footer-nav">
+            <button type="button" class="btn" data-goto="mod-2">&larr; Prev: EC &amp; Total Salts</button>
+            <button type="button" class="btn btn-primary" data-goto="mod-4">Next: SAR, RSC &amp; 3D Clay Physics &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 4: SODICITY INDICES (SAR & RSC) & 3D SOIL CLAY DISPERSION
+           ==================================================================== -->
+      <section id="mod-4" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">4. Sodicity Indices (SAR &amp; RSC) &amp; 3D Soil Clay Dispersion Physics</h2>
+            <span class="pill pill-fit">3D Colloid Physics</span>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-top:0;color:var(--primary-dark);">4.1 Residual Sodium Carbonate (RSC)</h3>
+              <p style="font-size:0.93rem;color:var(--text-secondary);">
+                When irrigation water contains excess carbonate (CO<sub>3</sub><sup>2&minus;</sup>) and bicarbonate (HCO<sub>3</sub><sup>&minus;</sup>) over divalent
+                calcium and magnesium (Ca<sup>2+</sup> + Mg<sup>2+</sup>), soil drying concentrates the soil solution and precipitates
+                insoluble lime (CaCO<sub>3</sub>&darr; and MgCO<sub>3</sub>&darr;). Removing Ca<sup>2+</sup> and Mg<sup>2+</sup> from solution
+                leaves Na<sup>+</sup> dominant on the soil cation exchange complex.
+              </p>
+              <div class="formula-box teal">
+                <strong>RSC (me/L) = (CO<sub>3</sub><sup>2&minus;</sup> + HCO<sub>3</sub><sup>&minus;</sup>) &minus; (Ca<sup>2+</sup> + Mg<sup>2+</sup>)</strong> &nbsp;<em>[all ions in me/L]</em><br/>
+                &bull; RSC &lt; 1.25 me/L: Safe / Suitable<br/>
+                &bull; RSC 1.25 &ndash; 2.50 me/L: Marginal (Monitor / Gypsum needed for fine soils)<br/>
+                &bull; RSC &gt; 2.50 me/L: Hazardous (Severe sodification hazard)
+              </div>
+
+              <h3 style="color:var(--primary-dark);">4.2 Sodium Adsorption Ratio (SAR) &amp; Dimensional Unit Proof</h3>
+              <p style="font-size:0.93rem;color:var(--text-secondary);">
+                SAR quantifies the relative activity of Na<sup>+</sup> ions in exchange reactions with soil clay compared to divalent Ca<sup>2+</sup> and Mg<sup>2+</sup>.
+              </p>
+              <div class="formula-box">
+                <strong>SAR = Na<sup>+</sup> / &radic;[ (Ca<sup>2+</sup> + Mg<sup>2+</sup>) / 2 ]</strong> &nbsp;&nbsp;<em>Units: (mmol/L)<sup>1/2</sup></em><br/><br/>
+                <strong>Why does SAR have units of (mmol/L)<sup>1/2</sup> when inputs are in me/L?</strong><br/>
+                1. Lab titration outputs are in milliequivalents per liter (me/L).<br/>
+                2. Converting me/L to molar concentration (mmol/L) requires dividing by ion valence (<em>z</em>):<br/>
+                &nbsp;&nbsp;&bull; For monovalent Na<sup>+</sup> (<em>z</em> = 1): [Na<sup>+</sup>] mmol/L = (me/L) / 1<br/>
+                &nbsp;&nbsp;&bull; For divalent Ca<sup>2+</sup> + Mg<sup>2+</sup> (<em>z</em> = 2): [Ca<sup>2+</sup> + Mg<sup>2+</sup>] mmol/L = (me/L) / 2<br/>
+                3. Thus, the factor of <strong>2</strong> in the denominator converts divalent me/L to mmol/L, giving:<br/>
+                &nbsp;&nbsp;Units = (mmol/L) / &radic;(mmol/L) = <strong>(mmol/L)<sup>1/2</sup></strong>.
+              </div>
+            </div>
+
+            <!-- Interactive 3D Clay Platelet & Soil Pore Simulator -->
+            <div>
+              <div class="sim-wrapper">
+                <div class="sim-topbar">
+                  <span class="sim-label">Diagram 4.1: 3D Soil Clay &amp; Pore Structure</span>
+                  <div style="display:flex;gap:0.35rem;">
+                    <button type="button" class="btn btn-sm active-toggle" id="btnClayPlay">Pause</button>
+                    <button type="button" class="btn btn-sm" id="btnClayResetCam">Reset 3D View</button>
+                  </div>
+                </div>
+                <div class="sim-canvas-box interactive-3d" id="clay3dBox">
+                  <canvas id="canvasClay3D" class="sim-canvas" aria-label="Interactive 3D Clay Flocculation and Dispersion Simulation"></canvas>
+                  <img id="printSnapClay3D" class="print-canvas-snapshot" alt="3D Clay Flocculation vs Dispersion Model" />
+                </div>
+                <div class="sim-controls">
+                  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;width:100%;">
+                    <button type="button" class="btn btn-sm active-toggle" id="btnPresetFloc">Ca<sup>2+</sup> Flocculated (SAR 3, RSC 0.5)</button>
+                    <button type="button" class="btn btn-sm" id="btnPresetDisp">Na<sup>+</sup> Dispersed (SAR 18, RSC 4.2)</button>
+                  </div>
+                  <div class="control-group">
+                    <label for="claySarSlider">Water SAR: <strong id="claySarVal">3.0</strong></label>
+                    <input type="range" id="claySarSlider" min="1" max="28" step="0.5" value="3" />
+                  </div>
+                  <div class="control-group">
+                    <label for="clayRscSlider">Water RSC (me/L): <strong id="clayRscVal">0.50</strong></label>
+                    <input type="range" id="clayRscSlider" min="0" max="6" step="0.25" value="0.5" />
+                  </div>
+                  <div class="control-group">
+                    <label for="claySpeed">Flow Speed: <strong id="claySpeedVal">1.0x</strong></label>
+                    <input type="range" id="claySpeed" min="0.5" max="2.5" step="0.5" value="1.0" />
+                  </div>
+                  <div id="clayStatusText" class="callout success" style="width:100%;margin:0.2rem 0 0;font-size:0.84rem;">
+                    <strong>Flocculated Soil Aggregate:</strong> Divalent Ca<sup>2+</sup> compresses the diffuse double layer; clay platelets stack into stable tactoids with open macropores for rapid water infiltration. (Drag to orbit 3D view; scroll/pinch to zoom).
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="module-footer-nav">
+            <button type="button" class="btn" data-goto="mod-3">&larr; Prev: Wet Chemistry Titrations</button>
+            <button type="button" class="btn btn-primary" data-goto="mod-5">Next: Quality Criteria &amp; Diagnostic Calculator &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 5: CLASSIFICATION CRITERIA, HEAVY METALS & DIAGNOSTIC CALCULATOR
+           ==================================================================== -->
+      <section id="mod-5" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">5. Water Quality Classification Criteria &amp; Interactive Diagnostic Lab</h2>
+            <span class="pill pill-fit">Decision Support</span>
+          </div>
+
+          <!-- Interactive Diagnostic Calculator + Live USSL 1954 Diagram -->
+          <div class="grid-2" style="margin-bottom:1.25rem;">
+            <div style="background:var(--bg-subtle);padding:1.1rem;border-radius:var(--radius-md);border:1px solid var(--border-light);">
+              <h3 style="margin-top:0;color:var(--primary-dark);">5.1 Interactive Irrigation Water Diagnostic Calculator</h3>
+              <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:0;">
+                Enter ion concentrations (me/L) &amp; EC (dS/m), or load a sample preset to evaluate suitability across
+                <strong>Punjab Agriculture Dept.</strong>, <strong>US Salinity Lab (1954)</strong>, and <strong>WWF-Pakistan Class D</strong> criteria.
+              </p>
+
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.85rem;">
+                <button type="button" class="btn btn-sm" data-calc-preset="canal">Canal Water</button>
+                <button type="button" class="btn btn-sm" data-calc-preset="marginal">Marginal Tube-Well</button>
+                <button type="button" class="btn btn-sm" data-calc-preset="sodic">High-RSC Sodic Well</button>
+                <button type="button" class="btn btn-sm" data-calc-preset="saline">Saline-Sodic Well</button>
+              </div>
+
+              <div class="grid-2" style="gap:0.65rem;">
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">EC at 25&deg;C (dS/m)</label>
+                  <input type="number" id="calcEc" step="0.05" min="0" value="0.45" />
+                </div>
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">Soil Texture (WWF Table 1b)</label>
+                  <select id="calcTexture">
+                    <option value="fine">Fine Textured (Clayey)</option>
+                    <option value="medium" selected>Medium Textured (Loam)</option>
+                    <option value="coarse">Coarse Textured (Sandy)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">CO<sub>3</sub><sup>2&minus;</sup> (me/L)</label>
+                  <input type="number" id="calcCo3" step="0.1" min="0" value="0.0" />
+                </div>
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">HCO<sub>3</sub><sup>&minus;</sup> (me/L)</label>
+                  <input type="number" id="calcHco3" step="0.1" min="0" value="2.4" />
+                </div>
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">Ca<sup>2+</sup> + Mg<sup>2+</sup> (me/L)</label>
+                  <input type="number" id="calcCaMg" step="0.1" min="0.1" value="2.8" />
+                </div>
+                <div>
+                  <label style="font-size:0.8rem;font-weight:600;">Cl<sup>&minus;</sup> (me/L) [Optional]</label>
+                  <input type="number" id="calcCl" step="0.1" min="0" value="1.2" />
+                </div>
+              </div>
+
+              <div id="calcReportCard" class="callout success" style="margin-top:0.9rem;font-size:0.86rem;">
+                <!-- Live Diagnostic Output -->
+              </div>
+            </div>
+
+            <!-- Interactive USSL 1954 Salinity-Sodicity Diagram -->
+            <div>
+              <div class="sim-wrapper">
+                <div class="sim-topbar">
+                  <span class="sim-label">Diagram 5.1: USSL (1954) C1&ndash;C4 / S1&ndash;S4 Classification Chart</span>
+                  <span id="usslCodeBadge" class="pill pill-fit">Class: C2-S1</span>
+                </div>
+                <div class="sim-canvas-box">
+                  <canvas id="canvasUSSL" class="sim-canvas" aria-label="US Salinity Laboratory 1954 Water Classification Diagram"></canvas>
+                  <img id="printSnapUSSL" class="print-canvas-snapshot" alt="US Salinity Laboratory 1954 Diagram" />
+                </div>
+                <div class="sim-controls" style="font-size:0.82rem;color:var(--text-secondary);">
+                  <span><strong>Salinity (C):</strong> C1 (&lt;0.25), C2 (0.25&ndash;0.75), C3 (0.75&ndash;2.25), C4 (&gt;2.25 dS/m)</span>
+                  <span><strong>Sodicity (S):</strong> S1 (&lt;10), S2 (10&ndash;18), S3 (18&ndash;26), S4 (&gt;26)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comprehensive Reference Tables -->
+          <h3 style="color:var(--primary-dark);margin-top:1.25rem;">5.2 Regional &amp; International Classification Standards</h3>
+          <div class="sub-tabs" id="criteriaTabs">
+            <button type="button" class="btn btn-sm active-toggle" data-crit="punjab">Punjab Agri Dept. &amp; USSL (1954)</button>
+            <button type="button" class="btn btn-sm" data-crit="wwf_tex">WWF-Pakistan Soil Texture Guidelines (Table 1b)</button>
+            <button type="button" class="btn btn-sm" data-crit="wwf_metals">WWF Class D Trace Metals &amp; Surface Classes</button>
+          </div>
+
+          <div id="criteriaTableContainer">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Full reference tables rendered for print mode -->
+          <div class="print-only-block" id="printAllCriteriaTables"></div>
+
+          <div class="module-footer-nav">
+            <button type="button" class="btn" data-goto="mod-4">&larr; Prev: SAR, RSC &amp; 3D Clay</button>
+            <button type="button" class="btn btn-primary" data-goto="mod-6">Next: Self-Assessment Quiz &rarr;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 6: SELF-ASSESSMENT QUIZ & PRACTICAL LAB EXAM
+           ==================================================================== -->
+      <section id="mod-6" class="module-section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">6. Self-Assessment Quiz &amp; Practical Lab Exam</h2>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span id="quizScoreBadge" class="pill pill-fit">Score: 0 / 10</span>
+              <button type="button" class="btn btn-sm" id="btnResetQuiz">Restart Quiz</button>
+            </div>
+          </div>
+
+          <p style="font-size:0.93rem;color:var(--text-secondary);margin-top:0;">
+            Test your mastery of sampling rules, Ohm's law &amp; EC conversions, titration endpoint calculations (R<sub>1</sub>, R<sub>2</sub>, R<sub>3</sub>, R<sub>4</sub>),
+            SAR/RSC formulas, clay dispersion physics, and WWF/USSL/Punjab water classification thresholds.
+          </p>
+
+          <div id="quizContainer"></div>
+
+          <div class="module-footer-nav">
+            <button type="button" class="btn" data-goto="mod-5">&larr; Prev: Criteria &amp; Calculator</button>
+            <button type="button" class="btn btn-secondary" id="btnFinishModule">Complete Lecture &amp; Report Progress</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification Box -->
+  <div id="iwaToast" class="iwa-toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       EMBEDDED VANILLA JAVASCRIPT ENGINE (OFFLINE, ZERO EXTERNAL LIBRARIES)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         A. PWA INTEGRATION HOOKS, PRINT SNAPSHOT ENGINE & OFFLINE DOWNLOADER
+         Note: Does NOT register any Service Worker so parent PWA handles caching.
+         ---------------------------------------------------------------------- */
+      const lectureState = {
+        currentModule: "mod-1",
+        visitedModules: new Set(["mod-1"]),
+        quizScore: 0,
+        quizAnswered: 0,
+        totalQuestions: 10
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("iwaToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove("show"), 3400);
+      }
+
+      // Public API for Parent Progressive Web App (PWA) Shell
+      window.PWALectureModule = {
+        id: "soil-science-irrigation-water-analysis",
+        title: "Irrigation Water Analysis",
+        version: "1.0.0",
+        requiresServiceWorker: false,
+        getProgress: function () {
+          return {
+            moduleId: this.id,
+            currentSection: lectureState.currentModule,
+            sectionsVisited: Array.from(lectureState.visitedModules),
+            completionPercent: Math.round((lectureState.visitedModules.size / 6) * 100),
+            quizScore: lectureState.quizScore,
+            quizTotal: lectureState.totalQuestions
+          };
+        },
+        navigateTo: function (sectionId) {
+          switchModule(sectionId);
+        }
+      };
+
+      // Render high-resolution static snapshots of all 5 canvases for Print / Save-as-PDF
+      function prepareAllCanvasesForPrint() {
+        const pairs = [
+          { canvasId: "canvasSampling", imgId: "printSnapSampling", drawFn: drawSamplingCanvas },
+          { canvasId: "canvasEC",       imgId: "printSnapEC",       drawFn: () => stepAndDrawEC(0) },
+          { canvasId: "canvasTitration",imgId: "printSnapTitration",drawFn: drawTitrationCanvas },
+          { canvasId: "canvasClay3D",   imgId: "printSnapClay3D",   drawFn: () => stepAndDrawClay3D(0) },
+          { canvasId: "canvasUSSL",     imgId: "printSnapUSSL",     drawFn: drawUSSLDiagram }
+        ];
+
+        // Temporarily unhide all sections so canvases have real layout widths
+        const hiddenSections = [];
+        moduleSections.forEach((sec) => {
+          if (!sec.classList.contains("active")) {
+            hiddenSections.push(sec);
+            sec.style.display = "block";
+          }
+        });
+
+        pairs.forEach(({ canvasId, imgId, drawFn }) => {
+          const canvas = document.getElementById(canvasId);
+          const img = document.getElementById(imgId);
+          if (!canvas || !img) return;
+          drawFn();
+          try {
+            img.src = canvas.toDataURL("image/png");
+          } catch (e) {
+            // Fallback safe ignore
+          }
+        });
+
+        // Restore hidden sections for normal screen view
+        hiddenSections.forEach((sec) => {
+          sec.style.display = "";
+        });
+      }
+
+      window.addEventListener("beforeprint", prepareAllCanvasesForPrint);
+
+      document.getElementById("btnPrintLecture").addEventListener("click", function () {
+        prepareAllCanvasesForPrint();
+        setTimeout(() => {
+          window.print();
+        }, 80);
+      });
+
+      // Download Complete Standalone HTML File
+      document.getElementById("btnDownloadSource").addEventListener("click", function () {
+        try {
+          const doctype = "<!DOCTYPE html>\n";
+          const htmlContent = doctype + document.documentElement.outerHTML;
+          const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "irrigation-water-analysis-lecture.html";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast("Downloaded complete standalone offline HTML file.");
+        } catch (err) {
+          showToast("Download triggered. Check your browser downloads folder.");
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         B. MODULE NAVIGATION & RESPONSIVE CANVAS RESIZER
+         ---------------------------------------------------------------------- */
+      const navButtons = document.querySelectorAll(".iwa-nav-btn");
+      const moduleSections = document.querySelectorAll(".module-section");
+      const moduleOrder = ["mod-1", "mod-2", "mod-3", "mod-4", "mod-5", "mod-6"];
+
+      function switchModule(targetId) {
+        if (!document.getElementById(targetId)) return;
+        lectureState.currentModule = targetId;
+        lectureState.visitedModules.add(targetId);
+
+        navButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.target === targetId);
+        });
+        moduleSections.forEach((sec) => {
+          sec.classList.toggle("active", sec.id === targetId);
+        });
+
+        const idx = moduleOrder.indexOf(targetId) + 1;
+        document.getElementById("progressLabel").textContent = idx + "/6";
+        document.getElementById("progressBar").style.width = ((idx / 6) * 100).toFixed(1) + "%";
+
+        resizeAllCanvases();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        // Notify parent PWA shell if listening
+        window.dispatchEvent(new CustomEvent("pwa-lecture-progress", {
+          detail: window.PWALectureModule.getProgress()
+        }));
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchModule(btn.dataset.target));
+      });
+
+      document.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => switchModule(btn.dataset.goto));
+      });
+
+      document.getElementById("btnFinishModule").addEventListener("click", () => {
+        const prog = window.PWALectureModule.getProgress();
+        showToast("Lecture progress saved (" + prog.completionPercent + "% visited, Quiz: " + prog.quizScore + "/" + prog.quizTotal + ").");
+      });
+
+      // High-DPI Responsive Canvas Helper
+      function fitCanvasToParent(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const cssW = Math.floor(rect.width) || 540;
+        const cssH = canvas.clientHeight || 340;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+          canvas.width = cssW * dpr;
+          canvas.height = cssH * dpr;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: cssW, h: cssH };
+      }
+
+      function resizeAllCanvases() {
+        drawSamplingCanvas();
+        drawTitrationCanvas();
+        drawUSSLDiagram();
+      }
+
+      window.addEventListener("resize", resizeAllCanvases);
+
+      /* ----------------------------------------------------------------------
+         C. MODULE 1 SIMULATION: FIELD SAMPLING PROTOCOL
+         ---------------------------------------------------------------------- */
+      const sampState = {
+        source: "existing_tw",
+        pumpMin: 0,
+        depthMode: "surface",
+        washedWithSoap: false,
+        rinses: 0,
+        filled: false,
+        labeled: false
+      };
+
+      const elSampSource = document.getElementById("sampSource");
+      const elSampPump = document.getElementById("sampPumpTime");
+      const elSampDepth = document.getElementById("sampDepth");
+
+      function updateSamplingUI() {
+        const isExisting = sampState.source === "existing_tw";
+        document.getElementById("sampPumpGroup").style.display = isExisting ? "flex" : "none";
+        document.getElementById("sampDepthGroup").style.display = isExisting ? "none" : "flex";
+        document.getElementById("sampPumpVal").textContent = sampState.pumpMin + " min";
+        document.getElementById("rinseCount").textContent = sampState.rinses;
+
+        const badge = document.getElementById("sampStatusBadge");
+        const fb = document.getElementById("sampFeedback");
+
+        if (sampState.washedWithSoap) {
+          badge.className = "pill pill-hazard";
+          badge.textContent = "Contaminated (Detergent)";
+          fb.className = "callout danger";
+          fb.innerHTML = "<strong>Error:</strong> Bottle washed with soap/detergent! Detergents add Na<sup>+</sup> and phosphates. Click <em>Reset</em> and rinse only with sample water.";
+          drawSamplingCanvas();
+          return;
+        }
+
+        let sourceReady = false;
+        let sourceHint = "";
+        if (sampState.source === "existing_tw") {
+          sourceReady = sampState.pumpMin >= 15 && sampState.pumpMin <= 20;
+          sourceHint = sampState.pumpMin < 15
+            ? "Run existing tube-well for 15–20 minutes to flush stagnant pipe water (currently " + sampState.pumpMin + " min)."
+            : "Pump flushed (" + sampState.pumpMin + " min). Ready to rinse bottle 2–3 times.";
+        } else if (sampState.source === "new_tw") {
+          sourceReady = sampState.depthMode === "50ft";
+          sourceHint = sourceReady
+            ? "Sampling every 50 ft during boring selected. Ready to rinse bottle 2–3 times."
+            : "Select depth-stratified sampling (every 50 ft) to capture aquifer variations.";
+        } else {
+          sourceReady = sampState.depthMode === "50ft";
+          sourceHint = sourceReady
+            ? "Mid-stream top-to-bottom running water selected. Ready to rinse bottle 2–3 times."
+            : "Avoid stagnant bank edges; select mid-stream top-to-bottom running water.";
+        }
+
+        if (!sourceReady) {
+          badge.className = "pill pill-marginal";
+          badge.textContent = "Step 2: Prep Source";
+          fb.className = "callout warn";
+          fb.textContent = sourceHint;
+        } else if (sampState.rinses < 2) {
+          badge.className = "pill pill-marginal";
+          badge.textContent = "Step 3: Rinse Bottle";
+          fb.className = "callout";
+          fb.textContent = "Rinse the 1-liter bottle 2 to 3 times with sample water (currently " + sampState.rinses + "/3 rinses).";
+        } else if (!sampState.filled) {
+          badge.className = "pill pill-marginal";
+          badge.textContent = "Step 4: Fill & Cap";
+          fb.className = "callout";
+          fb.textContent = "Bottle rinsed " + sampState.rinses + "x! Now click 'Fill & Cap' to fill to the top with zero air headspace.";
+        } else if (!sampState.labeled) {
+          badge.className = "pill pill-marginal";
+          badge.textContent = "Step 5: Attach Label";
+          fb.className = "callout";
+          fb.textContent = "Sample sealed without headspace. Attach the mandatory field label (Source, Date, Depth, Collector).";
+        } else {
+          badge.className = "pill pill-fit";
+          badge.textContent = "Valid Sample Collected!";
+          fb.className = "callout success";
+          fb.innerHTML = "<strong>Protocol Complete!</strong> Valid 1-L representative sample collected, sealed without headspace, and labeled. Analyze in laboratory within <strong>7 days</strong>.";
+        }
+        drawSamplingCanvas();
+      }
+
+      elSampSource.addEventListener("change", (e) => {
+        sampState.source = e.target.value;
+        sampState.filled = false;
+        sampState.labeled = false;
+        updateSamplingUI();
+      });
+
+      elSampPump.addEventListener("input", (e) => {
+        sampState.pumpMin = parseInt(e.target.value, 10);
+        updateSamplingUI();
+      });
+
+      elSampDepth.addEventListener("change", (e) => {
+        sampState.depthMode = e.target.value;
+        updateSamplingUI();
+      });
+
+      document.getElementById("btnWashDetergent").addEventListener("click", () => {
+        sampState.washedWithSoap = true;
+        updateSamplingUI();
+      });
+
+      document.getElementById("btnRinseWater").addEventListener("click", () => {
+        if (sampState.washedWithSoap) return;
+        sampState.rinses = Math.min(3, sampState.rinses + 1);
+        updateSamplingUI();
+      });
+
+      document.getElementById("btnFillBottle").addEventListener("click", () => {
+        if (sampState.washedWithSoap) return;
+        sampState.filled = true;
+        updateSamplingUI();
+      });
+
+      document.getElementById("btnAttachLabel").addEventListener("click", () => {
+        if (sampState.washedWithSoap || !sampState.filled) {
+          showToast("Fill and cap the rinsed bottle before attaching the label.");
+          return;
+        }
+        sampState.labeled = true;
+        updateSamplingUI();
+      });
+
+      document.getElementById("btnResetSampling").addEventListener("click", () => {
+        sampState.pumpMin = 0;
+        elSampPump.value = 0;
+        sampState.depthMode = "surface";
+        elSampDepth.value = "surface";
+        sampState.washedWithSoap = false;
+        sampState.rinses = 0;
+        sampState.filled = false;
+        sampState.labeled = false;
+        updateSamplingUI();
+      });
+
+      function drawSamplingCanvas() {
+        const canvas = document.getElementById("canvasSampling");
+        const info = fitCanvasToParent(canvas);
+        if (!info) return;
+        const { ctx, w, h } = info;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Sky & Ground backdrop
+        ctx.fillStyle = "#f0f9ff";
+        ctx.fillRect(0, 0, w, h * 0.48);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, h * 0.48, w, h * 0.52);
+
+        // Draw Source Diagram on Left Half
+        const leftW = w * 0.54;
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+
+        if (sampState.source === "canal") {
+          ctx.fillStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.moveTo(20, h * 0.48);
+          ctx.lineTo(leftW * 0.22, h * 0.85);
+          ctx.lineTo(leftW * 0.78, h * 0.85);
+          ctx.lineTo(leftW - 20, h * 0.48);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.moveTo(32, h * 0.54);
+          ctx.lineTo(leftW * 0.24, h * 0.83);
+          ctx.lineTo(leftW * 0.76, h * 0.83);
+          ctx.lineTo(leftW - 32, h * 0.54);
+          ctx.closePath();
+          ctx.fill();
+
+          const isMid = sampState.depthMode === "50ft";
+          const sx = isMid ? leftW * 0.5 : 52;
+          const sy = isMid ? h * 0.68 : h * 0.56;
+          ctx.strokeStyle = isMid ? "#15803d" : "#dc2626";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, h * 0.52);
+          ctx.lineTo(sx, isMid ? h * 0.81 : h * 0.59);
+          ctx.stroke();
+
+          ctx.fillStyle = isMid ? "#15803d" : "#dc2626";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText("Running Canal Cross-Section", 24, 24);
+          ctx.font = "11px sans-serif";
+          ctx.fillText(isMid ? "Mid-stream top-to-bottom profile" : "Stagnant bank edge (Invalid)", 24, 42);
+        } else {
+          ctx.fillStyle = "#bae6fd";
+          ctx.fillRect(24, h * 0.68, leftW - 48, h * 0.24);
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "11px sans-serif";
+          ctx.fillText("Groundwater Aquifer Zone", 34, h * 0.88);
+
+          const pipeX = leftW * 0.42;
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(pipeX, h * 0.26, 18, h * 0.62);
+          ctx.fillRect(pipeX, h * 0.26, 75, 14);
+
+          const flowing = sampState.source === "new_tw" || sampState.pumpMin > 0;
+          if (flowing) {
+            ctx.fillStyle = sampState.pumpMin >= 15 || sampState.source === "new_tw" ? "#0284c7" : "#d97706";
+            ctx.beginPath();
+            ctx.moveTo(pipeX + 75, h * 0.28);
+            ctx.quadraticCurveTo(pipeX + 105, h * 0.32, pipeX + 105, h * 0.55);
+            ctx.lineTo(pipeX + 92, h * 0.55);
+            ctx.quadraticCurveTo(pipeX + 92, h * 0.36, pipeX + 75, h * 0.38);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          if (sampState.source === "new_tw") {
+            [0.55, 0.68, 0.81].forEach((frac, i) => {
+              ctx.strokeStyle = sampState.depthMode === "50ft" ? "#15803d" : "#94a3b8";
+              ctx.beginPath();
+              ctx.moveTo(pipeX - 18, h * frac);
+              ctx.lineTo(pipeX + 36, h * frac);
+              ctx.stroke();
+              ctx.fillStyle = "#0f172a";
+              ctx.font = "10px monospace";
+              ctx.fillText((i + 1) * 50 + " ft", pipeX - 52, h * frac + 3);
+            });
+          }
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(sampState.source === "existing_tw" ? "Existing Tube-Well Discharge" : "New Tube-Well Boring Strata", 24, 24);
+          ctx.font = "11px sans-serif";
+          ctx.fillText(
+            sampState.source === "existing_tw"
+              ? "Pump Timer: " + sampState.pumpMin + " min (Target: 15–20 min)"
+              : "Target: Sample every 50 ft depth",
+            24,
+            42
+          );
+        }
+
+        // Draw 1-Liter Sample Bottle on Right Half
+        const bx = w * 0.74;
+        const by = h * 0.30;
+        const bw = 74;
+        const bh = 145;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx - bw / 2, by + 22, bw, bh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillRect(bx - 16, by, 32, 24);
+        ctx.strokeRect(bx - 16, by, 32, 24);
+
+        if (sampState.washedWithSoap) {
+          ctx.fillStyle = "#fca5a5";
+          ctx.fillRect(bx - bw / 2 + 3, by + 60, bw - 6, bh - 42);
+          ctx.fillStyle = "#991b1b";
+          ctx.font = "bold 11px sans-serif";
+          ctx.fillText("SOAP RESIDUE", bx - 34, by + 105);
+        } else if (sampState.filled) {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(bx - bw / 2 + 2, by + 6, bw - 4, bh + 14);
+          ctx.fillStyle = "#0f766e";
+          ctx.fillRect(bx - 18, by - 8, 36, 10);
+        } else if (sampState.rinses > 0) {
+          ctx.fillStyle = "#bae6fd";
+          ctx.fillRect(bx - bw / 2 + 3, by + bh - 10, bw - 6, 28);
+        }
+
+        if (sampState.labeled) {
+          ctx.fillStyle = "#fef9c3";
+          ctx.strokeStyle = "#ca8a04";
+          ctx.lineWidth = 1;
+          ctx.fillRect(bx - bw / 2 + 8, by + 56, bw - 16, 56);
+          ctx.strokeRect(bx - bw / 2 + 8, by + 56, bw - 16, 56);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 9px monospace";
+          ctx.fillText("SRC: " + sampState.source.toUpperCase().slice(0, 7), bx - 25, by + 70);
+          ctx.fillText("VOL: 1.0 L", bx - 25, by + 82);
+          ctx.fillText("DEPTH/DATE", bx - 25, by + 94);
+          ctx.fillText("COLLECTOR", bx - 25, by + 105);
+        }
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("1-Liter Sample Bottle", bx - 56, h * 0.90);
+        ctx.font = "11px sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText("Rinses: " + sampState.rinses + "/3 | " + (sampState.filled ? "Zero Headspace" : "Uncapped"), bx - 58, h * 0.95);
+      }
+
+      /* ----------------------------------------------------------------------
+         D. MODULE 2 SIMULATION: EC CELL & ION MOBILITY TANK (ANIMATED)
+         ---------------------------------------------------------------------- */
+      const ecState = {
+        playing: true,
+        mode: "sample",
+        ec25: 1.50,
+        temp: 25,
+        speed: 1.0,
+        hasBubbles: true,
+        ions: []
+      };
+
+      function initEcIons() {
+        ecState.ions = [];
+        const count = 48;
+        for (let i = 0; i < count; i++) {
+          const isCation = i % 2 === 0;
+          ecState.ions.push({
+            x: Math.random(),
+            y: Math.random(),
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            charge: isCation ? 1 : -1,
+            label: isCation ? (i % 4 === 0 ? "Na+" : "Ca2+") : (i % 4 === 1 ? "Cl-" : "SO4")
+          });
+        }
+      }
+      initEcIons();
+
+      document.getElementById("btnEcPlay").addEventListener("click", function () {
+        ecState.playing = !ecState.playing;
+        this.textContent = ecState.playing ? "Pause" : "Play";
+        this.classList.toggle("active-toggle", ecState.playing);
+      });
+
+      document.getElementById("btnEcBubble").addEventListener("click", function () {
+        ecState.hasBubbles = !ecState.hasBubbles;
+        this.textContent = ecState.hasBubbles ? "Clear Bubbles" : "Add Air Bubbles";
+        updateEcReadout();
+      });
+
+      document.getElementById("btnEcReset").addEventListener("click", function () {
+        ecState.mode = "sample";
+        document.getElementById("ecMode").value = "sample";
+        ecState.ec25 = 1.50;
+        document.getElementById("ecSaltSlider").value = 1.50;
+        ecState.temp = 25;
+        document.getElementById("ecTempSlider").value = 25;
+        ecState.speed = 1.0;
+        document.getElementById("ecSpeed").value = 1.0;
+        ecState.hasBubbles = false;
+        document.getElementById("btnEcBubble").textContent = "Add Air Bubbles";
+        updateEcReadout();
+      });
+
+      document.getElementById("ecMode").addEventListener("change", function (e) {
+        ecState.mode = e.target.value;
+        document.getElementById("ecSaltGroup").style.opacity = ecState.mode === "kcl" ? "0.45" : "1";
+        updateEcReadout();
+      });
+
+      document.getElementById("ecSaltSlider").addEventListener("input", function (e) {
+        ecState.ec25 = parseFloat(e.target.value);
+        updateEcReadout();
+      });
+
+      document.getElementById("ecTempSlider").addEventListener("input", function (e) {
+        ecState.temp = parseInt(e.target.value, 10);
+        updateEcReadout();
+      });
+
+      document.getElementById("ecSpeed").addEventListener("input", function (e) {
+        ecState.speed = parseFloat(e.target.value);
+        document.getElementById("ecSpeedVal").textContent = ecState.speed.toFixed(1) + "x";
+      });
+
+      function updateEcReadout() {
+        const baseEc = ecState.mode === "kcl" ? 1.4118 : ecState.ec25;
+        document.getElementById("ecSaltVal").textContent = baseEc.toFixed(2) + " dS/m";
+        document.getElementById("ecTempVal").textContent = ecState.temp + " °C";
+
+        const tempFactor = 1 + 0.02 * (ecState.temp - 25);
+        const bubbleFactor = ecState.hasBubbles ? 0.82 : 1.0;
+        const rawReading = baseEc * tempFactor * bubbleFactor;
+        const ec25Corrected = rawReading / tempFactor;
+
+        const tssMeL = ec25Corrected * 10;
+        const tds640 = ec25Corrected * 640;
+        const tds720 = ec25Corrected * 720;
+
+        const box = document.getElementById("ecReadoutBox");
+        box.className = ecState.hasBubbles ? "callout warn" : "callout success";
+        box.innerHTML =
+          `<strong>Raw Meter Display (${ecState.temp}&deg;C):</strong> ${rawReading.toFixed(3)} dS/m (${Math.round(rawReading * 1000)} &mu;S/cm)` +
+          (ecState.hasBubbles ? ` <span style="color:#b91c1c;">[Air bubbles reducing reading by 18%!]</span>` : "") +
+          `<br/><strong>Temp-Normalized EC (25&deg;C):</strong> ${ec25Corrected.toFixed(3)} dS/m` +
+          (ecState.mode === "kcl"
+            ? ` | <strong>Cell Constant K:</strong> ${(1.4118 / rawReading).toFixed(3)}`
+            : ` | <strong>TSS:</strong> ${tssMeL.toFixed(1)} me/L | <strong>TDS:</strong> ${Math.round(tds640)} mg/L (&times;640) or ${Math.round(tds720)} mg/L (&times;720 Punjab)`);
+      }
+      updateEcReadout();
+
+      function stepAndDrawEC(dt) {
+        const canvas = document.getElementById("canvasEC");
+        const info = fitCanvasToParent(canvas);
+        if (!info) return;
+        const { ctx, w, h } = info;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = w * 0.14;
+        const padY = 36;
+        const tankW = w - padX * 2;
+        const tankH = h - 72;
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(padX, padY, tankW, tankH);
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(padX, padY, tankW, tankH);
+
+        const plateW = 14;
+        const plateH = tankH * 0.72;
+        const plateY = padY + (tankH - plateH) / 2;
+        const leftPlateX = padX + 24;
+        const rightPlateX = padX + tankW - 24 - plateW;
+
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(leftPlateX + plateW / 2, plateY);
+        ctx.lineTo(leftPlateX + plateW / 2, 14);
+        ctx.lineTo(w * 0.5 - 45, 14);
+        ctx.moveTo(rightPlateX + plateW / 2, plateY);
+        ctx.lineTo(rightPlateX + plateW / 2, 14);
+        ctx.lineTo(w * 0.5 + 45, 14);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.roundRect(w * 0.5 - 65, 4, 130, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 11px monospace";
+        const baseEc = ecState.mode === "kcl" ? 1.4118 : ecState.ec25;
+        const disp = baseEc * (1 + 0.02 * (ecState.temp - 25)) * (ecState.hasBubbles ? 0.82 : 1.0);
+        ctx.fillText("EC: " + disp.toFixed(2) + " dS/m", w * 0.5 - 48, 20);
+
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(leftPlateX, plateY, plateW, plateH);
+        ctx.fillRect(rightPlateX, plateY, plateW, plateH);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("+", leftPlateX + 3, plateY + plateH / 2 + 4);
+        ctx.fillText("−", rightPlateX + 3, plateY + plateH / 2 + 4);
+
+        const dimY = padY + tankH + 18;
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(leftPlateX + plateW, dimY);
+        ctx.lineTo(rightPlateX, dimY);
+        ctx.stroke();
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("L = 1.0 cm Platinum Plate Separation (Area = 1.0 cm²)", w * 0.5 - 135, dimY + 13);
+
+        const activeCount = Math.min(ecState.ions.length, Math.max(8, Math.round(baseEc * 11)));
+        const thermalSpeed = (0.5 + (ecState.temp - 10) / 25) * ecState.speed;
+
+        for (let i = 0; i < activeCount; i++) {
+          const ion = ecState.ions[i];
+          if (ecState.playing && dt > 0) {
+            ion.x += (ion.charge > 0 ? 0.22 : -0.22) * thermalSpeed * dt + (Math.random() - 0.5) * 0.015 * thermalSpeed;
+            ion.y += ion.vy * thermalSpeed * dt;
+            if (ion.x > 0.96) ion.x = 0.04;
+            if (ion.x < 0.04) ion.x = 0.96;
+            if (ion.y > 0.94 || ion.y < 0.06) ion.vy *= -1;
+          }
+
+          const ix = leftPlateX + plateW + 8 + ion.x * (rightPlateX - leftPlateX - plateW - 16);
+          const iy = padY + 12 + ion.y * (tankH - 24);
+
+          ctx.fillStyle = ion.charge > 0 ? "#dc2626" : "#0284c7";
+          ctx.beginPath();
+          ctx.arc(ix, iy, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 8px sans-serif";
+          ctx.fillText(ion.charge > 0 ? "+" : "−", ix - 3, iy + 3);
+        }
+
+        if (ecState.hasBubbles) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.strokeStyle = "#0284c7";
+          ctx.lineWidth = 1.2;
+          for (let b = 0; b < 7; b++) {
+            const by = plateY + 18 + b * (plateH / 7.5);
+            ctx.beginPath();
+            ctx.arc(leftPlateX + plateW + 4, by, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(rightPlateX - 4, by + 6, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         E. MODULE 3 SIMULATION: WET CHEMISTRY TITRATION BENCH
+         ---------------------------------------------------------------------- */
+      const titTheoryData = {
+        co3: `
+          <h3 style="margin-top:0;color:var(--primary-dark);">Experiment 1A &amp; 1B: Carbonates (CO<sub>3</sub><sup>2&minus;</sup>) &amp; Bicarbonates (HCO<sub>3</sub><sup>&minus;</sup>)</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            Determined sequentially on a single <strong>50 mL irrigation water sample</strong> by acidimetric titration against standard <strong>N/10 H<sub>2</sub>SO<sub>4</sub></strong>:
+          </p>
+          <ul class="step-list">
+            <li><strong>Step 1 (Carbonates, R<sub>1</sub>):</strong> Pipette 50 mL water into a conical flask and add 2–3 drops of <strong>Phenolphthalein</strong>. If pink color appears, CO<sub>3</sub><sup>2&minus;</sup> is present. Titrate with N/10 H<sub>2</sub>SO<sub>4</sub> to a <strong>colorless endpoint (R<sub>1</sub> mL)</strong>.</li>
+            <li><strong>Half-Neutralization Factor (&times;2):</strong> Phenolphthalein changes color when CO<sub>3</sub><sup>2&minus;</sup> is converted to HCO<sub>3</sub><sup>&minus;</sup> (half-reaction). Complete neutralization requires 2R<sub>1</sub> mL of acid.</li>
+            <li><strong>Step 2 (Bicarbonates, R<sub>2</sub>):</strong> To the <em>same flask</em>, add 2–3 drops of <strong>Methyl Orange</strong> (turns yellow) and continue titrating with N/10 H<sub>2</sub>SO<sub>4</sub> to a <strong>pinkish-yellow endpoint (cumulative reading R<sub>2</sub> mL)</strong>.</li>
+          </ul>
+          <div class="formula-box teal">
+            2Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> &rarr; 2NaHCO<sub>3</sub> + Na<sub>2</sub>SO<sub>4</sub> &nbsp;(Phenolphthalein, R<sub>1</sub>)<br/>
+            2NaHCO<sub>3</sub> + H<sub>2</sub>SO<sub>4</sub> &rarr; Na<sub>2</sub>SO<sub>4</sub> + 2H<sub>2</sub>O + 2CO<sub>2</sub> &nbsp;(Methyl Orange, R<sub>2</sub>)<br/><br/>
+            <strong>CO<sub>3</sub><sup>2&minus;</sup> (me/L) = (2R<sub>1</sub> &times; 0.1 &times; 1000) / 50 = 4 R<sub>1</sub></strong><br/>
+            <strong>HCO<sub>3</sub><sup>&minus;</sup> (me/L) = ((R<sub>2</sub> &minus; 2R<sub>1</sub>) &times; 0.1 &times; 1000) / 50 = 2(R<sub>2</sub> &minus; 2R<sub>1</sub>)</strong>
+          </div>
+        `,
+        cl: `
+          <h3 style="margin-top:0;color:var(--primary-dark);">Experiment 1C: Chlorides (Cl<sup>&minus;</sup>) — Mohr's Argentometric Method</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            Performed in the <strong>same 50 mL neutralized conical flask</strong> immediately after the bicarbonate endpoint using standard <strong>N/20 AgNO<sub>3</sub></strong>:
+          </p>
+          <ul class="step-list">
+            <li>Add 2–3 drops of <strong>Potassium Chromate (K<sub>2</sub>CrO<sub>4</sub>)</strong> indicator to the neutralized 50 mL sample (solution turns bright yellow).</li>
+            <li>Titrate against <strong>N/20 AgNO<sub>3</sub></strong> while swirling continuously until white AgCl precipitate gives way to a persistent <strong>brick-red precipitate (Ag<sub>2</sub>CrO<sub>4</sub>)</strong> at reading <strong>R<sub>3</sub> mL</strong>.</li>
+          </ul>
+          <div class="formula-box">
+            NaCl + AgNO<sub>3</sub> &rarr; NaNO<sub>3</sub> + AgCl &darr; (White precipitate)<br/>
+            K<sub>2</sub>CrO<sub>4</sub> + 2AgNO<sub>3</sub> &rarr; 2KNO<sub>3</sub> + Ag<sub>2</sub>CrO<sub>4</sub> &darr; (Brick-red endpoint)<br/><br/>
+            <strong>Cl<sup>&minus;</sup> (me/L) = (R<sub>3</sub> &times; (1/20) &times; 1000) / 50 = R<sub>3</sub></strong>
+          </div>
+        `,
+        camg: `
+          <h3 style="margin-top:0;color:var(--primary-dark);">Experiment 2: Calcium + Magnesium (Ca<sup>2+</sup> + Mg<sup>2+</sup>) — EDTA Complexometry</h3>
+          <p style="font-size:0.9rem;color:var(--text-secondary);">
+            Determined on a fresh <strong>10 mL irrigation water sample</strong> by complexometric titration with <strong>N/100 EDTA (Versenate)</strong>:
+          </p>
+          <ul class="step-list">
+            <li>Pipette <strong>10 mL</strong> of irrigation water into a clean conical flask.</li>
+            <li>Add 10–15 drops of <strong>NH<sub>4</sub>Cl + NH<sub>4</sub>OH Buffer (pH 10)</strong> and 2–3 drops of <strong>Eriochrome Black-T (EBT)</strong> indicator (forms a <strong>wine-red</strong> complex with Ca<sup>2+</sup>/Mg<sup>2+</sup>).</li>
+            <li>Titrate against <strong>N/100 EDTA (Versenate)</strong> until the color sharply transitions from <strong>Wine-Red to Blue-Green</strong> at reading <strong>R<sub>4</sub> mL</strong>.</li>
+          </ul>
+          <div class="formula-box teal">
+            (Ca<sup>2+</sup> + Mg<sup>2+</sup>) + H<sub>2</sub>EDTA<sup>2&minus;</sup> &rarr; (Ca-EDTA + Mg-EDTA) + 2H<sup>+</sup><br/><br/>
+            <strong>(Ca<sup>2+</sup> + Mg<sup>2+</sup>) (me/L) = (R<sub>4</sub> &times; (1/100) &times; 1000) / 10 = R<sub>4</sub></strong>
+          </div>
+        `,
+        summary: `
+          <h3 style="margin-top:0;color:var(--primary-dark);">Master Laboratory Calculation Sheet</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Parameter</th>
+                  <th>Sample &amp; Titrant</th>
+                  <th>Indicator &amp; Endpoint</th>
+                  <th>Formula (me/L)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>CO<sub>3</sub><sup>2&minus;</sup></strong></td>
+                  <td>50 mL | N/10 H<sub>2</sub>SO<sub>4</sub></td>
+                  <td>Phenolphthalein (Pink &rarr; Colorless)</td>
+                  <td><code>4 &times; R<sub>1</sub></code></td>
+                </tr>
+                <tr>
+                  <td><strong>HCO<sub>3</sub><sup>&minus;</sup></strong></td>
+                  <td>Same 50 mL | N/10 H<sub>2</sub>SO<sub>4</sub></td>
+                  <td>Methyl Orange (Yellow &rarr; Pinkish-Yellow)</td>
+                  <td><code>2 &times; (R<sub>2</sub> &minus; 2R<sub>1</sub>)</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Cl<sup>&minus;</sup></strong></td>
+                  <td>Same 50 mL | N/20 AgNO<sub>3</sub></td>
+                  <td>K<sub>2</sub>CrO<sub>4</sub> (Yellow &rarr; Brick-Red)</td>
+                  <td><code>R<sub>3</sub></code></td>
+                </tr>
+                <tr>
+                  <td><strong>Ca<sup>2+</sup> + Mg<sup>2+</sup></strong></td>
+                  <td>10 mL | N/100 EDTA</td>
+                  <td>NH<sub>4</sub> buffer + EBT (Wine-Red &rarr; Blue-Green)</td>
+                  <td><code>R<sub>4</sub></code></td>
+                </tr>
+                <tr>
+                  <td><strong>Na<sup>+</sup></strong></td>
+                  <td>Calculated by difference</td>
+                  <td>From EC-derived TSS (me/L)</td>
+                  <td><code>TSS &minus; (Ca<sup>2+</sup> + Mg<sup>2+</sup>)</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      };
+
+      const titPresets = {
+        canal:     { name: "Canal Water", r1: 0.0, r2: 1.2, r3: 1.1, r4: 2.8, ec: 0.42 },
+        marginal:  { name: "Marginal Tube-Well", r1: 0.3, r2: 3.2, r3: 3.4, r4: 3.6, ec: 1.15 },
+        hazardous: { name: "Hazardous Sodic Well", r1: 0.8, r2: 5.4, r3: 6.2, r4: 2.2, ec: 1.95 }
+      };
+
+      const titState = {
+        exp: "co3",
+        preset: "canal",
+        vol: 0.0,
+        swirlPhase: 0
+      };
+
+      function renderTitrationTheory() {
+        document.getElementById("titrationTheoryPanel").innerHTML = titTheoryData[titState.exp];
+        document.getElementById("printAllTitrationSheet").innerHTML =
+          titTheoryData.cl + titTheoryData.camg + titTheoryData.summary;
+      }
+      renderTitrationTheory();
+
+      document.querySelectorAll("#titrationTabs button").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#titrationTabs button").forEach((b) => b.classList.remove("active-toggle"));
+          this.classList.add("active-toggle");
+          titState.exp = this.dataset.exp === "summary" ? "co3" : this.dataset.exp;
+          if (this.dataset.exp === "summary") {
+            document.getElementById("titrationTheoryPanel").innerHTML = titTheoryData.summary;
+          } else {
+            renderTitrationTheory();
+          }
+          titState.vol = 0;
+          document.getElementById("titVolSlider").value = 0;
+          updateTitrationState();
+        });
+      });
+
+      document.getElementById("titUnknownPreset").addEventListener("change", function (e) {
+        titState.preset = e.target.value;
+        titState.vol = 0;
+        document.getElementById("titVolSlider").value = 0;
+        updateTitrationState();
+      });
+
+      document.getElementById("titVolSlider").addEventListener("input", function (e) {
+        titState.vol = parseFloat(e.target.value);
+        titState.swirlPhase += 0.8;
+        updateTitrationState();
+      });
+
+      document.getElementById("btnAddDrop").addEventListener("click", function () {
+        titState.vol = Math.min(20, +(titState.vol + 0.2).toFixed(1));
+        document.getElementById("titVolSlider").value = titState.vol;
+        titState.swirlPhase += 1.2;
+        updateTitrationState();
+      });
+
+      document.getElementById("btnAutoTitrate").addEventListener("click", function () {
+        const p = titPresets[titState.preset];
+        let target = p.r2;
+        if (titState.exp === "cl") target = p.r3;
+        if (titState.exp === "camg") target = p.r4;
+        titState.vol = target;
+        document.getElementById("titVolSlider").value = target;
+        titState.swirlPhase += 2.0;
+        updateTitrationState();
+      });
+
+      document.getElementById("btnResetTitration").addEventListener("click", function () {
+        titState.vol = 0;
+        document.getElementById("titVolSlider").value = 0;
+        updateTitrationState();
+      });
+
+      function getTitrationVisualState() {
+        const p = titPresets[titState.preset];
+        const v = titState.vol;
+        if (titState.exp === "co3") {
+          if (p.r1 === 0 && v === 0) {
+            return { color: "#fef08a", stage: "No pink color (CO3 = 0). Methyl orange added (Yellow).", endpoint: false };
+          }
+          if (v < p.r1) {
+            return { color: "#f472b6", stage: "Phenolphthalein Pink (CO3²⁻ present). Titrating to R1...", endpoint: false };
+          }
+          if (Math.abs(v - p.r1) < 0.05 && p.r1 > 0) {
+            return { color: "#f8fafc", stage: "Endpoint R1 = " + p.r1.toFixed(1) + " mL (Colorless)! CO3²⁻ = " + (4 * p.r1).toFixed(1) + " me/L. Continuing with Methyl Orange...", endpoint: true };
+          }
+          if (v < p.r2) {
+            return { color: "#fde047", stage: "Methyl Orange Yellow. Titrating HCO3⁻ toward R2...", endpoint: false };
+          }
+          return {
+            color: "#fdba74",
+            stage: "Endpoint R2 = " + p.r2.toFixed(1) + " mL (Pinkish-Yellow)! CO3²⁻ = " + (4 * p.r1).toFixed(1) + " me/L, HCO3⁻ = " + (2 * (p.r2 - 2 * p.r1)).toFixed(1) + " me/L.",
+            endpoint: true
+          };
+        } else if (titState.exp === "cl") {
+          if (v < p.r3) {
+            return { color: "#fef08a", stage: "K2CrO4 Yellow + white AgCl cloudiness. Titrating with N/20 AgNO3...", endpoint: false };
+          }
+          return {
+            color: "#dc2626",
+            stage: "Endpoint R3 = " + p.r3.toFixed(1) + " mL (Brick-Red Ag2CrO4 ppt)! Cl⁻ = " + p.r3.toFixed(1) + " me/L.",
+            endpoint: true
+          };
+        } else {
+          if (v < p.r4) {
+            return { color: "#9f1239", stage: "EBT Indicator Wine-Red complex with Ca²⁺ + Mg²⁺. Titrating with N/100 EDTA...", endpoint: false };
+          }
+          return {
+            color: "#0d9488",
+            stage: "Endpoint R4 = " + p.r4.toFixed(1) + " mL (Blue-Green)! Ca²⁺ + Mg²⁺ = " + p.r4.toFixed(1) + " me/L.",
+            endpoint: true
+          };
+        }
+      }
+
+      function updateTitrationState() {
+        document.getElementById("titVolVal").textContent = titState.vol.toFixed(2) + " mL";
+        const st = getTitrationVisualState();
+        const box = document.getElementById("titLiveResult");
+        box.className = st.endpoint ? "callout success" : "callout";
+        box.innerHTML = "<strong>Status:</strong> " + st.stage;
+        drawTitrationCanvas();
+      }
+      updateTitrationState();
+
+      function drawTitrationCanvas() {
+        const canvas = document.getElementById("canvasTitration");
+        const info = fitCanvasToParent(canvas);
+        if (!info) return;
+        const { ctx, w, h } = info;
+        const st = getTitrationVisualState();
+
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(0, h - 28, w, 28);
+
+        const cx = w * 0.36;
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(cx - 75, h - 34, 110, 8);
+        ctx.fillRect(cx - 60, 18, 8, h - 52);
+        ctx.fillRect(cx - 60, 72, 60, 7);
+
+        const burTop = 20;
+        const burH = 145;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(cx - 10, burTop, 20, burH);
+        ctx.strokeRect(cx - 10, burTop, 20, burH);
+
+        const fillFrac = Math.max(0.05, 1 - titState.vol / 22);
+        const liqH = (burH - 8) * fillFrac;
+        ctx.fillStyle = titState.exp === "cl" ? "#cbd5e1" : "#bae6fd";
+        ctx.fillRect(cx - 8, burTop + (burH - liqH), 16, liqH);
+
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1;
+        for (let t = 0; t <= 10; t++) {
+          const ty = burTop + 10 + t * ((burH - 20) / 10);
+          ctx.beginPath();
+          ctx.moveTo(cx - 10, ty);
+          ctx.lineTo(cx - 3, ty);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#0f766e";
+        ctx.fillRect(cx - 15, burTop + burH + 4, 30, 8);
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, burTop + burH + 12);
+        ctx.lineTo(cx + 4, burTop + burH + 12);
+        ctx.lineTo(cx, burTop + burH + 26);
+        ctx.closePath();
+        ctx.fill();
+
+        if (titState.vol > 0 && !st.endpoint) {
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.arc(cx, burTop + burH + 34, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const flaskTop = burTop + burH + 42;
+        const flaskBot = h - 30;
+        const neckW = 24;
+        const baseW = 104;
+
+        ctx.fillStyle = st.color;
+        ctx.beginPath();
+        ctx.moveTo(cx - baseW * 0.36, flaskTop + 42);
+        ctx.lineTo(cx + baseW * 0.36, flaskTop + 42);
+        ctx.lineTo(cx + baseW / 2, flaskBot);
+        ctx.lineTo(cx - baseW / 2, flaskBot);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - neckW / 2, flaskTop);
+        ctx.lineTo(cx - neckW / 2, flaskTop + 22);
+        ctx.lineTo(cx - baseW / 2, flaskBot);
+        ctx.lineTo(cx + baseW / 2, flaskBot);
+        ctx.lineTo(cx + neckW / 2, flaskTop + 22);
+        ctx.lineTo(cx + neckW / 2, flaskTop);
+        ctx.stroke();
+
+        const rx = w * 0.56;
+        const p = titPresets[titState.preset];
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Sample: " + p.name, rx, 34);
+
+        ctx.font = "12px monospace";
+        ctx.fillStyle = "#334155";
+        const titrantName = titState.exp === "co3" ? "N/10 H2SO4" : titState.exp === "cl" ? "N/20 AgNO3" : "N/100 EDTA";
+        const sampleVol = titState.exp === "camg" ? "10 mL" : "50 mL";
+        ctx.fillText("Sample Volume : " + sampleVol, rx, 58);
+        ctx.fillText("Titrant       : " + titrantName, rx, 78);
+        ctx.fillText("Burette Read  : " + titState.vol.toFixed(2) + " mL", rx, 98);
+
+        ctx.fillStyle = st.color;
+        ctx.strokeStyle = "#334155";
+        ctx.fillRect(rx, 114, 26, 26);
+        ctx.strokeRect(rx, 114, 26, 26);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Current Flask Color", rx + 34, 131);
+
+        const co3 = 4 * p.r1;
+        const hco3 = 2 * (p.r2 - 2 * p.r1);
+        const cl = p.r3;
+        const camg = p.r4;
+        const tss = p.ec * 10;
+        const na = Math.max(0, tss - camg);
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(rx, 154, w - rx - 16, 128);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(rx, 154, w - rx - 16, 128);
+
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Complete Ion Profile (me/L):", rx + 10, 172);
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "11px monospace";
+        ctx.fillText(`CO3²⁻ : ${co3.toFixed(1)} | HCO3⁻: ${hco3.toFixed(1)}`, rx + 10, 192);
+        ctx.fillText(`Cl⁻   : ${cl.toFixed(1)} | Ca+Mg: ${camg.toFixed(1)}`, rx + 10, 210);
+        ctx.fillText(`TSS   : ${tss.toFixed(1)} | Na⁺  : ${na.toFixed(1)}`, rx + 10, 228);
+        const rsc = (co3 + hco3) - camg;
+        const sar = na / Math.sqrt(camg / 2);
+        ctx.fillText(`RSC   : ${rsc.toFixed(2)} | SAR  : ${sar.toFixed(2)}`, rx + 10, 248);
+      }
+
+      /* ----------------------------------------------------------------------
+         F. MODULE 4 SIMULATION: INTERACTIVE 3D CLAY COLLOID & PORE ENGINE
+         Custom Pure-JS 3D Perspective Projection Engine with Orbit & Zoom
+         ---------------------------------------------------------------------- */
+      const clay3d = {
+        playing: true,
+        sar: 3.0,
+        rsc: 0.5,
+        speed: 1.0,
+        rotX: 0.35,
+        rotY: -0.45,
+        zoom: 1.0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        time: 0,
+        waterDrops: []
+      };
+
+      for (let i = 0; i < 36; i++) {
+        clay3d.waterDrops.push({
+          x: (Math.random() - 0.5) * 180,
+          y: -110 + Math.random() * 220,
+          z: (Math.random() - 0.5) * 140
+        });
+      }
+
+      const clayBox = document.getElementById("clay3dBox");
+
+      function startDrag(x, y) {
+        clay3d.dragging = true;
+        clay3d.lastX = x;
+        clay3d.lastY = y;
+      }
+
+      function moveDrag(x, y) {
+        if (!clay3d.dragging) return;
+        const dx = x - clay3d.lastX;
+        const dy = y - clay3d.lastY;
+        clay3d.rotY += dx * 0.008;
+        clay3d.rotX = Math.max(-1.1, Math.min(1.1, clay3d.rotX + dy * 0.008));
+        clay3d.lastX = x;
+        clay3d.lastY = y;
+      }
+
+      function endDrag() {
+        clay3d.dragging = false;
+      }
+
+      clayBox.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endDrag);
+
+      clayBox.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      clayBox.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      clayBox.addEventListener("touchend", endDrag);
+
+      clayBox.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        clay3d.zoom = Math.max(0.65, Math.min(1.75, clay3d.zoom - e.deltaY * 0.001));
+      }, { passive: false });
+
+      document.getElementById("btnClayPlay").addEventListener("click", function () {
+        clay3d.playing = !clay3d.playing;
+        this.textContent = clay3d.playing ? "Pause" : "Play";
+        this.classList.toggle("active-toggle", clay3d.playing);
+      });
+
+      document.getElementById("btnClayResetCam").addEventListener("click", () => {
+        clay3d.rotX = 0.35;
+        clay3d.rotY = -0.45;
+        clay3d.zoom = 1.0;
+      });
+
+      function updateClayUI() {
+        document.getElementById("claySarVal").textContent = clay3d.sar.toFixed(1);
+        document.getElementById("clayRscVal").textContent = clay3d.rsc.toFixed(2);
+        document.getElementById("claySpeedVal").textContent = clay3d.speed.toFixed(1) + "x";
+
+        const dispersionFactor = Math.min(1, Math.max(0, (clay3d.sar - 5) / 15 + Math.max(0, clay3d.rsc - 1.25) * 0.12));
+        const txt = document.getElementById("clayStatusText");
+        if (dispersionFactor < 0.35) {
+          txt.className = "callout success";
+          txt.innerHTML = "<strong>Flocculated Tactoids (High Permeability):</strong> Divalent Ca<sup>2+</sup> bridges negatively charged clay platelets into tight stacks. Wide macropores allow rapid water infiltration.";
+        } else if (dispersionFactor < 0.7) {
+          txt.className = "callout warn";
+          txt.innerHTML = "<strong>Transitional Swelling:</strong> Moderate Na<sup>+</sup> and HCO<sub>3</sub><sup>&minus;</sup> begin expanding the diffuse double layer; pore throats narrow.";
+        } else {
+          txt.className = "callout danger";
+          txt.innerHTML = "<strong>Deflocculated / Dispersed Clay (Pore Clogging!):</strong> Excess HCO<sub>3</sub><sup>&minus;</sup> precipitates CaCO<sub>3</sub>&darr;; hydrated Na<sup>+</sup> expands double layers, repelling clay platelets into pores and blocking water infiltration.";
+        }
+      }
+
+      document.getElementById("btnPresetFloc").addEventListener("click", function () {
+        clay3d.sar = 3.0;
+        clay3d.rsc = 0.5;
+        document.getElementById("claySarSlider").value = 3.0;
+        document.getElementById("clayRscSlider").value = 0.5;
+        this.classList.add("active-toggle");
+        document.getElementById("btnPresetDisp").classList.remove("active-toggle");
+        updateClayUI();
+      });
+
+      document.getElementById("btnPresetDisp").addEventListener("click", function () {
+        clay3d.sar = 18.0;
+        clay3d.rsc = 4.25;
+        document.getElementById("claySarSlider").value = 18.0;
+        document.getElementById("clayRscSlider").value = 4.25;
+        this.classList.add("active-toggle");
+        document.getElementById("btnPresetFloc").classList.remove("active-toggle");
+        updateClayUI();
+      });
+
+      document.getElementById("claySarSlider").addEventListener("input", (e) => {
+        clay3d.sar = parseFloat(e.target.value);
+        updateClayUI();
+      });
+
+      document.getElementById("clayRscSlider").addEventListener("input", (e) => {
+        clay3d.rsc = parseFloat(e.target.value);
+        updateClayUI();
+      });
+
+      document.getElementById("claySpeed").addEventListener("input", (e) => {
+        clay3d.speed = parseFloat(e.target.value);
+        updateClayUI();
+      });
+
+      function project3D(x, y, z, w, h) {
+        const cosY = Math.cos(clay3d.rotY);
+        const sinY = Math.sin(clay3d.rotY);
+        const cosX = Math.cos(clay3d.rotX);
+        const sinX = Math.sin(clay3d.rotX);
+
+        const x1 = x * cosY - z * sinY;
+        const z1 = z * cosY + x * sinY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + y * sinX;
+
+        const fov = 420 * clay3d.zoom;
+        const dist = 420;
+        const scale = fov / (dist + z2);
+        return {
+          px: w * 0.5 + x1 * scale,
+          py: h * 0.5 + y2 * scale,
+          depth: z2,
+          scale: scale
+        };
+      }
+
+      function stepAndDrawClay3D(dt) {
+        const canvas = document.getElementById("canvasClay3D");
+        const info = fitCanvasToParent(canvas);
+        if (!info) return;
+        const { ctx, w, h } = info;
+
+        if (clay3d.playing && dt > 0) {
+          clay3d.time += dt * clay3d.speed;
+        }
+
+        ctx.clearRect(0, 0, w, h);
+
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, w * 0.6);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(1, "#f1f5f9");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        const disp = Math.min(1, Math.max(0, (clay3d.sar - 5) / 15 + Math.max(0, clay3d.rsc - 1.25) * 0.12));
+        const renderList = [];
+
+        const clusters = [-72, 72];
+        clusters.forEach((cx, cIdx) => {
+          for (let p = 0; p < 4; p++) {
+            const baseOffsetY = (p - 1.5) * (10 + disp * 26);
+            const driftX = disp * (cIdx === 0 ? 44 : -44) * ((p % 2 === 0 ? 1 : -0.6));
+            const driftZ = disp * (p - 1.5) * 28;
+            const wobble = disp * Math.sin(clay3d.time * 2 + p + cIdx) * 6;
+
+            const px = cx + driftX;
+            const py = baseOffsetY + wobble;
+            const pz = driftZ;
+
+            const hw = 44;
+            const hd = 34;
+            const corners = [
+              project3D(px - hw, py, pz - hd, w, h),
+              project3D(px + hw, py, pz - hd, w, h),
+              project3D(px + hw, py, pz + hd, w, h),
+              project3D(px - hw, py, pz + hd, w, h)
+            ];
+            const avgDepth = (corners[0].depth + corners[1].depth + corners[2].depth + corners[3].depth) / 4;
+
+            renderList.push({
+              type: "platelet",
+              depth: avgDepth,
+              corners: corners,
+              disp: disp
+            });
+
+            const centerProj = project3D(px, py - 5, pz, w, h);
+            renderList.push({
+              type: "ion",
+              depth: centerProj.depth - 2,
+              proj: centerProj,
+              isNa: disp > 0.45 || (p % 2 === 1 && disp > 0.25)
+            });
+
+            if (clay3d.rsc > 1.5 && p < 2) {
+              const caco3Proj = project3D(px + 25, py + 14, pz + 18, w, h);
+              renderList.push({
+                type: "caco3",
+                depth: caco3Proj.depth,
+                proj: caco3Proj
+              });
+            }
+          }
+        });
+
+        const flowSpeed = Math.max(4, (1 - disp * 0.92) * 85);
+        clay3d.waterDrops.forEach((drop) => {
+          if (clay3d.playing && dt > 0) {
+            drop.y += flowSpeed * dt;
+            if (drop.y > 115) drop.y = -115;
+          }
+          const proj = project3D(drop.x * (1 - disp * 0.65), drop.y, drop.z, w, h);
+          renderList.push({
+            type: "water",
+            depth: proj.depth,
+            proj: proj
+          });
+        });
+
+        renderList.sort((a, b) => b.depth - a.depth);
+
+        renderList.forEach((item) => {
+          if (item.type === "platelet") {
+            const c = item.corners;
+            ctx.fillStyle = item.disp > 0.55 ? "rgba(180, 83, 9, 0.78)" : "rgba(120, 53, 15, 0.85)";
+            ctx.strokeStyle = "#451a03";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(c[0].px, c[0].py);
+            ctx.lineTo(c[1].px, c[1].py);
+            ctx.lineTo(c[2].px, c[2].py);
+            ctx.lineTo(c[3].px, c[3].py);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (item.type === "ion") {
+            const r = (item.isNa ? 8.5 : 5.5) * item.proj.scale;
+            ctx.fillStyle = item.isNa ? "#f97316" : "#16a34a";
+            ctx.beginPath();
+            ctx.arc(item.proj.px, item.proj.py, Math.max(3, r), 0, Math.PI * 2);
+            ctx.fill();
+            if (item.isNa) {
+              ctx.strokeStyle = "rgba(249, 115, 22, 0.45)";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(item.proj.px, item.proj.py, Math.max(5, r * 1.55), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else if (item.type === "caco3") {
+            const s = 6 * item.proj.scale;
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(item.proj.px - s, item.proj.py - s, s * 2, s * 2);
+            ctx.strokeRect(item.proj.px - s, item.proj.py - s, s * 2, s * 2);
+          } else if (item.type === "water") {
+            const r = 3.5 * item.proj.scale;
+            ctx.fillStyle = "rgba(2, 132, 199, 0.75)";
+            ctx.beginPath();
+            ctx.arc(item.proj.px, item.proj.py, Math.max(2, r), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.fillRect(10, 10, 225, 76);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(10, 10, 225, 76);
+
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "#78350f";
+        ctx.fillText("■ Negatively Charged Clay Platelet", 18, 26);
+        ctx.fillStyle = "#16a34a";
+        ctx.fillText("● Ca²⁺ / Mg²⁺ (Flocculating Bridge)", 18, 43);
+        ctx.fillStyle = "#ea580c";
+        ctx.fillText("◉ Hydrated Na⁺ (Dispersing Shell)", 18, 60);
+        ctx.fillStyle = "#0284c7";
+        ctx.fillText("● Infiltrating Water | □ CaCO₃ ppt", 18, 77);
+      }
+
+      /* ----------------------------------------------------------------------
+         G. MODULE 5: DIAGNOSTIC CALCULATOR, USSL 1954 DIAGRAM & TABLES
+         ---------------------------------------------------------------------- */
+      const calcPresets = {
+        canal:    { ec: 0.35, co3: 0.0, hco3: 2.1, camg: 2.5, cl: 0.9, tex: "medium" },
+        marginal: { ec: 1.25, co3: 0.2, hco3: 4.6, camg: 3.4, cl: 4.5, tex: "medium" },
+        sodic:    { ec: 1.40, co3: 1.2, hco3: 6.8, camg: 2.6, cl: 4.8, tex: "fine" },
+        saline:   { ec: 2.85, co3: 0.8, hco3: 7.2, camg: 5.5, cl: 16.5, tex: "fine" }
+      };
+
+      let currentCalc = { ec: 0.45, sar: 1.44, rsc: 0.0, tss: 4.5, tds720: 324, usslClass: "C2-S1" };
+
+      function runDiagnosticCalculator() {
+        const ec = Math.max(0.01, parseFloat(document.getElementById("calcEc").value) || 0.01);
+        const co3 = Math.max(0, parseFloat(document.getElementById("calcCo3").value) || 0);
+        const hco3 = Math.max(0, parseFloat(document.getElementById("calcHco3").value) || 0);
+        const camg = Math.max(0.1, parseFloat(document.getElementById("calcCaMg").value) || 0.1);
+        const cl = Math.max(0, parseFloat(document.getElementById("calcCl").value) || 0);
+        const tex = document.getElementById("calcTexture").value;
+
+        const tss = ec * 10;
+        const tds640 = ec * 640;
+        const tds720 = ec * 720;
+        const na = Math.max(0, tss - camg);
+        const rsc = (co3 + hco3) - camg;
+        const sar = na / Math.sqrt(camg / 2);
+
+        let punjabStatus = "Suitable";
+        if (tds720 > 1000 || sar > 10 || rsc > 2.5) punjabStatus = "Hazardous";
+        else if (tds720 >= 800 || sar >= 8 || rsc >= 1.25) punjabStatus = "Marginal";
+
+        const cClass = ec < 0.25 ? "C1" : ec <= 0.75 ? "C2" : ec <= 2.25 ? "C3" : "C4";
+        const sClass = sar < 10 ? "S1" : sar <= 18 ? "S2" : sar <= 26 ? "S3" : "S4";
+        const usslClass = cClass + "-" + sClass;
+
+        const limits = {
+          coarse: { ec: 3.0, tds: 2000, sar: 10, rsc: 2.5 },
+          medium: { ec: 2.3, tds: 1500, sar: 8,  rsc: 2.3 },
+          fine:   { ec: 1.5, tds: 1000, sar: 8,  rsc: 1.25 }
+        }[tex];
+        const wwfFit = ec <= limits.ec && sar <= limits.sar && rsc <= limits.rsc;
+
+        const excessRsc = Math.max(0, rsc - 1.25);
+        const gypsumKgPer1000m3 = excessRsc * 86;
+
+        currentCalc = { ec, sar, rsc, tss, tds720, usslClass };
+        document.getElementById("usslCodeBadge").textContent = "Class: " + usslClass;
+        document.getElementById("usslCodeBadge").className =
+          "pill " + (punjabStatus === "Suitable" ? "pill-fit" : punjabStatus === "Marginal" ? "pill-marginal" : "pill-hazard");
+
+        const report = document.getElementById("calcReportCard");
+        report.className = "callout " + (punjabStatus === "Suitable" ? "success" : punjabStatus === "Marginal" ? "warn" : "danger");
+        report.innerHTML = `
+          <strong>Calculated Indices:</strong><br/>
+          &bull; TSS = <strong>${tss.toFixed(2)} me/L</strong> | TDS = <strong>${Math.round(tds640)} mg/L</strong> (&times;640) / <strong>${Math.round(tds720)} mg/L</strong> (&times;720 Punjab)<br/>
+          &bull; Est. Na<sup>+</sup> = <strong>${na.toFixed(2)} me/L</strong> | <strong>SAR = ${sar.toFixed(2)} (mmol/L)<sup>1/2</sup></strong> | <strong>RSC = ${rsc.toFixed(2)} me/L</strong><br/><br/>
+          <strong>Multi-Standard Classification:</strong><br/>
+          &bull; <strong>Punjab Agri Dept.:</strong> ${punjabStatus.toUpperCase()} &nbsp;|&nbsp; <strong>USSL (1954):</strong> ${usslClass}<br/>
+          &bull; <strong>WWF-Pakistan (${tex} soil):</strong> ${wwfFit ? "Within Guideline Limits" : "Exceeds Guideline (Max EC " + limits.ec + ", SAR " + limits.sar + ", RSC " + limits.rsc + ")"}<br/>
+          ${cl > 2.8 ? `&bull; <em>Note:</em> Chloride (${cl.toFixed(1)} me/L = ${(cl * 35.45).toFixed(0)} mg/L) exceeds WWF Class D 100 mg/L limit.<br/>` : ""}
+          ${excessRsc > 0 ? `&bull; <strong>Amendment Advice:</strong> Neutralize excess RSC (${excessRsc.toFixed(2)} me/L) using ~<strong>${gypsumKgPer1000m3.toFixed(0)} kg Gypsum per 1,000 m<sup>3</sup></strong> water or blend with low-salinity canal water.` : "&bull; <strong>Management:</strong> No gypsum amendment required."}
+        `;
+
+        drawUSSLDiagram();
+      }
+
+      document.querySelectorAll("[data-calc-preset]").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const p = calcPresets[this.dataset.calcPreset];
+          document.getElementById("calcEc").value = p.ec;
+          document.getElementById("calcCo3").value = p.co3;
+          document.getElementById("calcHco3").value = p.hco3;
+          document.getElementById("calcCaMg").value = p.camg;
+          document.getElementById("calcCl").value = p.cl;
+          document.getElementById("calcTexture").value = p.tex;
+          runDiagnosticCalculator();
+        });
+      });
+
+      ["calcEc", "calcCo3", "calcHco3", "calcCaMg", "calcCl", "calcTexture"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", runDiagnosticCalculator);
+      });
+
+      function drawUSSLDiagram() {
+        const canvas = document.getElementById("canvasUSSL");
+        const info = fitCanvasToParent(canvas);
+        if (!info) return;
+        const { ctx, w, h } = info;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 48;
+        const padR = 20;
+        const padT = 22;
+        const padB = 42;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const maxEc = 3.0;
+        const maxSar = 32;
+        const xBreaks = [0, 0.25, 0.75, 2.25, maxEc];
+        const yBreaks = [0, 10, 18, 26, maxSar];
+
+        const toX = (ec) => padL + (Math.min(maxEc, Math.max(0, ec)) / maxEc) * plotW;
+        const toY = (sar) => padT + plotH - (Math.min(maxSar, Math.max(0, sar)) / maxSar) * plotH;
+
+        const zoneColors = [
+          ["#dcfce7", "#dcfce7", "#fef9c3", "#fee2e2"],
+          ["#dcfce7", "#fef9c3", "#fed7aa", "#fecaca"],
+          ["#fef9c3", "#fed7aa", "#fecaca", "#fca5a5"],
+          ["#fed7aa", "#fecaca", "#fca5a5", "#f87171"]
+        ];
+
+        for (let s = 0; s < 4; s++) {
+          for (let c = 0; c < 4; c++) {
+            const x1 = toX(xBreaks[c]);
+            const x2 = toX(xBreaks[c + 1]);
+            const y1 = toY(yBreaks[s + 1]);
+            const y2 = toY(yBreaks[s]);
+            ctx.fillStyle = zoneColors[s][c];
+            ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+
+            if (x2 - x1 > 28 && y2 - y1 > 18) {
+              ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+              ctx.font = "bold 10px sans-serif";
+              ctx.fillText(`C${c + 1}-S${s + 1}`, x1 + 4, y2 - 5);
+            }
+          }
+        }
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Electrical Conductivity, EC (dS/m at 25°C)", padL + plotW * 0.25, h - 10);
+
+        ctx.save();
+        ctx.translate(14, padT + plotH * 0.68);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText("Sodium Adsorption Ratio (SAR)", 0, 0);
+        ctx.restore();
+
+        ctx.font = "10px monospace";
+        [0, 0.25, 0.75, 2.25, 3.0].forEach((val) => {
+          ctx.fillText(val.toString(), toX(val) - 8, padT + plotH + 14);
+        });
+        [0, 10, 18, 26, 32].forEach((val) => {
+          ctx.fillText(val.toString(), padL - 22, toY(val) + 3);
+        });
+
+        const px = toX(currentCalc.ec);
+        const py = toY(currentCalc.sar);
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tagX = px > w * 0.7 ? px - 108 : px + 12;
+        const tagY = py < 45 ? py + 18 : py - 10;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(tagX - 4, tagY - 12, 102, 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10px monospace";
+        ctx.fillText(`Sample (${currentCalc.usslClass})`, tagX, tagY);
+      }
+
+      // Criteria Reference Tables Switcher
+      const criteriaTables = {
+        punjab: `
+          <div class="grid-2">
+            <div>
+              <h4 style="margin:0.5rem 0;">Department of Agriculture, Punjab (Pakistan)</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Category</th><th>TSS (mg/L)</th><th>SAR</th><th>RSC (me/L)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="pill pill-fit">Suitable</span></td><td>&lt; 800</td><td>&lt; 8</td><td>&lt; 1.25</td></tr>
+                    <tr><td><span class="pill pill-marginal">Marginal</span></td><td>800 &ndash; 1000</td><td>8 &ndash; 10</td><td>1.25 &ndash; 2.50</td></tr>
+                    <tr><td><span class="pill pill-hazard">Hazardous</span></td><td>&gt; 1000</td><td>&gt; 10</td><td>&gt; 2.50</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:0.82rem;color:var(--text-muted);">Classic Lab Fitness Thresholds: TSS &lt; 15 me/L (EC &lt; 1.5 dS/m), RSC &lt; 2.25 me/L, SAR &lt; 10 (mmol/L)<sup>1/2</sup>.</p>
+            </div>
+            <div>
+              <h4 style="margin:0.5rem 0;">US Salinity Laboratory Staff (1954)</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Hazard Class</th><th>EC (dS/m)</th><th>SAR</th><th>Agronomic Remarks</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="pill pill-fit">Low (C1 / S1)</span></td><td>&lt; 0.25</td><td>&lt; 10</td><td>Fit for almost all soils &amp; crops</td></tr>
+                    <tr><td><span class="pill pill-marginal">Medium (C2 / S2)</span></td><td>0.25 &ndash; 0.75</td><td>10 &ndash; 18</td><td>Sodium hazard in fine soils; safe in coarse</td></tr>
+                    <tr><td><span class="pill pill-hazard">High (C3 / S3)</span></td><td>0.75 &ndash; 2.25</td><td>18 &ndash; 26</td><td>Harmful in most soils; Ca<sup>2+</sup> / gypsum essential</td></tr>
+                    <tr><td><span class="pill pill-hazard">Very High (C4 / S4)</span></td><td>&gt; 2.25</td><td>&gt; 26</td><td>Generally unsatisfactory for irrigation</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `,
+        wwf_tex: `
+          <h4 style="margin:0.5rem 0;">WWF-Pakistan Table 1b: Soil-Texture-Adjusted Irrigation Water Guidelines</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Soil Texture Condition</th><th>Max TDS (mg/L)</th><th>Max EC (dS/m)</th><th>Max SAR</th><th>Max RSC (me/L)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Coarse Textured Soils (Sandy)</strong></td><td>2,000 mg/L</td><td>3.0 dS/m</td><td>10</td><td>2.50 me/L</td></tr>
+                <tr><td><strong>Medium Textured Soils (Loam)</strong></td><td>1,500 mg/L</td><td>2.3 dS/m</td><td>8</td><td>2.30 me/L</td></tr>
+                <tr><td><strong>Fine Textured Soils (Clayey)</strong></td><td>1,000 mg/L</td><td>1.5 dS/m</td><td>8</td><td>1.25 me/L</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `,
+        wwf_metals: `
+          <h4 style="margin:0.5rem 0;">WWF-Pakistan National Surface Water Classes &amp; Class D Irrigation Trace Metal Limits</h4>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:0;">
+            <strong>Surface Water Classes:</strong> <strong>Class AA</strong> (Public Water Supply I — disinfection only),
+            <strong>Class A</strong> (Public Water Supply II — full treatment), <strong>Class B</strong> (Primary Contact Recreation),
+            <strong>Class C</strong> (Propagation of Fish &amp; Aquatic Life, DO &gt; 5 mg/L), <strong>Class D</strong> (Agricultural Irrigation &amp; Livestock Watering, DO &gt; 4 mg/L, Fecal Coliforms &le; 1000/100 mL).
+          </p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Parameter</th><th>Max Limit</th><th>Parameter</th><th>Max Limit</th><th>Parameter</th><th>Max Limit</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>pH</strong></td><td>6.5 &ndash; 8.4</td><td><strong>Cadmium (Cd)</strong></td><td>0.01 mg/L</td><td><strong>Lead (Pb)*</strong></td><td>0.10 mg/L (Livestock)</td></tr>
+                <tr><td><strong>Boron (B)</strong></td><td>1.0 mg/L</td><td><strong>Chromium (Cr)</strong></td><td>0.01 mg/L</td><td><strong>Mercury (Hg)*</strong></td><td>0.01 mg/L (Livestock)</td></tr>
+                <tr><td><strong>Chloride (Cl<sup>&minus;</sup>)</strong></td><td>100 mg/L</td><td><strong>Copper (Cu)</strong></td><td>0.20 mg/L</td><td><strong>Nickel (Ni)</strong></td><td>0.20 mg/L</td></tr>
+                <tr><td><strong>Arsenic (As)</strong></td><td>0.10 mg/L</td><td><strong>Iron (Fe)</strong></td><td>5.0 mg/L</td><td><strong>Selenium (Se)</strong></td><td>0.02 mg/L</td></tr>
+                <tr><td><strong>Aluminium (Al)</strong></td><td>5.0 mg/L</td><td><strong>Manganese (Mn)</strong></td><td>0.20 mg/L</td><td><strong>Zinc (Zn)</strong></td><td>2.0 mg/L</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      };
+
+      document.getElementById("criteriaTableContainer").innerHTML = criteriaTables.punjab;
+      document.getElementById("printAllCriteriaTables").innerHTML =
+        criteriaTables.wwf_tex + criteriaTables.wwf_metals;
+
+      document.querySelectorAll("#criteriaTabs button").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#criteriaTabs button").forEach((b) => b.classList.remove("active-toggle"));
+          this.classList.add("active-toggle");
+          document.getElementById("criteriaTableContainer").innerHTML = criteriaTables[this.dataset.crit];
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         H. MODULE 6: SELF-ASSESSMENT QUIZ ENGINE
+         ---------------------------------------------------------------------- */
+      const quizQuestions = [
+        {
+          q: "1. Before collecting an irrigation water sample from an existing running tube-well, how long should the pump be operated?",
+          opts: ["1–2 minutes", "15–20 minutes", "60 minutes", "No pumping is required"],
+          ans: 1,
+          exp: "An existing tube-well must be run for 15–20 minutes to flush stagnant water standing in the delivery pipe so the sample represents true aquifer groundwater."
+        },
+        {
+          q: "2. Why must irrigation water sampling bottles NEVER be washed with soap or detergent, and why must they be filled completely without air headspace?",
+          opts: [
+            "Soap lowers pH; air adds nitrogen gas",
+            "Detergent introduces Na+ and phosphates; headspace allows CO2 loss which precipitates CaCO3",
+            "Detergent dissolves glass; air causes algal blooms immediately",
+            "Soap increases dissolved oxygen above Class D limits"
+          ],
+          ans: 1,
+          exp: "Detergents contaminate samples with sodium and phosphates. Leaving headspace lets dissolved CO2 escape, shifting HCO3- to CO3^2- and precipitating CaCO3."
+        },
+        {
+          q: "3. A conductivity meter calibrated in 0.01 N KCl at 25°C (standard EC = 1.4118 dS/m) displays 1.380 dS/m. What is the cell constant (K)?",
+          opts: ["0.977", "1.023", "1.412", "1.948"],
+          ans: 1,
+          exp: "Cell constant K = Standard EC / Observed EC = 1.4118 / 1.380 = 1.023."
+        },
+        {
+          q: "4. Convert an Electrical Conductivity (EC) reading of 1.50 dS/m into microSiemens per centimeter (µS/cm) and Total Soluble Salts (TSS in me/L).",
+          opts: [
+            "150 µS/cm and 1.5 me/L",
+            "1,500 µS/cm and 15.0 me/L",
+            "15,000 µS/cm and 150 me/L",
+            "1,500 µS/cm and 1,080 me/L"
+          ],
+          ans: 1,
+          exp: "1 dS/m = 1,000 µS/cm, so 1.50 dS/m = 1,500 µS/cm. TSS (me/L) = EC (dS/m) × 10 = 15.0 me/L."
+        },
+        {
+          q: "5. In carbonate titration of a 50 mL water sample using N/10 H2SO4 and phenolphthalein indicator, the pink color disappears at R1 = 0.6 mL. What is the CO3^2- concentration?",
+          opts: ["0.6 me/L", "1.2 me/L", "2.4 me/L", "4.8 me/L"],
+          ans: 2,
+          exp: "Phenolphthalein marks half-neutralization (CO3^2- to HCO3-), so complete neutralization requires 2R1. CO3^2- (me/L) = 4 × R1 = 4 × 0.6 = 2.4 me/L."
+        },
+        {
+          q: "6. Which indicator and titrant are used to determine Calcium + Magnesium (Ca2+ + Mg2+) in a 10 mL sample buffered at pH 10?",
+          opts: [
+            "Potassium chromate with N/20 AgNO3 (Yellow to Brick-Red)",
+            "Eriochrome Black-T (EBT) with N/100 EDTA (Wine-Red to Blue-Green)",
+            "Methyl orange with N/10 H2SO4 (Yellow to Pinkish-Yellow)",
+            "Phenolphthalein with N/10 NaOH (Colorless to Pink)"
+          ],
+          ans: 1,
+          exp: "Ca2+ + Mg2+ is titrated with N/100 EDTA (Versenate) in the presence of NH4Cl/NH4OH buffer and EBT indicator, changing from Wine-Red to Blue-Green."
+        },
+        {
+          q: "7. Why does Sodium Adsorption Ratio (SAR) carry units of (mmol/L)^(1/2) when ion concentrations are measured in me/L?",
+          opts: [
+            "Because Na+ has a valence of 2",
+            "Because dividing divalent (Ca2+ + Mg2+) in me/L by its valence of 2 converts it to mmol/L",
+            "Because EC is multiplied by 10",
+            "SAR is completely dimensionless"
+          ],
+          ans: 1,
+          exp: "Dividing divalent (Ca2+ + Mg2+) in me/L by valence z = 2 converts me/L to mmol/L, yielding (mmol/L) / sqrt(mmol/L) = (mmol/L)^(1/2)."
+        },
+        {
+          q: "8. Calculate the Residual Sodium Carbonate (RSC) of water containing CO3^2- = 0.8 me/L, HCO3- = 4.2 me/L, and (Ca2+ + Mg2+) = 2.2 me/L.",
+          opts: ["2.80 me/L (Hazardous)", "7.20 me/L (Hazardous)", "1.40 me/L (Marginal)", "0.60 me/L (Suitable)"],
+          ans: 0,
+          exp: "RSC = (CO3^2- + HCO3-) - (Ca2+ + Mg2+) = (0.8 + 4.2) - 2.2 = 5.0 - 2.2 = 2.80 me/L, which exceeds 2.50 me/L (Hazardous)."
+        },
+        {
+          q: "9. Physically, how does high-SAR / high-RSC water destroy soil hydraulic conductivity?",
+          opts: [
+            "It dissolves quartz sand grains into silt",
+            "Ca2+ precipitates as CaCO3 while hydrated Na+ expands the clay diffuse double layer, dispersing clay platelets into soil pores",
+            "It freezes soil water at room temperature",
+            "It causes excessive flocculation and large cracks"
+          ],
+          ans: 1,
+          exp: "Excess carbonate precipitates Ca2+, and monovalent hydrated Na+ expands the diffuse double layer, causing negatively charged clay platelets to repel, deflocculate, and plug soil pores."
+        },
+        {
+          q: "10. Under WWF-Pakistan Irrigation Water Guidelines, why are Lead (Pb: 0.1 mg/L) and Mercury (Hg: 0.01 mg/L) set stricter than standard FAO crop-toxicity thresholds?",
+          opts: [
+            "To prevent corrosion of aluminum sprinkler pipes",
+            "To protect the health of livestock that commonly drink irrigation canal/watercourse water",
+            "Because lead increases soil pH above 9.0",
+            "Because mercury evaporates at 25°C"
+          ],
+          ans: 1,
+          exp: "WWF-Pakistan explicitly adopted stricter Pb (0.1 mg/L) and Hg (0.01 mg/L) limits for Class D irrigation waters to protect livestock health."
+        }
+      ];
+
+      function renderQuiz() {
+        const container = document.getElementById("quizContainer");
+        container.innerHTML = "";
+        lectureState.quizScore = 0;
+        lectureState.quizAnswered = 0;
+        document.getElementById("quizScoreBadge").textContent = "Score: 0 / " + quizQuestions.length;
+
+        quizQuestions.forEach((item) => {
+          const card = document.createElement("div");
+          card.style.cssText = "border:1px solid var(--border-light);border-radius:var(--radius-md);padding:1rem;margin-bottom:1rem;background:#ffffff;";
+
+          const title = document.createElement("div");
+          title.style.cssText = "font-weight:700;margin-bottom:0.65rem;color:var(--text-primary);";
+          title.textContent = item.q;
+          card.appendChild(title);
+
+          const fb = document.createElement("div");
+          fb.style.display = "none";
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = String.fromCharCode(65 + oIdx) + ".  " + optText;
+
+            btn.addEventListener("click", function () {
+              if (card.dataset.answered === "true") return;
+              card.dataset.answered = "true";
+              lectureState.quizAnswered++;
+
+              const allBtns = card.querySelectorAll(".quiz-option");
+              allBtns.forEach((b, idx) => {
+                b.disabled = true;
+                if (idx === item.ans) b.classList.add("correct");
+                else if (idx === oIdx) b.classList.add("incorrect");
+              });
+
+              const isRight = oIdx === item.ans;
+              if (isRight) lectureState.quizScore++;
+
+              document.getElementById("quizScoreBadge").textContent =
+                "Score: " + lectureState.quizScore + " / " + quizQuestions.length;
+
+              fb.style.display = "block";
+              fb.className = isRight ? "callout success" : "callout danger";
+              fb.innerHTML = (isRight ? "<strong>Correct!</strong> " : "<strong>Incorrect.</strong> ") + item.exp;
+
+              window.dispatchEvent(new CustomEvent("pwa-lecture-progress", {
+                detail: window.PWALectureModule.getProgress()
+              }));
+            });
+
+            card.appendChild(btn);
+          });
+
+          card.appendChild(fb);
+          container.appendChild(card);
+        });
+      }
+
+      document.getElementById("btnResetQuiz").addEventListener("click", renderQuiz);
+
+      /* ----------------------------------------------------------------------
+         I. MAIN ANIMATION LOOP & INITIALIZATION
+         ---------------------------------------------------------------------- */
+      let lastTimestamp = 0;
+      function mainLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (lectureState.currentModule === "mod-2") {
+          stepAndDrawEC(dt);
+        } else if (lectureState.currentModule === "mod-4") {
+          stepAndDrawClay3D(dt);
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.addEventListener("load", function () {
+        updateSamplingUI();
+        runDiagnosticCalculator();
+        renderQuiz();
+        resizeAllCanvases();
+        requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
