@@ -1965,7 +1965,7 @@
           (ecState.hasBubbles ? ` <span style="color:#b91c1c;">[Air bubbles reducing reading by 18%!]</span>` : "") +
           `<br/><strong>Temp-Normalized EC (25&deg;C):</strong> ${ec25Corrected.toFixed(3)} dS/m` +
           (ecState.mode === "kcl"
-            ? ` | <strong>Cell Constant K:</strong> ${(1.4118 / rawReading).toFixed(3)}`
+            ? ` | <strong>Cell Constant K:</strong> ${(1.4118 / ec25Corrected).toFixed(3)}`
             : ` | <strong>TSS:</strong> ${tssMeL.toFixed(1)} me/L | <strong>TDS:</strong> ${Math.round(tds640)} mg/L (&times;640) or ${Math.round(tds720)} mg/L (&times;720 Punjab)`);
       }
       updateEcReadout();
