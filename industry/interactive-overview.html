@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farooq Qayyum | Climate &amp; Industrial R&amp;D 3D Overview</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter & Editorial Serif Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Load Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-serif-editorial {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        canvas {
+        /* Glassmorphism panels matched to deep forest green & charcoal theme */
+        .glass {
+            background: rgba(11, 22, 20, 0.84);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(15, 76, 58, 0.65);
+        }
+        .accent-bar {
+            height: 3px;
+            background: #0f4c3a;
+        }
+        /* Custom subtle scrollbar for info panel */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.7);
+        }
+        /* Glassmorphism panels */
+        .glass {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        /* Active tab glow */
+        .tab-active-carbon {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.35), rgba(185, 28, 28, 0.2));
+            border-color: rgba(248, 113, 113, 0.7);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+        .tab-active-industry {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.2));
+            border-color: rgba(52, 211, 153, 0.7);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        .tab-active-pesticides {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(217, 119, 6, 0.2));
+            border-color: rgba(251, 191, 36, 0.7);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+        .tab-active-fertilizers {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.35), rgba(37, 99, 235, 0.2));
+            border-color: rgba(96, 165, 250, 0.7);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+        .tab-active-overview {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(79, 70, 229, 0.2));
+            border-color: rgba(129, 140, 248, 0.7);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+        .tab-active-finance {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.35), rgba(16, 185, 129, 0.25));
+            border-color: rgba(250, 204, 21, 0.75);
+            box-shadow: 0 0 16px rgba(234, 179, 8, 0.35);
+        }
+    </style>
+<link rel="canonical" href="https://farooqqayyum.com/industry/interactive-overview.html"><meta name="description" content="Interactive 3D overview of climate, agricultural technology, circular resources and industrial research collaboration with Dr. Muhammad Farooq Qayyum."></head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container" class="absolute inset-0 w-full h-full z-0"></div>
+
+    <!-- Top Header Overlay -->
+    <header class="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pointer-events-none">
+        <div class="glass rounded-2xl px-4 py-2.5 pointer-events-auto shadow-xl flex items-center gap-3 w-fit border-t-2 border-t-[#0f4c3a]">
+            <div class="w-9 h-9 rounded-xl bg-[#0f4c3a] border border-emerald-400/40 flex items-center justify-center shadow-inner">
+                <span class="font-serif-editorial text-sm font-bold text-[#fcfaf5]">FQ</span>
+            </div>
+            <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">AGEXP-STAT &bull; Industrial R&amp;D</div>
+                <h1 class="font-serif-editorial text-sm sm:text-base font-bold tracking-tight text-[#fcfaf5] leading-tight">Climate, Agri-Tech &amp; Carbon Advisory 3D</h1>
+            </div>
+        </div>
+
+        <!-- Quick Simulation Controls -->
+        <div class="glass rounded-2xl px-3 py-2 pointer-events-auto shadow-xl flex items-center gap-2 w-fit">
+            <a href="https://farooqqayyum.com/industry/" target="_blank" rel="noopener" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#0f4c3a] hover:bg-emerald-800 text-[#fcfaf5] border border-emerald-400/40 transition items-center gap-1.5">
+                Advisory &amp; R&amp;D &rarr;
+            </a>
+            <button id="toggle-rotate" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
+                <span id="rotate-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Auto-Orbit
+            </button>
+            <button id="toggle-flow" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition flex items-center gap-1.5">
+                <span id="flow-dot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                Particles
+            </button>
+            <button id="reset-view" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-600/80 hover:bg-indigo-500 text-white border border-indigo-400/40 transition">
+                Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Bottom Navigation Tabs -->
+    <nav class="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2 sm:w-auto z-10 pointer-events-auto">
+        <div class="glass rounded-2xl p-1.5 shadow-2xl flex items-center justify-between sm:justify-center gap-1 overflow-x-auto max-w-full">
+            <button data-zone="overview" class="zone-btn tab-active-overview px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Overview
+            </button>
+            <button data-zone="carbon" class="zone-btn px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800/70 border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-red-400"></span> Carbon Emissions
+            </button>
+            <button data-zone="industry" class="zone-btn px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800/70 border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Climate-Smart Industry
+            </button>
+            <button data-zone="pesticides" class="zone-btn px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800/70 border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span> Pesticides
+            </button>
+            <button data-zone="fertilizers" class="zone-btn px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800/70 border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-400"></span> Fertilizers
+            </button>
+            <button data-zone="finance" class="zone-btn px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800/70 border border-transparent transition whitespace-nowrap flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-yellow-400"></span> Mitigation &amp; Finance
+            </button>
+        </div>
+    </nav>
+
+    <!-- Right-side Detailed Information Panel -->
+    <aside id="info-panel" class="absolute top-24 right-3 sm:top-20 sm:right-4 bottom-20 sm:bottom-24 w-[calc(100vw-24px)] sm:w-80 md:w-96 z-10 pointer-events-auto transition-transform duration-300">
+        <div class="glass rounded-2xl h-full flex flex-col shadow-2xl overflow-hidden">
+            <!-- Panel Header -->
+            <div class="p-4 border-b border-slate-700/60 flex items-start justify-between gap-2">
+                <div>
+                    <span id="panel-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 mb-1.5">
+                        Integrated System
+                    </span>
+                    <h2 id="panel-title" class="font-serif-editorial text-lg font-bold text-[#fcfaf5] leading-snug">Full Ecosystem Overview</h2>
+                </div>
+                <button id="toggle-panel-btn" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition" title="Minimize/Expand">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div id="panel-content" class="p-4 overflow-y-auto custom-scroll flex-1 space-y-4 text-sm text-slate-200 leading-relaxed">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Panel Footer Tip -->
+            <div class="px-4 py-2.5 bg-[#091311]/90 border-t border-[#0f4c3a]/60 text-[11px] text-slate-400 flex items-center justify-between">
+                <span>farooqqayyum.com/industry</span>
+                <span class="text-emerald-400 font-medium">Research &amp; Advisory</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Floating button to re-open panel on mobile/desktop if closed -->
+    <button id="open-panel-btn" class="hidden absolute top-20 right-4 z-10 glass rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-xl hover:bg-slate-800 transition flex items-center gap-2 pointer-events-auto">
+        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        Show Details
+    </button>
+
+    <script>
+        // ==========================================
+        // 1. EDUCATIONAL CONTENT DATA FOR EACH ZONE
+        // ==========================================
+        const zoneData = {
+            overview: {
+                badge: "Integrated System",
+                badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-400/30",
+                title: "Full Ecosystem Overview",
+                cameraPos: { x: 24, y: 18, z: 26 },
+                targetPos: { x: 0, y: 1.5, z: 0 },
+                html: `
+                    <p>This 3D diorama illustrates the four interconnected pillars shaping modern environmental sustainability and global food security.</p>
+                    <div class="grid grid-cols-2 gap-2.5 my-2">
+                        <div class="rounded-xl bg-red-500/10 border border-red-400/25 p-2.5">
+                            <div class="text-xs font-bold text-red-300">Carbon Emissions</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">Fossil smokestacks &amp; CO₂ plumes driving warming.</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-2.5">
+                            <div class="text-xs font-bold text-emerald-300">Climate-Smart Industry</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">Wind, solar &amp; clean manufacturing loops.</div>
+                        </div>
+                        <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-2.5">
+                            <div class="text-xs font-bold text-amber-300">Pesticides</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">Precision crop protection &amp; spray drift risks.</div>
+                        </div>
+                        <div class="rounded-xl bg-blue-500/10 border border-blue-400/25 p-2.5">
+                            <div class="text-xs font-bold text-blue-300">Fertilizers</div>
+                            <div class="text-[11px] text-slate-300 mt-0.5">NPK nutrient cycling &amp; runoff water impacts.</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-slate-800/60 border border-slate-700/60 p-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">How They Connect</h3>
+                        <p class="text-xs text-slate-300">Synthetic fertilizer production (Haber-Bosch) and pesticide synthesis require high energy, linking agriculture directly to <strong>carbon emissions</strong>. Transitioning to <strong>climate-smart industry</strong> and precision farming lowers greenhouse gases while protecting soil and water.</p>
+                    </div>
+                `
+            },
+            carbon: {
+                badge: "Zone 01 • North-West",
+                badgeClass: "bg-red-500/20 text-red-300 border-red-400/30",
+                title: "Carbon Emissions & GHGs",
+                cameraPos: { x: -15, y: 10, z: -2 },
+                targetPos: { x: -7, y: 2.5, z: -7 },
+                html: `
+                    <p>Industrial combustion of coal, oil, and natural gas releases vast quantities of <strong>carbon dioxide (CO₂)</strong>, methane (CH₄), and nitrous oxide (N₂O) into the atmosphere.</p>
+                    <div class="space-y-2">
+                        <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-semibold text-red-300">Global Energy &amp; Industry</span>
+                                <span class="text-xs font-bold text-white">~73% of GHGs</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-1.5">
+                                <div class="bg-red-500 h-1.5 rounded-full" style="width: 73%"></div>
+                            </div>
+                        </div>
+                        <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-semibold text-orange-300">Agriculture &amp; Land Use</span>
+                                <span class="text-xs font-bold text-white">~18–24% of GHGs</span>
+                            </div>
+                            <div class="w-full bg-slate-900 rounded-full h-1.5">
+                                <div class="bg-orange-400 h-1.5 rounded-full" style="width: 21%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-red-950/30 border border-red-500/25 p-3">
+                        <h3 class="text-xs font-bold text-red-300 uppercase tracking-wider mb-1">3D Visual Highlights</h3>
+                        <ul class="text-xs text-slate-300 list-disc list-inside space-y-1">
+                            <li><strong>Twin Smokestacks:</strong> Rising grey-red CO₂ &amp; soot particles simulating thermal plume dispersion.</li>
+                            <li><strong>Industrial Furnace:</strong> High-heat processing plant representing hard-to-abate steel &amp; cement sectors.</li>
+                            <li><strong>Mitigation Need:</strong> Requires Carbon Capture, Utilization &amp; Storage (CCUS) and electrification.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            industry: {
+                badge: "Zone 02 • North-East",
+                badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
+                title: "Climate-Smart Industry",
+                cameraPos: { x: 16, y: 10, z: -2 },
+                targetPos: { x: 7, y: 2.5, z: -7 },
+                html: `
+                    <p><strong>Climate-Smart Industry</strong> redesigns manufacturing, energy, and supply chains to achieve net-zero emissions while boosting resilience and economic productivity.</p>
+                    <div class="space-y-2.5">
+                        <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/25 p-3">
+                            <h3 class="text-xs font-bold text-emerald-300 mb-1">Core Pillars</h3>
+                            <ul class="text-xs text-slate-300 space-y-1.5">
+                                <li><strong class="text-white">1. Clean Electrification:</strong> Wind turbines &amp; solar arrays powering smart factories with zero direct emissions.</li>
+                                <li><strong class="text-white">2. Circular Economy:</strong> Closed-loop water recycling, material recovery, and waste-to-energy hubs.</li>
+                                <li><strong class="text-white">3. Green Hydrogen:</strong> Clean fuel alternative for high-heat industry and low-carbon ammonia fertilizers.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                            <h3 class="text-xs font-bold text-cyan-300 mb-1">3D Visual Highlights</h3>
+                            <p class="text-xs text-slate-300">Notice the spinning wind turbines, tilted photovoltaic solar panels, and the eco-facility topped with green living roofs and clean energy pulse particles.</p>
+                        </div>
+                    </div>
+                `
+            },
+            pesticides: {
+                badge: "Zone 03 • South-West",
+                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/30",
+                title: "Pesticides & Crop Protection",
+                cameraPos: { x: -16, y: 9, z: 16 },
+                targetPos: { x: -7, y: 1.5, z: 7 },
+                html: `
+                    <p>Pesticides (insecticides, herbicides, fungicides) protect yields from pests and disease, preventing up to <strong>40% global crop loss</strong>. However, overuse harms biodiversity and soil health.</p>
+                    <div class="rounded-xl bg-amber-950/30 border border-amber-500/25 p-3 space-y-1.5">
+                        <h3 class="text-xs font-bold text-amber-300 uppercase tracking-wider">Key Risks vs. Smart Solutions</h3>
+                        <p class="text-xs text-slate-300"><strong class="text-red-300">Risks:</strong> Spray drift, pollinator (bee) decline, groundwater contamination, and pest resistance.</p>
+                        <p class="text-xs text-slate-300"><strong class="text-emerald-300">Smart Solutions (IPM):</strong> Integrated Pest Management, AI-guided spot-spraying drones, and biological controls reduce chemical volume by 50–80%.</p>
+                    </div>
+                    <div class="rounded-xl bg-[#0f4c3a]/25 border border-emerald-500/30 p-3">
+                        <h3 class="text-xs font-bold text-emerald-300 mb-1">AGEXP-STAT Module: Crop Protection Trials</h3>
+                        <p class="text-xs text-slate-200">Supports <strong>Abbott &amp; Henderson–Tilton</strong> efficacy calculations, probit dose-response estimates, and disease progress summaries (<strong>AUDPC</strong>).</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                        <h3 class="text-xs font-bold text-amber-200 mb-1">3D Visual Highlights</h3>
+                        <p class="text-xs text-slate-300">An automated precision agri-drone hovers over neat crop rows, releasing a targeted golden mist downward to minimize off-target spray drift.</p>
+                    </div>
+                `
+            },
+            fertilizers: {
+                badge: "Zone 04 • South-East",
+                badgeClass: "bg-blue-500/20 text-blue-300 border-blue-400/30",
+                title: "Fertilizers & Nutrient Cycles",
+                cameraPos: { x: 16, y: 9, z: 16 },
+                targetPos: { x: 7, y: 1.5, z: 7 },
+                html: `
+                    <p>Modern fertilizers supply essential <strong>Nitrogen (N), Phosphorus (P), and Potassium (K)</strong> to sustain half the world's food supply.</p>
+                    <div class="grid grid-cols-3 gap-2 text-center my-1">
+                        <div class="rounded-lg bg-blue-500/15 border border-blue-400/30 p-2">
+                            <div class="text-sm font-bold text-blue-300">N</div>
+                            <div class="text-[10px] text-slate-300">Leaf Growth</div>
+                        </div>
+                        <div class="rounded-lg bg-cyan-500/15 border border-cyan-400/30 p-2">
+                            <div class="text-sm font-bold text-cyan-300">P</div>
+                            <div class="text-[10px] text-slate-300">Root Strength</div>
+                        </div>
+                        <div class="rounded-lg bg-indigo-500/15 border border-indigo-400/30 p-2">
+                            <div class="text-sm font-bold text-indigo-300">K</div>
+                            <div class="text-[10px] text-slate-300">Immunity</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-[#0f4c3a]/25 border border-emerald-500/30 p-3">
+                        <h3 class="text-xs font-bold text-emerald-300 mb-1">AGEXP-STAT Module: Fertilizer Economics</h3>
+                        <p class="text-xs text-slate-200">Yield-response fitting, agronomic &amp; economic optimum rates, nutrient-use indicators, and returns expressed in <strong>PKR</strong> alongside two-factor RCBD / split-plot analysis.</p>
+                    </div>
+                    <div class="rounded-xl bg-blue-950/30 border border-blue-500/25 p-3 space-y-1.5">
+                        <h3 class="text-xs font-bold text-blue-300 uppercase tracking-wider">Environmental Challenge</h3>
+                        <p class="text-xs text-slate-300">Excess nitrogen converts to <strong>N₂O</strong> (a greenhouse gas ~273× stronger than CO₂) and washes into rivers, causing <strong>eutrophication</strong> and algal blooms.</p>
+                        <p class="text-xs text-emerald-300 font-medium">Solution: Slow-release nano-fertilizers, soil sensors, and green ammonia.</p>
+                    </div>
+                `
+            },
+            fertilizers: {
+                badge: "Zone 04 • South-East",
+                badgeClass: "bg-blue-500/20 text-blue-300 border-blue-400/30",
+                title: "Fertilizers & Nutrient Cycles",
+                cameraPos: { x: 16, y: 9, z: 16 },
+                targetPos: { x: 7, y: 1.5, z: 7 },
+                html: `
+                    <p>Modern fertilizers supply essential <strong>Nitrogen (N), Phosphorus (P), and Potassium (K)</strong> to sustain half the world's food supply.</p>
+                    <div class="grid grid-cols-3 gap-2 text-center my-1">
+                        <div class="rounded-lg bg-blue-500/15 border border-blue-400/30 p-2">
+                            <div class="text-sm font-bold text-blue-300">N</div>
+                            <div class="text-[10px] text-slate-300">Leaf Growth</div>
+                        </div>
+                        <div class="rounded-lg bg-cyan-500/15 border border-cyan-400/30 p-2">
+                            <div class="text-sm font-bold text-cyan-300">P</div>
+                            <div class="text-[10px] text-slate-300">Root Strength</div>
+                        </div>
+                        <div class="rounded-lg bg-indigo-500/15 border border-indigo-400/30 p-2">
+                            <div class="text-sm font-bold text-indigo-300">K</div>
+                            <div class="text-[10px] text-slate-300">Immunity</div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-blue-950/30 border border-blue-500/25 p-3 space-y-1.5">
+                        <h3 class="text-xs font-bold text-blue-300 uppercase tracking-wider">Environmental Challenge</h3>
+                        <p class="text-xs text-slate-300">Excess nitrogen converts to <strong>N₂O</strong> (a greenhouse gas ~273× stronger than CO₂) and washes into rivers, causing <strong>eutrophication</strong> and algal blooms.</p>
+                        <p class="text-xs text-emerald-300 font-medium">Solution: Slow-release nano-fertilizers, soil sensors, and green ammonia.</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                        <h3 class="text-xs font-bold text-cyan-300 mb-1">3D Visual Highlights</h3>
+                        <p class="text-xs text-slate-300">NPK storage silos beside lush irrigated soil, with glowing blue nutrient runoff particles flowing toward a water basin.</p>
+                    </div>
+                `
+            },
+            finance: {
+                badge: "Hub • Mitigation & Markets",
+                badgeClass: "bg-yellow-500/20 text-yellow-300 border-yellow-400/35",
+                title: "Mitigation, Carbon Credits & Finance",
+                cameraPos: { x: 0, y: 12, z: 18 },
+                targetPos: { x: 0, y: 1.8, z: 0 },
+                html: `
+                    <p>This central 3D hub demonstrates how <strong>verified emissions reductions</strong> are monetized through carbon markets and channeled back into clean industry and regenerative agriculture.</p>
+                    <div class="space-y-2.5">
+                        <div class="rounded-xl bg-yellow-950/30 border border-yellow-500/30 p-3">
+                            <h3 class="text-xs font-bold text-yellow-300 uppercase tracking-wider mb-1">Carbon Credits (1 Credit = 1 tCO₂e)</h3>
+                            <p class="text-xs text-slate-300">Tradable certificates representing one metric ton of CO₂ avoided or removed via <strong>Verra (VCS)</strong>, <strong>Gold Standard</strong>, or <strong>Paris Agreement Article 6</strong> mechanisms.</p>
+                        </div>
+                        <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3">
+                            <h3 class="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">Carbon &amp; Climate Finance</h3>
+                            <ul class="text-xs text-slate-300 list-disc list-inside space-y-1">
+                                <li><strong>Green Bonds &amp; Sustainability-Linked Loans:</strong> Capital tied to verified KPIs.</li>
+                                <li><strong>Blended Finance:</strong> Concessional donor funds de-risking private investment.</li>
+                                <li><strong>Carbon Tax &amp; ETS:</strong> Cap-and-trade pricing incentivizing rapid decarbonization.</li>
+                            </ul>
+                        </div>
+                        <div class="rounded-xl bg-slate-800/70 border border-slate-700/60 p-3">
+                            <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-1.5">Consultant Glossary</h3>
+                            <div class="space-y-1.5 text-[11px] text-slate-300">
+                                <p><strong class="text-white">Scope 1, 2 &amp; 3:</strong> Direct emissions (1), purchased energy (2), and full value-chain emissions (3).</p>
+                                <p><strong class="text-white">MRV:</strong> Measurement, Reporting &amp; Verification—required to issue high-integrity credits.</p>
+                                <p><strong class="text-white">Additionality:</strong> Proof that a project would not have happened without carbon finance.</p>
+                                <p><strong class="text-white">CCUS:</strong> Carbon Capture, Utilization &amp; Storage for hard-to-abate sectors.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-indigo-950/40 border border-indigo-400/30 p-2.5 text-[11px] text-indigo-200">
+                        <strong>3D Flow:</strong> Golden particles orbiting the central vault represent <strong>carbon finance</strong> flowing from emitters toward clean industry and precision farming.
+                    </div>
+                `
+            }
+        };
+
+        // ==========================================
+        // 2. THREE.JS SCENE SETUP
+        // ==========================================
+        let scene, camera, renderer;
+        let autoRotate = true;
+        let particlesEnabled = true;
+
+        // Orbit control state
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let spherical = { radius: 36, theta: Math.PI / 4, phi: 0.95 };
+        let targetLookAt = new THREE.Vector3(0, 1.5, 0);
+        let desiredCameraPos = null;
+        let desiredTargetPos = new THREE.Vector3(0, 1.5, 0);
+
+        // Animated objects arrays
+        const windBlades = [];
+        let droneGroup;
+        const smokeParticles = [];
+        const sprayParticles = [];
+        const nutrientParticles = [];
+        const energyParticles = [];
+        const financeParticles = [];
+        let creditVaultRing;
+
+        function init() {
+            const container = document.getElementById('canvas-container');
+
+            // Scene & Atmosphere
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color('#0b1120');
+            scene.fog = new THREE.FogExp2('#0b1120', 0.012);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+            updateCameraFromSpherical();
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            setupLights();
+
+            // Build 3D Diorama
+            buildBaseIsland();
+            buildCarbonZone();
+            buildIndustryZone();
+            buildPesticidesZone();
+            buildFertilizersZone();
+            buildConnectors();
+            buildStarfield();
+
+            // Event Listeners
+            setupInteractions();
+            window.addEventListener('resize', onWindowResize);
+
+            // Load initial info panel content
+            selectZone('overview', false);
+        }
+
+        function setupLights() {
+            const ambient = new THREE.AmbientLight('#cbd5e1', 0.55);
+            scene.add(ambient);
+
+            const hemi = new THREE.HemisphereLight('#93c5fd', '#1e293b', 0.5);
+            scene.add(hemi);
+
+            const dirLight = new THREE.DirectionalLight('#fff7ed', 1.15);
+            dirLight.position.set(18, 28, 16);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 5;
+            dirLight.shadow.camera.far = 70;
+            const d = 22;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            // Colored accent rim lights per zone for visual depth
+            const redGlow = new THREE.PointLight('#ef4444', 0.8, 18);
+            redGlow.position.set(-7, 5, -7);
+            scene.add(redGlow);
+
+            const emeraldGlow = new THREE.PointLight('#10b981', 0.8, 18);
+            emeraldGlow.position.set(7, 5, -7);
+            scene.add(emeraldGlow);
+
+            const amberGlow = new THREE.PointLight('#f59e0b', 0.6, 16);
+            amberGlow.position.set(-7, 4, 7);
+            scene.add(amberGlow);
+
+            const blueGlow = new THREE.PointLight('#3b82f6', 0.7, 16);
+            blueGlow.position.set(7, 4, 7);
+            scene.add(blueGlow);
+        }
+
+        function buildBaseIsland() {
+            // Main floating platform
+            const baseGeo = new THREE.BoxGeometry(28, 1.4, 28);
+            const baseMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85, metalness: 0.1 });
+            const base = new THREE.Mesh(baseGeo, baseMat);
+            base.position.y = -0.7;
+            base.receiveShadow = true;
+            scene.add(base);
+
+            // Subtle under-crust
+            const underGeo = new THREE.BoxGeometry(26, 0.8, 26);
+            const underMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.9 });
+            const under = new THREE.Mesh(underGeo, underMat);
+            under.position.y = -1.8;
+            scene.add(under);
+
+            // 4 quadrant ground tiles
+            const tiles = [
+                { x: -6.8, z: -6.8, color: '#3b2b2b' }, // Carbon zone (warm charred slate)
+                { x: 6.8,  z: -6.8, color: '#1f3a31' }, // Climate-Smart Industry (clean emerald tint)
+                { x: -6.8, z: 6.8,  color: '#3a3420' }, // Pesticides (farmland earth)
+                { x: 6.8,  z: 6.8,  color: '#1e324a' }  // Fertilizers (hydrated soil/water)
+            ];
+
+            tiles.forEach(t => {
+                const tileGeo = new THREE.BoxGeometry(12.6, 0.25, 12.6);
+                const tileMat = new THREE.MeshStandardMaterial({ color: t.color, roughness: 0.8 });
+                const tile = new THREE.Mesh(tileGeo, tileMat);
+                tile.position.set(t.x, 0.125, t.z);
+                tile.receiveShadow = true;
+                scene.add(tile);
+            });
+        }
+
+        // ZONE 1: CARBON EMISSIONS (North-West)
+        function buildCarbonZone() {
+            const group = new THREE.Group();
+            group.position.set(-7, 0.25, -7);
+
+            // Main factory hall
+            const hallMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.7, metalness: 0.3 });
+            const hall = new THREE.Mesh(new THREE.BoxGeometry(6, 2.8, 4.5), hallMat);
+            hall.position.set(0, 1.4, 1);
+            hall.castShadow = true;
+            hall.receiveShadow = true;
+            group.add(hall);
+
+            // Furnace glowing window
+            const glowMat = new THREE.MeshStandardMaterial({ color: '#f97316', emissive: '#ea580c', emissiveIntensity: 1.5 });
+            for (let i = -1.6; i <= 1.6; i += 1.6) {
+                const win = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.1), glowMat);
+                win.position.set(i, 1.1, 3.26);
+                group.add(win);
+            }
+
+            // Twin smokestacks
+            const stackMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.6 });
+            const stripeMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.5 });
+
+            [-1.8, 1.4].forEach(xOffset => {
+                const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 6.2, 16), stackMat);
+                stack.position.set(xOffset, 3.1, -1.5);
+                stack.castShadow = true;
+                group.add(stack);
+
+                const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.52, 0.7, 16), stripeMat);
+                stripe.position.set(xOffset, 5.1, -1.5);
+                group.add(stripe);
+
+                // Smoke plume particles for this stack
+                for (let p = 0; p < 18; p++) {
+                    const size = 0.25 + Math.random() * 0.4;
+                    const pMat = new THREE.MeshStandardMaterial({
+                        color: p % 3 === 0 ? '#ef4444' : '#94a3b8',
+                        transparent: true,
+                        opacity: 0.65,
+                        roughness: 1
+                    });
+                    const sphere = new THREE.Mesh(new THREE.SphereGeometry(size, 8, 8), pMat);
+                    sphere.position.set(xOffset, 6.4 + Math.random() * 4.5, -1.5);
+                    sphere.userData = {
+                        baseX: xOffset,
+                        baseZ: -1.5,
+                        speed: 0.02 + Math.random() * 0.025,
+                        driftX: (Math.random() - 0.5) * 0.02,
+                        driftZ: (Math.random() - 0.5) * 0.02,
+                        phase: Math.random() * Math.PI * 2
+                    };
+                    smokeParticles.push(sphere);
+                    group.add(sphere);
+                }
+            });
+
+            scene.add(group);
+        }
+
+        // ZONE 2: CLIMATE-SMART INDUSTRY (North-East)
+        function buildIndustryZone() {
+            const group = new THREE.Group();
+            group.position.set(7, 0.25, -7);
+
+            // Eco-Factory Building
+            const ecoMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.3, metalness: 0.1 });
+            const building = new THREE.Mesh(new THREE.BoxGeometry(5, 2.2, 4), ecoMat);
+            building.position.set(-1.2, 1.1, 1.2);
+            building.castShadow = true;
+            building.receiveShadow = true;
+            group.add(building);
+
+            // Green living roof
+            const roofMat = new THREE.MeshStandardMaterial({ color: '#10b981', roughness: 0.8 });
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 3.6), roofMat);
+            roof.position.set(-1.2, 2.3, 1.2);
+            group.add(roof);
+
+            // Clean energy glass stripe
+            const glassMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.7 });
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.45, 0.1), glassMat);
+            glass.position.set(-1.2, 1.2, 3.21);
+            group.add(glass);
+
+            // Two Wind Turbines
+            const poleMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 });
+            const turbinePositions = [
+                { x: 2.5, z: -2.2, h: 6.2 },
+                { x: -3.2, z: -2.8, h: 5.0 }
+            ];
+
+            turbinePositions.forEach(pos => {
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.24, pos.h, 12), poleMat);
+                pole.position.set(pos.x, pos.h / 2, pos.z);
+                pole.castShadow = true;
+                group.add(pole);
+
+                const hub = new THREE.Group();
+                hub.position.set(pos.x, pos.h, pos.z + 0.22);
+
+                const nose = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), poleMat);
+                hub.add(nose);
+
+                for (let b = 0; b < 3; b++) {
+                    const bladePivot = new THREE.Group();
+                    bladePivot.rotation.z = (b * Math.PI * 2) / 3;
+                    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.3, 0.06), poleMat);
+                    blade.position.y = 1.15;
+                    blade.castShadow = true;
+                    bladePivot.add(blade);
+                    hub.add(bladePivot);
+                }
+
+                windBlades.push(hub);
+                group.add(hub);
+            });
+
+            // Solar Panel Array
+            const panelMat = new THREE.MeshStandardMaterial({ color: '#0ea5e9', metalness: 0.7, roughness: 0.2 });
+            for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.8), panelMat);
+                    panel.position.set(2.4 + (c - 1) * 1.25, 0.7, 1.5 + r * 1.2);
+                    panel.rotation.x = 0.4;
+                    panel.castShadow = true;
+                    group.add(panel);
+                }
+            }
+
+            // Floating clean energy orbs
+            for (let i = 0; i < 12; i++) {
+                const orb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.12, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.85 })
+                );
+                orb.position.set((Math.random() - 0.5) * 6, 1.2 + Math.random() * 2.5, (Math.random() - 0.5) * 5);
+                orb.userData = { speed: 0.015 + Math.random() * 0.015, phase: Math.random() * Math.PI * 2 };
+                energyParticles.push(orb);
+                group.add(orb);
+            }
+
+            scene.add(group);
+        }
+
+        // ZONE 3: PESTICIDES (South-West)
+        function buildPesticidesZone() {
+            const group = new THREE.Group();
+            group.position.set(-7, 0.25, 7);
+
+            // Crop rows
+            const soilMat = new THREE.MeshStandardMaterial({ color: '#452b17', roughness: 0.9 });
+            const leafMat = new THREE.MeshStandardMaterial({ color: '#65a30d', roughness: 0.75 });
+            for (let r = -2; r <= 2; r++) {
+                const row = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.28, 0.85), soilMat);
+                row.position.set(0, 0.14, r * 1.8);
+                row.receiveShadow = true;
+                group.add(row);
+
+                for (let c = -4; c <= 4; c++) {
+                    const crop = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.75, 6), leafMat);
+                    crop.position.set(c * 0.95, 0.62, r * 1.8);
+                    crop.castShadow = true;
+                    group.add(crop);
+                }
+            }
+
+            // Precision Agri-Drone hovering above crops
+            droneGroup = new THREE.Group();
+            droneGroup.position.set(0, 3.8, 0);
+
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.1, 0.28, 1.1),
+                new THREE.MeshStandardMaterial({ color: '#f59e0b', metalness: 0.4, roughness: 0.4 })
+            );
+            body.castShadow = true;
+            droneGroup.add(body);
+
+            const tank = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.32, 0.4, 12),
+                new THREE.MeshStandardMaterial({ color: '#fef08a', transparent: true, opacity: 0.85 })
+            );
+            tank.position.y = -0.32;
+            droneGroup.add(tank);
+
+            // Drone arms & rotors
+            const armOffsets = [
+                [-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]
+            ];
+            armOffsets.forEach(([ax, az]) => {
+                const rotor = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.42, 0.42, 0.05, 12),
+                    new THREE.MeshBasicMaterial({ color: '#e2e8f0', transparent: true, opacity: 0.7 })
+                );
+                rotor.position.set(ax, 0.2, az);
+                droneGroup.add(rotor);
+            });
+
+            // Targeted spray mist particles falling from drone
+            for (let p = 0; p < 22; p++) {
+                const drop = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.08, 6, 6),
+                    new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.8 })
+                );
+                drop.position.set((Math.random() - 0.5) * 0.8, -0.4 - Math.random() * 2.8, (Math.random() - 0.5) * 0.8);
+                drop.userData = { speed: 0.04 + Math.random() * 0.03, spread: Math.random() * 0.01 };
+                sprayParticles.push(drop);
+                droneGroup.add(drop);
+            }
+
+            group.add(droneGroup);
+            scene.add(group);
+        }
+
+        // ZONE 4: FERTILIZERS (South-East)
+        function buildFertilizersZone() {
+            const group = new THREE.Group();
+            group.position.set(7, 0.25, 7);
+
+            // NPK Silos
+            const siloColors = ['#3b82f6', '#06b6d4', '#6366f1'];
+            [-2.4, -0.8, 0.8].forEach((xPos, idx) => {
+                const silo = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.62, 0.62, 3.6 - idx * 0.3, 16),
+                    new THREE.MeshStandardMaterial({ color: siloColors[idx], roughness: 0.35, metalness: 0.4 })
+                );
+                silo.position.set(xPos, (3.6 - idx * 0.3) / 2, -2.8);
+                silo.castShadow = true;
+                group.add(silo);
+
+                const cap = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.62, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+                    new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.3 })
+                );
+                cap.position.set(xPos, 3.6 - idx * 0.3, -2.8);
+                group.add(cap);
+            });
+
+            // Lush green plots
+            const lushMat = new THREE.MeshStandardMaterial({ color: '#16a34a', roughness: 0.8 });
+            const plot = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.22, 3.2), lushMat);
+            plot.position.set(-0.6, 0.11, 0.4);
+            plot.receiveShadow = true;
+            group.add(plot);
+
+            // Water basin showing nutrient runoff
+            const waterMat = new THREE.MeshStandardMaterial({
+                color: '#0ea5e9',
+                emissive: '#0369a1',
+                emissiveIntensity: 0.35,
+                transparent: true,
+                opacity: 0.85,
+                roughness: 0.15
+            });
+            const pond = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.18, 2.2), waterMat);
+            pond.position.set(0, 0.09, 3.9);
+            group.add(pond);
+
+            // Flowing nutrient particles moving from soil to water basin
+            for (let i = 0; i < 20; i++) {
+                const bead = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.11, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#60a5fa' : '#38bdf8', transparent: true, opacity: 0.9 })
+                );
+                bead.position.set(-3.2 + Math.random() * 6.4, 0.3, -1.2 + Math.random() * 5.0);
+                bead.userData = { speed: 0.025 + Math.random() * 0.02 };
+                nutrientParticles.push(bead);
+                group.add(bead);
+            }
+
+            scene.add(group);
+        }
+
+        function buildConnectors() {
+            // Subtle glowing center hub showing interconnection & Carbon Credit Vault
+            const hub = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.6, 1.85, 0.4, 24),
+                new THREE.MeshStandardMaterial({ color: '#1e293b', emissive: '#312e81', emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.6 })
+            );
+            hub.position.set(0, 0.2, 0);
+            scene.add(hub);
+
+            // Central golden crystal representing Verified Carbon Credits (tCO2e)
+            const crystal = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.95, 0),
+                new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.85, roughness: 0.15, metalness: 0.8 })
+            );
+            crystal.position.set(0, 2.2, 0);
+            crystal.castShadow = true;
+            crystal.userData = { isCrystal: true };
+            scene.add(crystal);
+
+            // Rotating orbital ring symbolizing Climate Finance & MRV verification
+            creditVaultRing = new THREE.Mesh(
+                new THREE.TorusGeometry(2.1, 0.08, 12, 48),
+                new THREE.MeshBasicMaterial({ color: '#34d399', transparent: true, opacity: 0.8 })
+            );
+            creditVaultRing.position.set(0, 2.2, 0);
+            creditVaultRing.rotation.x = Math.PI / 2.6;
+            scene.add(creditVaultRing);
+
+            // Glowing golden/emerald Carbon Finance particles flowing between zones & hub
+            const routeTargets = [
+                new THREE.Vector3(-7, 1.8, -7), // Carbon zone
+                new THREE.Vector3(7, 1.8, -7),  // Industry zone
+                new THREE.Vector3(-7, 1.8, 7),  // Pesticides zone
+                new THREE.Vector3(7, 1.8, 7)    // Fertilizers zone
+            ];
+            for (let i = 0; i < 24; i++) {
+                const target = routeTargets[i % routeTargets.length];
+                const orb = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.14, 8, 8),
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? '#facc15' : '#34d399', transparent: true, opacity: 0.9 })
+                );
+                orb.userData = {
+                    target: target,
+                    t: Math.random(),
+                    speed: 0.006 + Math.random() * 0.006
+                };
+                financeParticles.push(orb);
+                scene.add(orb);
+            }
+        }
+
+        function buildStarfield() {
+            const starGeo = new THREE.BufferGeometry();
+            const starCount = 450;
+            const positions = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount * 3; i++) {
+                positions[i] = (Math.random() - 0.5) * 140;
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const starMat = new THREE.PointsMaterial({ color: '#94a3b8', size: 0.25, transparent: true, opacity: 0.65 });
+            const stars = new THREE.Points(starGeo, starMat);
+            scene.add(stars);
+        }
+
+        // ==========================================
+        // 3. CAMERA CONTROLS & UI INTERACTIONS
+        // ==========================================
+        function updateCameraFromSpherical() {
+            const x = targetLookAt.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+            const y = targetLookAt.y + spherical.radius * Math.cos(spherical.phi);
+            const z = targetLookAt.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+            camera.position.set(x, y, z);
+            camera.lookAt(targetLookAt);
+        }
+
+        function setupInteractions() {
+            const dom = renderer.domElement;
+
+            // Mouse Orbit
+            dom.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                desiredCameraPos = null;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - previousMousePosition.x;
+                const deltaY = e.clientY - previousMousePosition.y;
+                spherical.theta -= deltaX * 0.007;
+                spherical.phi = Math.max(0.25, Math.min(Math.PI / 2.1, spherical.phi - deltaY * 0.007));
+                updateCameraFromSpherical();
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            // Touch Orbit
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    desiredCameraPos = null;
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            dom.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - previousMousePosition.x;
+                const deltaY = e.touches[0].clientY - previousMousePosition.y;
+                spherical.theta -= deltaX * 0.008;
+                spherical.phi = Math.max(0.25, Math.min(Math.PI / 2.1, spherical.phi - deltaY * 0.008));
+                updateCameraFromSpherical();
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            dom.addEventListener('touchend', () => { isDragging = false; });
+
+            // Zoom with wheel
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                desiredCameraPos = null;
+                spherical.radius = Math.max(10, Math.min(55, spherical.radius + e.deltaY * 0.02));
+                updateCameraFromSpherical();
+            }, { passive: false });
+
+            // Navigation Tabs
+            document.querySelectorAll('.zone-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectZone(btn.dataset.zone, true);
+                });
+            });
+
+            // Quick Controls
+            document.getElementById('toggle-rotate').addEventListener('click', () => {
+                autoRotate = !autoRotate;
+                document.getElementById('rotate-dot').className = autoRotate
+                    ? 'w-2 h-2 rounded-full bg-emerald-400'
+                    : 'w-2 h-2 rounded-full bg-slate-500';
+            });
+
+            document.getElementById('toggle-flow').addEventListener('click', () => {
+                particlesEnabled = !particlesEnabled;
+                document.getElementById('flow-dot').className = particlesEnabled
+                    ? 'w-2 h-2 rounded-full bg-cyan-400'
+                    : 'w-2 h-2 rounded-full bg-slate-500';
+                [...smokeParticles, ...sprayParticles, ...nutrientParticles, ...energyParticles, ...financeParticles].forEach(p => {
+                    p.visible = particlesEnabled;
+                });
+            });
+
+            document.getElementById('reset-view').addEventListener('click', () => {
+                selectZone('overview', true);
+            });
+
+            // Panel hide/show
+            const panel = document.getElementById('info-panel');
+            const openBtn = document.getElementById('open-panel-btn');
+            document.getElementById('toggle-panel-btn').addEventListener('click', () => {
+                panel.classList.add('translate-x-[120%]');
+                openBtn.classList.remove('hidden');
+            });
+            openBtn.addEventListener('click', () => {
+                panel.classList.remove('translate-x-[120%]');
+                openBtn.classList.add('hidden');
+            });
+        }
+
+        function selectZone(zoneKey, animateCamera = true) {
+            const data = zoneData[zoneKey];
+            if (!data) return;
+
+            // Update panel content
+            const badge = document.getElementById('panel-badge');
+            badge.textContent = data.badge;
+            badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border mb-1.5 ${data.badgeClass}`;
+            document.getElementById('panel-title').textContent = data.title;
+            document.getElementById('panel-content').innerHTML = data.html;
+
+            // Update active tab styling
+            document.querySelectorAll('.zone-btn').forEach(btn => {
+                btn.classList.remove('tab-active-overview', 'tab-active-carbon', 'tab-active-industry', 'tab-active-pesticides', 'tab-active-fertilizers', 'tab-active-finance', 'text-white', 'font-semibold');
+                btn.classList.add('text-slate-200', 'font-medium');
+                if (btn.dataset.zone === zoneKey) {
+                    btn.classList.add(`tab-active-${zoneKey}`, 'text-white', 'font-semibold');
+                    btn.classList.remove('text-slate-200', 'font-medium');
+                }
+            });
+
+            // Trigger smooth camera fly-to
+            if (animateCamera) {
+                desiredCameraPos = new THREE.Vector3(data.cameraPos.x, data.cameraPos.y, data.cameraPos.z);
+                desiredTargetPos = new THREE.Vector3(data.targetPos.x, data.targetPos.y, data.targetPos.z);
+            }
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // ==========================================
+        // 4. ANIMATION LOOP
+        // ==========================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // Smooth camera fly-to transition
+            if (desiredCameraPos) {
+                camera.position.lerp(desiredCameraPos, 0.05);
+                targetLookAt.lerp(desiredTargetPos, 0.05);
+                camera.lookAt(targetLookAt);
+
+                if (camera.position.distanceTo(desiredCameraPos) < 0.15) {
+                    const offset = camera.position.clone().sub(targetLookAt);
+                    spherical.radius = offset.length();
+                    spherical.phi = Math.acos(Math.max(-1, Math.min(1, offset.y / spherical.radius)));
+                    spherical.theta = Math.atan2(offset.x, offset.z);
+                    desiredCameraPos = null;
+                }
+            } else if (autoRotate && !isDragging) {
+                spherical.theta += 0.002;
+                updateCameraFromSpherical();
+            }
+
+            // Spin wind turbines
+            windBlades.forEach((hub, idx) => {
+                hub.rotation.z -= 0.045 + idx * 0.008;
+            });
+
+            // Hover agri-drone smoothly over crops
+            if (droneGroup) {
+                droneGroup.position.x = Math.sin(t * 0.55) * 2.8;
+                droneGroup.position.z = Math.cos(t * 0.4) * 2.0;
+                droneGroup.position.y = 3.7 + Math.sin(t * 2.5) * 0.15;
+            }
+
+            // Animate particles if enabled
+            if (particlesEnabled) {
+                // Carbon smoke rising
+                smokeParticles.forEach(p => {
+                    p.position.y += p.userData.speed;
+                    p.position.x += Math.sin(t + p.userData.phase) * 0.008 + p.userData.driftX;
+                    p.position.z += Math.cos(t + p.userData.phase) * 0.008 + p.userData.driftZ;
+                    p.scale.addScalar(0.003);
+                    if (p.position.y > 11.5) {
+                        p.position.set(p.userData.baseX, 6.2, p.userData.baseZ);
+                        p.scale.set(1, 1, 1);
+                    }
+                });
+
+                // Pesticide mist descending
+                sprayParticles.forEach(p => {
+                    p.position.y -= p.userData.speed;
+                    if (p.position.y < -3.2) {
+                        p.position.y = -0.35;
+                        p.position.x = (Math.random() - 0.5) * 0.7;
+                        p.position.z = (Math.random() - 0.5) * 0.7;
+                    }
+                });
+
+                // Fertilizer nutrient runoff flowing toward water basin
+                nutrientParticles.forEach(p => {
+                    p.position.z += p.userData.speed;
+                    if (p.position.z > 4.6) {
+                        p.position.z = -1.2;
+                        p.position.x = -3.2 + Math.random() * 6.4;
+                    }
+                });
+
+                // Clean energy orbs pulsing gently
+                energyParticles.forEach(p => {
+                    p.position.y += Math.sin(t * 2 + p.userData.phase) * 0.005;
+                });
+
+                // Carbon finance & credit flow particles moving along arched paths
+                financeParticles.forEach(p => {
+                    p.userData.t = (p.userData.t + p.userData.speed) % 1;
+                    const progress = p.userData.t;
+                    p.position.lerpVectors(new THREE.Vector3(0, 2.2, 0), p.userData.target, progress);
+                    p.position.y += Math.sin(progress * Math.PI) * 2.4;
+                });
+            }
+
+            // Rotate central Carbon Credit Vault ring
+            if (creditVaultRing) {
+                creditVaultRing.rotation.z += 0.015;
+                creditVaultRing.rotation.y += 0.008;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            init();
+            animate();
+        };
+    </script>
+</body>
+</html>
